@@ -1,0 +1,161 @@
+# Sajt Ivana Boškovića (ivanboskovic.com)
+
+Lični sajt fudbalskog trenera Ivana Boškovića. Jedna stranica od sedam ekrana koji se smjenjuju jedan po jedan, na tri jezika (engleski, ruski, crnogorski), uz kratku stranicu o privatnosti za svaki jezik.
+
+Sajt je statički: pri izgradnji nastaju gotovi HTML, CSS i JS fajlovi. Na serveru rade **dva mala kontejnera**:
+
+| Kontejner | Šta radi | Mreža |
+|---|---|---|
+| `ivanboskovic-web` | nginx, služi gotove fajlove | samo `ivanboskovic_inside`, zatvorena mreža bez izlaza |
+| `ivanboskovic-tunnel` | cloudflared, sopstveni Cloudflare tunel sajta | `ivanboskovic_inside` i `ivanboskovic_outside` (izlaz ka Cloudflare-u) |
+
+Oba su odvojena od ostalih kontejnera na serveru: nisu ni na jednoj tuđoj mreži, ne objavljuju nijedan port i ne dijele nijedan folder. Do sajta se dolazi isključivo preko https-a, kroz Cloudflare. Node se koristi samo tokom izgradnje i nije dio gotove slike.
+
+## Adrese
+
+| Adresa | Sadržaj |
+|---|---|
+| `/` | engleski |
+| `/ru/` | ruski |
+| `/mne/` | crnogorski |
+| `/privacy/`, `/ru/privacy/`, `/mne/privacy/` | stranica o privatnosti |
+
+Stare adrese GoDaddy sajta (`/about`, `/contact`, `/privacy-policy`) preusmjeravaju se na odgovarajuće mjesto na novom sajtu.
+
+## Gdje je šta
+
+| Putanja | Šta je tu |
+|---|---|
+| `src/content/site.js` | **svi tekstovi** na sva tri jezika, linkovi, prekidač kontakt forme |
+| `src/assets/img/` | fotografije (izvorni fajlovi; izgradnja pravi AVIF, WebP i JPEG u više veličina) |
+| `src/components/` | po jedna komponenta za svaki ekran, zaglavlje, stranica o privatnosti |
+| `src/layouts/Base.astro` | zajednički okvir stranice (`<head>`, jezici, fontovi) |
+| `src/styles/site.css` | sav izgled |
+| `src/scripts/site.js` | ponašanje (označavanje aktivne sekcije, meni na telefonu, poravnanje teksta, uklapanje stranica na telefonu) |
+| `src/lib/typo.js` | obrada teksta: nazivi koji se ne lome, dijeljenje riječi na kraju reda |
+| `public/fonts/` | fontovi (Sofia Sans Extra Condensed, Golos Text), služe se sa samog sajta |
+| `deploy/` | Dockerfile, nginx konfiguracija, skripta za provjeru |
+| `docker-compose.yml` | oba kontejnera i njihove mreže |
+| `.env` | token tunela (pravi se na serveru, nije u gitu ni u slici); uzorak je `.env.example` |
+
+## Izmjena tekstova
+
+Svi tekstovi su u `src/content/site.js`. Engleski je odobreni izvornik; ruski i crnogorski su njegovi prevodi.
+
+U tekstu se koriste tri oznake:
+
+- `[[FC Sutjeska]]` je naziv koji se nikad ne lomi u dva reda;
+- `(( ... ))` je duži naziv koji na računaru ostaje cio, a na telefonu smije da pređe u novi red, npr. `(([[FC Sutjeska]] Nikšić))`;
+- `~` je razmak na kojem se red ne lomi, npr. `in~2010`.
+
+Dijeljenje riječi na kraju reda radi se pri izgradnji (u tekst se ubacuju meke crtice), pa je isto u svakom pregledaču i na sva tri jezika. Dijele se samo obične riječi od najmanje 8 slova; nazivi i riječi sa velikim početnim slovom se ne dijele.
+
+Poslije izmjene: izgraditi sliku ponovo i pokrenuti kontejner (vidi dolje).
+
+## Izmjena fotografija
+
+Fotografije se mijenjaju tako što se u `src/assets/img/` stavi novi fajl **pod istim imenom**:
+
+| Fajl | Gdje se vidi | Preporuka |
+|---|---|---|
+| `pointing-dusk.jpg` | prvi ekran, preko cijele širine | položena, najmanje 2400 px široka, lice u desnoj polovini |
+| `pointing-blue.jpg` | Photos, velika lijeva | najmanje 1600 px po dužoj strani |
+| `night-training.jpg` | Photos, gore desno | najmanje 1200 px široka |
+| `night-pitch.jpg` | Photos, dolje desno | najmanje 1200 px široka |
+| `player-portrait.jpg` | Career path | uspravna, odnos 4:5, najmanje 1200 px visoka |
+
+Koji dio fotografije ostaje u kadru određuje `object-position` u `src/styles/site.css` (klase `.hero-img`, `.shot-1`, `.shot-2`, `.shot-3`, `.portrait`). Za nove fotografije te vrijednosti najčešće treba podesiti.
+
+## Kontakt forma
+
+Forma je trenutno isključena, jer nije odlučeno kako će se poruke slati. Dok je isključena, na ekranu Contact stoje linkovi (Transfermarkt, Instagram), a stranica o privatnosti ne pominje formu.
+
+Uključuje se u `src/content/site.js`:
+
+```js
+contactEndpoint: '/api/contact',
+```
+
+Tada se forma prikazuje i šalje polja `name`, `email`, `message`, `website` (zamka za automatske prijave, ljudi je ne vide) i `lang` kao JSON, metodom POST, na tu adresu. Servis koji prima poruku i šalje je na mail još ne postoji i pravi se u posebnom koraku. Odgovor sa statusom 2xx forma prikazuje kao uspjeh, sve ostalo kao grešku.
+
+## Izgradnja i pokretanje
+
+Potrebno: Docker sa Compose dodatkom.
+
+```bash
+docker compose build          # gradi sliku sajta
+docker compose up -d web      # samo sajt, bez tunela
+docker compose up -d          # sajt i tunel (traži token u .env)
+docker compose ps
+```
+
+Na serveru na kojem radi i neki drugi compose projekat koristiti puni oblik, koji ne zavisi od trenutnog foldera ni od promjenljivih `COMPOSE_FILE` i `COMPOSE_PROJECT_NAME`:
+
+```bash
+docker compose -p ivanboskovic -f /opt/ivanboskovic/docker-compose.yml up -d web
+```
+
+Oba kontejnera rade kao obični korisnici, sa fajl sistemom samo za čitanje i bez ijedne Linux privilegije (`cap_drop: ALL`). Slika sajta se pravi na zvaničnoj `nginx/nginx-unprivileged:stable-alpine-slim`; nginx u njoj radi sa dva radna procesa, bez obzira na broj jezgara servera.
+
+### Mreže
+
+- `ivanboskovic_inside` je `internal`: Docker joj ne daje put ni do jedne druge mreže ni do interneta. Na njoj su samo `web` i `tunnel`.
+- `ivanboskovic_outside` je obična mreža na kojoj je samo `tunnel`; preko nje cloudflared izlazi ka Cloudflare-u.
+
+Posljedica: nginx kontejner ne može ni do interneta ni do drugih kontejnera, a od svih kontejnera do njega može samo tunel. Token tunela ima samo `tunnel` kontejner. Sa samog servera kontejneri su dostupni po svojoj adresi (tako radi provjera ispod); spolja nisu.
+
+### Tunel
+
+Sajt ima svoj Cloudflare tunel, nezavisan od ostalih tunela na serveru. Token tunela stoji u fajlu `.env` pored `docker-compose.yml`:
+
+```bash
+install -m 600 /dev/null .env
+nano .env          # jedna linija: TUNNEL_TOKEN=<token>
+docker compose up -d
+```
+
+- Rute tunela u Cloudflare-u pokazuju na `http://ivanboskovic-web:8080`.
+- `tunnel` se pokreće tek kad je `web` zdrav, a sam je `healthy` kad je povezan sa Cloudflare-om.
+- Bez tokena se pokreće samo `web` (`docker compose up -d web`); `tunnel` bez tokena ne može da radi.
+
+Token se nikad ne ispisuje. Zato ne pokretati `docker compose config`, `docker inspect ivanboskovic-tunnel` bez `--format` ni `cat .env` tamo gdje izlaz neko vidi.
+
+### Provjera
+
+Sa servera, direktno prema kontejneru:
+
+```bash
+IP=$(docker inspect ivanboskovic-web --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
+sh deploy/smoke-test.sh http://$IP:8080
+```
+
+Skripta ispisuje PASS ili FAIL za svaku od 44 provjere i na kraju `ALL CHECKS PASSED`.
+
+Izmjereno na 2 vCPU, bez preuzimanja paketa i slika: `npm ci` 4 s, izgradnja 12 s, najviše oko 550 MB memorije. Prva izgradnja na serveru traje duže, jer preuzima pakete (oko 285 MB) i osnovne slike. Gotov sajt ima oko 1,5 MB.
+
+### Rad bez Dockera (samo za razvoj)
+
+Potreban je Node 22.23.4 ili noviji.
+
+```bash
+npm ci
+npm run dev      # lokalni pregled na http://localhost:4321
+npm run build    # gotovi fajlovi u dist/
+```
+
+## Bezbjednost
+
+- **Samo https.** Posjetilac koji dođe preko http-a preusmjerava se na https (nginx, prema zaglavlju `X-Forwarded-Proto` koje šalje Cloudflare), a zaglavlje `Strict-Transport-Security` (godinu dana, bez poddomena) kaže pregledaču da ubuduće koristi samo https.
+- **Izolacija.** Nijedan od dva kontejnera nije na mreži nekog drugog kontejnera i nijedan ne objavljuje port, pa nema puta ni od njih ka ostalim kontejnerima ni spolja ka njima. nginx kontejner nema ni izlaz na internet. Jedini saobraćaj ka spolja je od cloudflared-a ka Cloudflare-u. Ostaje ono što važi za svaki Docker kontejner: može da otvori vezu ka portovima koje sam server sluša na svim adresama (npr. SSH). Ako i to treba zatvoriti, rješava se firewall pravilom na mrežnim mostovima ova dva kontejnera.
+- nginx šalje strogu `Content-Security-Policy`: sve što stranice koriste dolazi sa samog sajta, bez inline skripti i stilova i bez drugih hostova. Fajl: `deploy/nginx/security-headers.conf`.
+- Ako se kasnije doda nešto što se učitava sa drugog hosta, taj host mora da se dozvoli u CSP-u, inače će ga pregledač blokirati. To važi i za Cloudflare opcije koje ubacuju skripte u stranicu (Rocket Loader, automatski ubačen Web Analytics). Preporuka je da ostanu isključene za ovaj host.
+- Adresa koja nije `ivanboskovic.com` (npr. `dev.ivanboskovic.com`) dobija zaglavlje `X-Robots-Tag: noindex, nofollow`, pa je pretraživači ne indeksiraju.
+- Verzija cloudflared-a je zadata u `docker-compose.yml` (`image: cloudflare/cloudflared:...`). Nova verzija se uzima izmjenom te linije i komandom `docker compose up -d tunnel`.
+- `npm audit` prijavljuje umjerene nalaze u paketu `css-what` (dolazi preko `svgo`, zavisnosti Astra). Ti paketi rade samo tokom izgradnje, nad fajlovima ovog projekta; u gotovoj slici ih nema.
+
+## Napomene o izgledu
+
+- Tekst koji pređe dva reda poravnava se obostrano; kraći ostaje lijevo. To radi skripta, pri učitavanju i pri promjeni veličine prozora.
+- Na telefonu svaka stranica treba da stane na jedan ekran. Stranice Coaching career i Playing career se po potrebi blago zbijaju (`--squeeze` u stilovima), a na stranici Career path se prilagođavaju veličina slova i fotografije.
+- Linije na ekranu Honours su kazneni prostor u stvarnim mjerama, okrenut za 45 stepeni i razvučen na stranicu.
+- Crnogorska verzija nosi oznaku jezika `cnr`. Google u `hreflang` oznakama prepoznaje samo dvoslovne kodove jezika, a crnogorski takav kod nema, pa tu jednu oznaku zanemaruje. Stranica se i dalje indeksira kao i ostale.

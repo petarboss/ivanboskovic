@@ -1,0 +1,18 @@
+---
+// Shown by the web server for any address that does not exist.
+import Base from '../layouts/Base.astro';
+import { content } from '../content/site.js';
+const c = content.en;
+---
+
+<Base lang="en" title={`${c.notFound.title} | ${c.footer.copyright}`} description={c.notFound.text} noindex>
+	<header class="top"><a class="back" href="/">{c.notFound.back}</a></header>
+	<main id="pages" tabindex="-1">
+		<section class="page doc" id="top">
+			<div class="in">
+				<h1 class="d">{c.notFound.title}</h1>
+				<p>{c.notFound.text}</p>
+			</div>
+		</section>
+	</main>
+</Base>

@@ -1,0 +1,41 @@
+---
+// Page 1: name, role, two sentences, button; the four key facts in a low strip under the photo.
+import { Picture } from 'astro:assets';
+import { t, plain } from '../lib/typo.js';
+import photo from '../assets/img/pointing-dusk.jpg';
+const { c, lang } = Astro.props;
+const h = c.hero;
+---
+
+<section class="page" id="top" data-nav="top">
+	<div class="hero-main">
+		<Picture src={photo} alt={h.alt} class="hero-img" formats={['avif', 'webp']} widths={[640, 960, 1280, photo.width]} sizes="100vw" loading="eager" fetchpriority="high" />
+		<div class="hero-shade" aria-hidden="true"></div>
+		<div class="hero-copy">
+			<p class="role"><i aria-hidden="true"></i><span set:html={t(h.role, lang)} /><span class="lg" set:html={t(h.licence, lang)} /></p>
+			<h1 class="d">{h.name.map((part) => <span>{part}</span>)}</h1>
+			<p class="lede tx"><span class="ln" set:html={t(h.lede[0], lang)} /><span class="ln lg" set:html={t(h.lede[1], lang)} /></p>
+			<a class="btn" href="#contact">{h.cta}</a>
+		</div>
+	</div>
+	<div class="facts">
+		{
+			c.facts.map((f) => (
+				<div>
+					<p class="m xs">{f.label}</p>
+					<p class:list={['v', { acc: f.accent }]}>{plain(f.value)}</p>
+					<p class="m s">
+						{f.short ? (
+							<Fragment>
+								<span class="lg" set:html={t(f.note, lang)} />
+								<span class="sm" set:html={t(f.short, lang)} />
+							</Fragment>
+						) : (
+							<Fragment set:html={t(f.note, lang)} />
+						)}
+					</p>
+				</div>
+			))
+		}
+	</div>
+</section>

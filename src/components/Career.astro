@@ -1,0 +1,35 @@
+---
+// Page 2: coaching career. Newest entry first; the year is centred on its whole entry.
+import { t } from '../lib/typo.js';
+import { shared } from '../content/site.js';
+const { c, lang } = Astro.props;
+const k = c.career;
+---
+
+<section class="page" id="career" data-nav="career">
+	<div class="in split">
+		<div class="lead">
+			<h2 class="d">{k.heading}</h2>
+			<p class="m intro tx" set:html={t(k.intro, lang)} />
+			<a class="more" href={shared.transfermarkt} rel="noopener">
+				{k.more}
+				<svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 11 11 5M6 5h5v5"></path></svg>
+			</a>
+		</div>
+		<ol class="tl body">
+			{
+				k.rows.map((row) => (
+					<li class:list={{ now: row.now }}>
+						<p class="yr">{row.years}</p>
+						<div>
+							<p class="club" set:html={t(row.club, lang)} />
+							{row.role && <p class="m s" set:html={t(row.role, lang)} />}
+							{row.roles && <ul class="m s roles">{row.roles.map((role) => <li set:html={t(role, lang)} />)}</ul>}
+							{row.award && <p class="tag">{row.award}</p>}
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>

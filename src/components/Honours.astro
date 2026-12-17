@@ -1,0 +1,30 @@
+---
+// Page 4: honours, over the lines of a penalty area.
+import { t } from '../lib/typo.js';
+const { c, lang } = Astro.props;
+const h = c.honours;
+---
+
+<section class="page" id="honours" data-nav="honours">
+	<!-- penalty area in real metres (x along the goal line, y into the pitch), turned 45° and stretched to the page -->
+	<div class="box" aria-hidden="true">
+		<svg viewBox="-23 -23 62.5 62.5" preserveAspectRatio="none" fill="none">
+			<g transform="matrix(1 -1 1 1 0 0)">
+				<path d="M-34 0H34"></path>
+				<path d="M-20.16 0V16.5H20.16V0"></path>
+				<path d="M-9.16 0V5.5H9.16V0"></path>
+				<path d="M-3.66 0V-2H3.66V0"></path>
+				<path d="M-7.312 16.5A9.15 9.15 0 0 0 7.312 16.5"></path>
+			</g>
+		</svg>
+		<i></i>
+	</div>
+	<div class="in">
+		<h2 class="d">{h.heading}</h2>
+		<div class="award">
+			<p class="d y">{h.year}</p>
+			<p class="d t">{h.title}</p>
+			<p class="m tx">{h.caption.map((line) => <span class="ln" set:html={t(line, lang)} />)}</p>
+		</div>
+	</div>
+</section>

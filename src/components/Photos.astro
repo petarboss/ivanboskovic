@@ -1,0 +1,25 @@
+---
+// Page 3: three photos. To change them, replace the files in src/assets/img (same names) and rebuild.
+import { Picture } from 'astro:assets';
+import first from '../assets/img/pointing-blue.jpg';
+import second from '../assets/img/night-training.jpg';
+import third from '../assets/img/night-pitch.jpg';
+const { c } = Astro.props;
+const shots = [
+	{ src: first, cls: 'shot-1', sizes: '(max-width: 860px) 100vw, 55vw' },
+	{ src: second, cls: 'shot-2', sizes: '(max-width: 860px) 50vw, 42vw' },
+	{ src: third, cls: 'shot-3', sizes: '(max-width: 860px) 50vw, 42vw' },
+];
+---
+
+<section class="page" id="photos" data-nav="photos">
+	<div class="in shots">
+		{
+			shots.map((s, i) => (
+				<figure>
+					<Picture src={s.src} alt={c.photos.alt[i]} class={s.cls} formats={['avif', 'webp']} widths={[480, 800, s.src.width]} sizes={s.sizes} loading="lazy" />
+				</figure>
+			))
+		}
+	</div>
+</section>

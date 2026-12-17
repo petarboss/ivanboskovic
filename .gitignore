@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.env*
+!.env.example
+.claude/
+*.log
+*.tar.gz
+/ZADATAK-CLAUDE-CODE.md
+.DS_Store

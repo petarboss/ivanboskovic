@@ -1,0 +1,51 @@
+---
+// Shared page frame: <head> with titles, language alternates and fonts, then the page.
+import '../styles/site.css';
+import { getImage } from 'astro:assets';
+import { shared, languages } from '../content/site.js';
+import heroPhoto from '../assets/img/pointing-dusk.jpg';
+
+const { lang, title, description, route = '', noindex = false } = Astro.props;
+// route: the part of the address after the language prefix — '' for the home page, 'privacy/' for the privacy page
+const pathOf = (l) => `${l.prefix}/${route}`;
+const current = languages.find((l) => l.code === lang);
+const canonical = new URL(pathOf(current), shared.url).href;
+const share = await getImage({ src: heroPhoto, width: 1200, height: 630, fit: 'cover', position: 'right top', format: 'jpg' });
+
+// fonts needed for the first screen of each language, fetched early
+const first = lang === 'ru' ? ['cyrillic'] : ['latin', 'latin-ext'];
+const preload = first.flatMap((set) => [
+	`/fonts/sofia-sans-extra-condensed-${set}-800-normal.woff2`,
+	`/fonts/golos-text-${set}-400-normal.woff2`,
+]);
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		{noindex && <meta name="robots" content="noindex" />}
+		<link rel="canonical" href={canonical} />
+		{languages.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(pathOf(l), shared.url).href} />)}
+		<link rel="alternate" hreflang="x-default" href={new URL(pathOf(languages[0]), shared.url).href} />
+		<meta name="theme-color" content="#141A26" />
+		<meta name="color-scheme" content="dark" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		{preload.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={new URL(share.src, shared.url).href} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
+	</head>
+	<body>
+		<slot />
+		<script src="../scripts/site.js"></script>
+	</body>
+</html>

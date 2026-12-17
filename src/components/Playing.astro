@@ -1,0 +1,33 @@
+---
+// Page 5: playing career in three numbers, then the clubs by country.
+import { t } from '../lib/typo.js';
+const { c, lang } = Astro.props;
+const p = c.playing;
+---
+
+<section class="page panel" id="playing" data-nav="playing">
+	<div class="in">
+		<h2 class="d">{p.heading}</h2>
+		<div class="stats">
+			{
+				p.stats.map((s) => (
+					<div>
+						<p class="d n">{s.number}</p>
+						<p class="l" set:html={t(s.title, lang)} />
+						<p class="m s tx" set:html={t(s.text, lang)} />
+					</div>
+				))
+			}
+		</div>
+		<dl class="clubs">
+			{
+				p.clubs.map((k) => (
+					<div>
+						<dt set:html={t(k.country, lang)} />
+						<dd class="tx" set:html={t(k.list, lang)} />
+					</div>
+				))
+			}
+		</dl>
+	</div>
+</section>

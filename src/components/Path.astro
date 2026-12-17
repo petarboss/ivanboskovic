@@ -1,0 +1,21 @@
+---
+// Page 6: career path. Portrait on the left on desktop; on phones a smaller portrait beside the heading.
+import { Picture } from 'astro:assets';
+import { t } from '../lib/typo.js';
+import portrait from '../assets/img/player-portrait.jpg';
+const { c, lang } = Astro.props;
+const p = c.path;
+const widths = [320, 640, portrait.width];
+---
+
+<section class="page panel" id="path" data-nav="playing">
+	<div class="in split">
+		<Picture src={portrait} alt={p.alt} class="portrait lg" formats={['avif', 'webp']} widths={widths} sizes="(max-width: 860px) 1px, 36vw" loading="lazy" />
+		<div class="body story">
+			<h2 class="d">{p.heading}</h2>
+			<Picture src={portrait} alt={p.alt} class="portrait thumb" formats={['avif', 'webp']} widths={widths} sizes="(max-width: 860px) 40vw, 1px" loading="lazy" />
+			{p.text.map((paragraph) => <p class="tx" set:html={t(paragraph, lang)} />)}
+			<p class="m tx" set:html={t(p.nicknames, lang)} />
+		</div>
+	</div>
+</section>

@@ -1,0 +1,288 @@
+/* Ivan Bošković site — styles. Fonts are served from the site itself (public/fonts). */
+@font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-cyrillic-700-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-cyrillic-800-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-ext-800-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-800-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/golos-text-cyrillic-400-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/golos-text-latin-ext-400-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/golos-text-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/golos-text-cyrillic-500-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/golos-text-latin-ext-500-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/golos-text-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/golos-text-cyrillic-600-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/golos-text-latin-ext-600-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/golos-text-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  /* layout: full-screen pages that snap one at a time; every size derives from --u, the smaller of screen width and height */
+  --night:#141A26; --panel:#1B2333; --chalk:#F1F3F6; --dusk:#9AA5BC; --line:rgba(241,243,246,.16); --accent:#F0B443;
+  --display:'Sofia Sans Extra Condensed','HelveticaNeue-CondensedBold','Arial Narrow','Roboto Condensed',Impact,sans-serif;
+  --body:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --u:min(1vw,1.6vh);
+  --gut:clamp(20px,5vw,88px);
+  --hh:clamp(56px,calc(var(--u)*5.6),88px);
+  --fs:clamp(16px,calc(var(--u)*1.32),23px);
+  --fs-s:clamp(15px,calc(var(--u)*1.16),19px);
+  --fs-xs:clamp(13.5px,calc(var(--u)*1),16px);
+  --h1:clamp(60px,calc(var(--u)*10.4),220px);
+  --h2:clamp(40px,calc(var(--u)*5.6),120px);
+  --val:clamp(24px,calc(var(--u)*2.9),56px);
+  --yr:clamp(24px,calc(var(--u)*2.9),54px);
+  --club:clamp(17px,calc(var(--u)*1.55),26px);
+  --num:clamp(56px,calc(var(--u)*9.6),190px);
+  --award:clamp(120px,calc(var(--u)*19),400px);
+  --award-t:clamp(36px,calc(var(--u)*5.2),110px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--chalk);font-family:var(--body);font-size:var(--fs);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+picture{display:contents}
+source{display:none}
+a{color:inherit;text-decoration:none}
+p,h1,h2,h3,dl,dd,ol,ul,figure{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+a:focus-visible{border-radius:6px}
+.d{font-family:var(--display);text-transform:uppercase;line-height:.9;font-weight:800}
+.m{color:var(--dusk)}
+/* text blocks (.tx): set justified by the script once they run to three lines or more; names (.nb) never split across lines.
+   Words break only at the soft hyphens the build puts in (src/lib/typo.js), the same in every browser. */
+.tx{hyphens:manual;-webkit-hyphens:manual}
+.tx.j{text-align:justify}
+.nb{display:inline-block;white-space:nowrap}
+.ln{display:block}
+.d,.facts .v,.tl .club,.stats .l{text-wrap:balance}
+.s{font-size:var(--fs-s)}
+.xs{font-size:var(--fs-xs)}
+.sm{display:none}
+
+/* pages */
+#pages{height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none}
+#pages::-webkit-scrollbar{display:none}
+.page{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden}
+.panel{background:var(--panel)}
+.in{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:var(--hh) var(--gut) calc(var(--u)*3.2)}
+h2{font-size:var(--h2);text-wrap:balance}
+
+/* header: sections left, languages right */
+.top{position:fixed;inset:0 0 auto 0;height:var(--hh);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:var(--gut)}
+.links{display:flex;gap:clamp(18px,calc(var(--u)*2.6),44px);font-size:clamp(15px,calc(var(--u)*1.14),18px);font-weight:500}
+.links a{padding-block:10px;border-bottom:2px solid transparent}
+.links a:hover{color:var(--accent)}
+.links a[aria-current]{border-bottom-color:var(--accent)}
+.lang{display:flex;border:1px solid rgba(241,243,246,.4);border-radius:8px;overflow:hidden;font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
+.lang a{display:flex;align-items:center;padding:9px 13px;min-height:38px}
+.lang a[aria-current]{background:var(--chalk);color:var(--night)}
+.menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;background:transparent;border:1px solid rgba(241,243,246,.4);border-radius:8px;font-weight:500;cursor:pointer}
+.menu{display:none}
+.dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
+.dots a{width:22px;height:22px;display:grid;place-items:center}
+.dots a::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(241,243,246,.4)}
+.dots a[aria-current]::before{background:var(--accent);width:9px;height:9px}
+
+/* buttons, fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:8px;border:0;background:var(--accent);color:var(--night);font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+
+/* 1 intro */
+.hero-main{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;padding:var(--hh) var(--gut) calc(var(--u)*3.4)}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 20%}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,26,38,.97) 0%,rgba(20,26,38,.92) 22%,rgba(20,26,38,.55) 40%,rgba(20,26,38,0) 60%),linear-gradient(0deg,rgba(20,26,38,.85) 0%,rgba(20,26,38,0) 26%),linear-gradient(180deg,rgba(20,26,38,.6) 0%,rgba(20,26,38,0) 18%)}
+.hero-copy{position:relative;max-width:min(50vw,860px)}
+.role{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-weight:500;font-size:clamp(16px,calc(var(--u)*1.4),23px)}
+.role i{width:.55em;height:.55em;background:var(--accent);border-radius:22%}
+.role span+span{padding-left:14px;border-left:1px solid rgba(241,243,246,.45)}
+h1{font-size:var(--h1);line-height:.86;margin-top:calc(var(--u)*1.2)}
+h1 span{display:block}
+.lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
+.hero-copy .btn{margin-top:calc(var(--u)*2.2)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.facts>div{padding:calc(var(--u)*1.5) calc(var(--u)*1.2) calc(var(--u)*1.7) calc(var(--u)*2.2);border-left:1px solid var(--line)}
+.facts>div:first-child{padding-left:var(--gut);border-left:0}
+.facts>div:last-child{padding-right:var(--gut)}
+.facts .v{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:var(--val);line-height:1;margin-block:calc(var(--u)*.35) calc(var(--u)*.3)}
+
+/* 2 coaching career */
+.split{flex-direction:row;align-items:center;justify-content:space-between;gap:calc(var(--u)*6)}
+.split>.lead{flex:0 1 36%}
+.split>.body{flex:1;min-width:0}
+.lead p{margin-top:calc(var(--u)*1.6);max-width:26em}
+.more{display:inline-flex;align-items:center;gap:10px;margin-top:calc(var(--u)*1.8);padding-block:8px;border-bottom:1px solid var(--accent);font-weight:500}
+.tl{list-style:none;padding:0;border-left:2px solid rgba(241,243,246,.22)}
+.tl>li{position:relative;display:grid;grid-template-columns:calc(var(--u)*11.5) minmax(0,1fr);column-gap:calc(var(--u)*1.4);align-items:center;padding:calc(var(--u)*.78) 0 calc(var(--u)*.78) calc(var(--u)*2.8)}
+.tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
+.tl>li.now::before{background:var(--accent);border-color:var(--accent)}
+.tl .yr{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:var(--yr);line-height:1;white-space:nowrap}
+.tl .now .yr,.tl .tag{color:var(--accent)}
+.tl .club{font-weight:600;font-size:var(--club);line-height:1.3}
+/* award line: last line of its entry, in capitals */
+.tl .tag{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:calc(var(--club)*1.12);line-height:1.15;letter-spacing:.01em;margin-top:.18em;white-space:nowrap}
+.roles{list-style:none;padding:0}
+.roles li{display:inline-block}
+.roles li:not(:last-child){margin-right:.32em}
+.roles li:not(:last-child)::after{content:","}
+
+/* 3 photos */
+.shots{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1.2);justify-content:stretch}
+.shots figure{min-height:0;border-radius:16px;overflow:hidden}
+.shots figure:first-child{grid-row:span 2}
+.shots img{width:100%;height:100%;object-fit:cover}
+
+/* 4 honours */
+.box{position:absolute;left:0;top:var(--hh);width:100%;height:calc(100% - var(--hh));pointer-events:none;color:rgba(241,243,246,.26)}
+.box svg{display:block;width:100%;height:100%;overflow:visible}
+.box i{position:absolute;left:54.4%;top:54.4%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:currentColor}
+#honours .in{position:relative}
+.box svg *{vector-effect:non-scaling-stroke;stroke:currentColor;stroke-width:1.5px}
+.award{margin-top:calc(var(--u)*2.6)}
+.award .y{font-size:var(--award);line-height:.78;color:var(--accent)}
+.award .t{font-size:var(--award-t);margin-top:calc(var(--u)*1.6)}
+.award .m{margin-top:calc(var(--u)*1.2);font-size:calc(var(--fs)*1.04)}
+
+/* 5 playing career */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin-top:calc(var(--u)*2.4)}
+.stats>div{padding:calc(var(--u)*2.4) calc(var(--u)*2.4) calc(var(--u)*2.5);border-left:1px solid var(--line)}
+.stats>div:first-child{padding-left:0;border-left:0}
+.stats .n{font-size:var(--num);line-height:.8;color:var(--accent)}
+.stats .l{font-weight:600;font-size:var(--club);margin-top:calc(var(--u)*1.4)}
+.clubs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.8) calc(var(--u)*4.2);margin-top:calc(var(--u)*3.2)}
+.clubs>div{max-width:100%}
+.clubs dt{color:var(--dusk);font-size:var(--fs-xs)}
+
+/* 6 career path */
+.portrait{flex:0 0 auto;width:auto;height:min(64vh,620px);aspect-ratio:4/5;border-radius:16px;object-fit:cover;object-position:50% 12%;filter:grayscale(1) contrast(1.05)}
+.story p{max-width:42em;margin-top:calc(var(--u)*1.2)}
+.story h2+picture+p{margin-top:calc(var(--u)*1.8)}
+.thumb{display:none}
+.nbw{white-space:nowrap}
+
+/* 7 contact */
+.reach{display:flex;flex-direction:column;margin-top:calc(var(--u)*2.2);font-weight:500;max-width:26em}
+.reach a{padding-block:calc(var(--u)*.9);border-top:1px solid rgba(241,243,246,.22)}
+.reach a:last-child{border-bottom:1px solid rgba(241,243,246,.22)}
+.reach a:hover{color:var(--accent)}
+form{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);max-width:620px}
+label{display:flex;flex-direction:column;gap:5px;font-size:var(--fs-s)}
+input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:var(--panel);border:1px solid rgba(241,243,246,.3);font-size:var(--fs)}
+textarea{padding-block:10px;height:clamp(84px,calc(var(--u)*9),170px);resize:none}
+form .btn{align-self:flex-start}
+#form-note{min-height:1.4em;color:var(--accent)}
+.foot{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--u)*1.5);display:flex;justify-content:space-between;gap:16px;color:var(--dusk);font-size:var(--fs-xs)}
+
+/* short desktop windows: let pages grow instead of clipping */
+@media (max-height:540px){#pages{scroll-snap-type:y proximity}.page{height:auto;min-height:100%}.foot{position:static;padding:0 var(--gut) 16px}}
+
+/* phones */
+@media (max-width:860px){
+  :root{--m:min(1vw,.52vh);--u:calc(var(--m)*2.6);--gut:20px;--hh:64px;
+    --fs:clamp(15.5px,calc(var(--m)*4.2),18px);--fs-s:clamp(14px,calc(var(--m)*3.75),16.5px);--fs-xs:clamp(12.5px,calc(var(--m)*3.3),14.5px);
+    --h1:clamp(60px,calc(var(--m)*23.5),120px);--h2:clamp(42px,calc(var(--m)*14.5),76px);--val:clamp(19px,calc(var(--m)*5.5),28px);
+    --yr:clamp(22px,calc(var(--m)*7),34px);--club:clamp(16px,calc(var(--m)*4.4),19px);--num:clamp(46px,calc(var(--m)*16),80px);
+    --award:clamp(110px,calc(var(--m)*40),200px);--award-t:clamp(36px,calc(var(--m)*12),60px)}
+  .page{height:auto;min-height:100%}
+  #photos{height:100%}
+  .links,.dots,.lg{display:none}
+  .sm{display:inline}
+  .ln.lg{display:none}
+  .menu-btn{display:inline-flex}
+  .menu{position:fixed;inset:0;z-index:28;background:var(--night);flex-direction:column;justify-content:center;gap:4px;padding:var(--hh) var(--gut) 32px}
+  body.menu-open .menu{display:flex}
+  .menu a{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(40px,calc(var(--m)*13),64px);line-height:1.12;padding-block:4px}
+  .menu a[aria-current]{color:var(--accent)}
+  .in{padding-bottom:22px}
+  .hero-main{padding-bottom:20px}
+  .hero-img{height:70%;inset:0 0 auto 0;object-position:44% 0}
+  .hero-shade{background:linear-gradient(0deg,var(--night) 33%,rgba(20,26,38,0) 60%),linear-gradient(180deg,rgba(20,26,38,.7) 0%,rgba(20,26,38,0) 16%)}
+  .hero-copy{max-width:none;width:100%}
+  .hero-copy .btn{width:100%;margin-top:16px}
+  .lede{margin-top:12px;font-size:calc(var(--fs)*1.06)}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts>div,.facts>div:first-child,.facts>div:last-child{padding:10px 12px 11px var(--gut);border-left:0;border-top:1px solid var(--line)}
+  .facts>div:nth-child(-n+2){border-top:0}
+  .facts>div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
+  .split{flex-direction:column;align-items:stretch;justify-content:center;gap:16px}
+  .split>.lead{flex:0 0 auto}
+  .split>.body{flex:0 0 auto}
+  .lead .intro{display:none}
+  .more{margin-top:8px}
+  /* --squeeze (0 to 1) is raised by the script only when a page would not fit one screen */
+  .tl>li{grid-template-columns:calc(var(--m)*26) minmax(0,1fr);column-gap:10px;padding:calc(7px - 5px*var(--squeeze,0)) 0 calc(7px - 5px*var(--squeeze,0)) 18px}
+  .tl .yr{font-size:calc(var(--yr)*(1 - .1*var(--squeeze,0)))}
+  .tl .club{font-size:calc(var(--club)*(1 - .07*var(--squeeze,0)))}
+  .tl .m.s{font-size:calc(var(--fs-s)*(1 - .07*var(--squeeze,0)))}
+  html[lang="ru"] #career h2,html[lang="cnr"] #career h2{font-size:calc(var(--h2)*.84)}
+  .roles li{display:block}
+  .roles li:not(:last-child){margin-right:0}
+  .roles li:not(:last-child)::after{content:none}
+  .roles li::first-letter{text-transform:uppercase}
+  .box{left:-20%;width:190%}
+  .award .m{font-size:var(--fs-s)}
+  .shots{grid-template-columns:1fr 1fr;grid-template-rows:1.35fr 1fr;gap:10px}
+  .shots figure:first-child{grid-row:auto;grid-column:span 2}
+  .stats{grid-template-columns:1fr;margin-top:14px}
+  .stats>div,.stats>div:first-child{display:grid;grid-template-columns:calc(var(--m)*26.5) minmax(0,1fr);column-gap:12px;row-gap:calc(8px - 4px*var(--squeeze,0));align-items:center;padding:calc(13px - 7px*var(--squeeze,0)) 0;border-left:0;border-top:1px solid var(--line)}
+  .stats>div:first-child{border-top:0}
+  .stats .l{margin-top:0;line-height:1.25}
+  .stats .m{grid-column:1 / -1}
+  .clubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(9px - 4px*var(--squeeze,0)) 16px;margin-top:calc(16px - 6px*var(--squeeze,0))}
+  .stats .n{font-size:calc(var(--num)*(1 - .16*var(--squeeze,0)))}
+  .clubs>div:first-child,.clubs>div:last-child{grid-column:1 / -1}
+  .clubs dd{font-size:var(--fs-s)}
+  /* career path is one page: portrait and heading side by side, the nickname line under the heading, then the text.
+     The script fits the page to the screen: text down to 14.5px, portrait down to 60%, text down to 13.5px; only if that is not enough the portrait goes */
+  .story{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:end;gap:8px 16px}
+  .thumb{display:block;grid-column:1;grid-row:1 / span 2;width:calc(var(--m)*36*var(--pic,1));height:calc(var(--m)*44*var(--pic,1));aspect-ratio:auto;border-radius:14px}
+  .story>h2{grid-column:2;grid-row:1}
+  .story>.m{grid-column:2;grid-row:2;font-size:var(--fs-s)}
+  .story>p:not(.m){grid-column:1 / -1;font-size:var(--bio,var(--fs))}
+  .story p{margin-top:0;max-width:none}
+  .story h2+picture+p{margin-top:4px}
+  #path.tight .thumb{display:none}
+  #path.tight .story>h2,#path.tight .story>.m{grid-column:1 / -1}
+  #path.tight .story p{line-height:1.42}
+  .nbw{white-space:normal}
+  form{max-width:none;gap:10px}
+  form .btn{align-self:stretch}
+  .reach{margin-top:4px}
+  .reach a{padding-block:10px}
+  .foot{position:static;padding:0 var(--gut) 14px}
+  .contact .in{padding-bottom:12px}
+}
+/* short phones: natural page heights, softer snap */
+@media (max-width:860px) and (max-height:700px){#pages{scroll-snap-type:y proximity}#photos{height:auto}.hero-img{height:62%}.hero-shade{background:linear-gradient(0deg,var(--night) 40%,rgba(20,26,38,0) 66%),linear-gradient(180deg,rgba(20,26,38,.7) 0%,rgba(20,26,38,0) 16%)}}
+@media (prefers-reduced-motion:no-preference){#pages{scroll-behavior:smooth}}
+
+/* small helpers that were inline in the prototype */
+.acc{color:var(--accent)}
+.shot-1{object-position:38% 30%}
+.shot-2{object-position:45% 60%}
+.shot-3{object-position:55% 60%}
+
+/* contact without the form (no mail service connected yet): the links take the form's place */
+.reach.wide{margin-top:0;max-width:620px;font-size:var(--club);font-weight:600}
+.reach.wide a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:calc(var(--u)*1.5)}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#form-note[data-state="failed"]{color:#FF9B8A}
+
+/* privacy and not-found pages: one plain page in the same frame */
+.back{font-weight:500;font-size:clamp(15px,calc(var(--u)*1.14),18px);padding-block:10px;border-bottom:2px solid var(--accent)}
+.back:hover{color:var(--accent)}
+.doc{height:auto;min-height:100%}
+.doc h1{font-size:var(--h2);line-height:.9;margin:0 0 calc(var(--u)*2)}
+.doc p{max-width:42em}
+.doc p+p{margin-top:calc(var(--u)*1.2)}
+
+/* Russian sentences run longer: the intro lines are sized a little smaller so each still fits one line */
+html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38))}
+/* narrow desktop windows: the licence beside the role would wrap, and it is in the facts strip anyway */
+@media (min-width:861px) and (max-width:1000px){.role .lg{display:none}}
+@media (max-width:860px){
+  html[lang="ru"] .lede{font-size:calc(var(--fs)*1.06)}
+  .doc h1{font-size:min(var(--h2),11vw)}
+  .reach.wide{font-size:var(--fs)}
+  .reach.wide a{padding-block:14px}
+  .doc .in{padding-top:calc(var(--hh) + 16px)}
+}

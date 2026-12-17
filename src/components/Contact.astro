@@ -1,0 +1,46 @@
+---
+// Page 7: contact. While no mail service is connected (shared.contactEndpoint is empty)
+// the form is not shown and the links take its place.
+import { t } from '../lib/typo.js';
+import { shared, privacyOf } from '../content/site.js';
+const { c, lang } = Astro.props;
+const k = c.contact;
+const formOn = Boolean(shared.contactEndpoint);
+const arrow = `<svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 11 11 5M6 5h5v5"></path></svg>`;
+---
+
+<section class="page contact" id="contact" data-nav="contact">
+	<div class="in split">
+		<div class="lead">
+			<h2 class="d">{k.heading}</h2>
+			<p class="m tx" set:html={t(k.text, lang)} />
+			{
+				formOn && (
+					<div class="reach">
+						<a href={shared.transfermarkt} rel="noopener">{k.transfermarkt}</a>
+						<a href={shared.instagram} rel="noopener">{k.instagram}</a>
+					</div>
+				)
+			}
+		</div>
+		{
+			formOn ? (
+				<form class="body" id="contact-form" method="post" action={shared.contactEndpoint} data-sending={k.form.sending} data-sent={k.form.sent} data-failed={k.form.failed}>
+					<label for="f-name">{k.form.name}<input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" required /></label>
+					<label for="f-email">{k.form.email}<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required /></label>
+					<label for="f-message">{k.form.message}<textarea id="f-message" name="message" maxlength="4000" required></textarea></label>
+					<!-- trap for automated submissions: people never see or fill this field -->
+					<input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+					<button class="btn" type="submit">{k.form.send}</button>
+					<p id="form-note" class="s" role="status"></p>
+				</form>
+			) : (
+				<div class="body reach wide">
+					<a href={shared.transfermarkt} rel="noopener"><span>{k.transfermarkt}</span><Fragment set:html={arrow} /></a>
+					<a href={shared.instagram} rel="noopener"><span>{k.instagram}</span><Fragment set:html={arrow} /></a>
+				</div>
+			)
+		}
+	</div>
+	<footer class="foot"><span>© {shared.year} {c.footer.copyright}</span><a href={privacyOf(lang)}>{c.footer.privacy}</a></footer>
+</section>

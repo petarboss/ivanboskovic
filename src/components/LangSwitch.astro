@@ -1,0 +1,16 @@
+---
+// Language switch: three links to the same page in the other languages.
+// The script (src/scripts/site.js) keeps the current section in the links, so switching language stays on the same page.
+import { languages } from '../content/site.js';
+const { lang, route = '', label } = Astro.props;
+---
+
+<div class="lang" role="group" aria-label={label}>
+	{
+		languages.map((l) => (
+			<a href={`${l.prefix}/${route}`} hreflang={l.code} lang={l.code} title={l.name} aria-current={l.code === lang ? 'page' : undefined} data-lang>
+				{l.label}
+			</a>
+		))
+	}
+</div>
