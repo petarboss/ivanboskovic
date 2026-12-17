@@ -1,15 +1,19 @@
 ---
 // Page 1: name, role, two sentences, button; the four key facts in a low strip under the photo.
+// The photo is placed so that no text ever lies over the face: on desktop it stands on the right, clear of
+// the text column; on phones it sits above the text, its chin ending just over the first line.
 import { Picture } from 'astro:assets';
 import { t, plain } from '../lib/typo.js';
-import photo from '../assets/img/pointing-dusk.jpg';
+import photo from '../assets/img/hero.jpg';
 const { c, lang } = Astro.props;
 const h = c.hero;
 ---
 
 <section class="page" id="top" data-nav="top">
 	<div class="hero-main">
-		<Picture src={photo} alt={h.alt} class="hero-img" formats={['avif', 'webp']} widths={[640, 960, 1280, photo.width]} sizes="100vw" loading="eager" fetchpriority="high" />
+		<div class="hero-pic">
+			<Picture src={photo} alt={h.alt} class="hero-img" formats={['avif', 'webp']} widths={[640, 960, 1280, 1920, photo.width]} sizes="(max-width: 860px) 130vw, 75vw" loading="eager" fetchpriority="high" />
+		</div>
 		<div class="hero-shade" aria-hidden="true"></div>
 		<div class="hero-copy">
 			<p class="role"><i aria-hidden="true"></i><span set:html={t(h.role, lang)} /><span class="lg" set:html={t(h.licence, lang)} /></p>

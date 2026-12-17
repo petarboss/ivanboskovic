@@ -6,5 +6,5 @@ dist/
 .claude/
 *.log
 *.tar.gz
-/ZADATAK-CLAUDE-CODE.md
+/ZADATAK-*.md
 .DS_Store

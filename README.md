@@ -1,6 +1,6 @@
 # Sajt Ivana Boškovića (ivanboskovic.com)
 
-Lični sajt fudbalskog trenera Ivana Boškovića. Jedna stranica od sedam ekrana koji se smjenjuju jedan po jedan, na tri jezika (engleski, ruski, crnogorski), uz kratku stranicu o privatnosti za svaki jezik.
+Lični sajt fudbalskog trenera Ivana Boškovića. Jedna stranica od šest ekrana koji se smjenjuju jedan po jedan, na tri jezika (engleski, ruski, crnogorski), uz kratku stranicu o privatnosti za svaki jezik.
 
 Sajt je statički: pri izgradnji nastaju gotovi HTML, CSS i JS fajlovi. Na serveru rade **dva mala kontejnera**:
 
@@ -58,25 +58,34 @@ Fotografije se mijenjaju tako što se u `src/assets/img/` stavi novi fajl **pod 
 
 | Fajl | Gdje se vidi | Preporuka |
 |---|---|---|
-| `pointing-dusk.jpg` | prvi ekran, preko cijele širine | položena, najmanje 2400 px široka, lice u desnoj polovini |
-| `pointing-blue.jpg` | Photos, velika lijeva | najmanje 1600 px po dužoj strani |
-| `night-training.jpg` | Photos, gore desno | najmanje 1200 px široka |
-| `night-pitch.jpg` | Photos, dolje desno | najmanje 1200 px široka |
-| `player-portrait.jpg` | Career path | uspravna, odnos 4:5, najmanje 1200 px visoka |
+| `hero.jpg` | prvi ekran, desno od teksta | položena 3:2, najmanje 2400 px široka; lice između 46% i 74% širine i između 11% i 75% visine, pogled ulijevo |
+| `honours-1.jpg` | Honours, gornja fotografija | položena 3:2, najmanje 1600 px široka; lijeva četvrtina kadra blijedi, pa figura treba da je desno od nje |
+| `honours-2.jpg` | Honours, donja fotografija | isto |
+| `contact.jpg` | posljednji ekran (Contact), preko cijele širine | položena, najmanje 2400 px široka, figura u sredini kadra, okrenuta ulijevo |
+| `portrait.jpg` | Career path | kvadrat ili 4:5, najmanje 1200 px, na tamnoj pozadini boje `#1B2333` (donji dio blijedi u pozadinu stranice) |
 
-Koji dio fotografije ostaje u kadru određuje `object-position` u `src/styles/site.css` (klase `.hero-img`, `.shot-1`, `.shot-2`, `.shot-3`, `.portrait`). Za nove fotografije te vrijednosti najčešće treba podesiti.
+Koji dio fotografije ostaje u kadru određuje `object-position` u `src/styles/site.css` (klase `.shot-1`, `.end-img`, `.portrait`; na telefonu `.hon img`). Za nove fotografije te vrijednosti najčešće treba podesiti. Fotografija posljednjeg ekrana je na računaru namjerno postavljena šire od ekrana (`.end-img`, `width:124%`), da figura iz sredine kadra dođe desno od sredine ekrana, a tekst stane lijevo.
+
+**Prvi ekran i lice.** Fotografija prvog ekrana je postavljena tako da nijedan tekst ne pada preko lica. Na računaru stoji uz desnu ivicu i nikad nije šira od tri četvrtine ekrana, pa lice počinje desno od kolone teksta. Na telefonu lice stoji desno od funkcije i prvog reda imena, od zaglavlja do pred dno prvog reda imena. Račun u stilovima (`.hero-img`) polazi od toga gdje je lice u kadru: od 46% do 74% širine, kosa na 11%, brada na 75% visine. Nova fotografija sa drugačijim kadrom traži da se ti brojevi u stilovima promijene.
+
+**Kako su sadašnje fotografije obrađene** (izvornici nijesu u projektu): sve su uvećane dva puta i izoštrene. Na `hero.jpg` je zid sa logotipima iza Ivana potamnjen i približen boji sajta, a on sam nije diran. Na `portrait.jpg` je crveni dres prebojen u plavo, a bijela pozadina zamijenjena tamnom. Na `contact.jpg` su popravljeni kontrast i boje. `honours-1.jpg` nosi oznaku championat.asia u donjem desnom uglu; oznaka nije uklanjana. Na računaru se vidi, a na telefonu je kadar uži pa ostaje van njega.
+
+## Ikonica sajta
+
+Ikonica je monogram IB u slovima naslova (Sofia Sans Extra Condensed), tamna slova na žutom zaobljenom kvadratu. Fajlovi su u `public/`: `icon.svg` (slova su pretvorena u putanje, pa ne zavise od fonta), `favicon.ico` (16, 32 i 48 px) i `apple-touch-icon.png` (180 px, za početni ekran telefona). Pregledači ikonicu dugo pamte: ako se ikada mijenja, novom fajlu treba dati novo ime (i upisati ga u `src/layouts/Base.astro`), inače se stara vidi još danima.
 
 ## Kontakt forma
 
-Forma je trenutno isključena, jer nije odlučeno kako će se poruke slati. Dok je isključena, na ekranu Contact stoje linkovi (Transfermarkt, Instagram), a stranica o privatnosti ne pominje formu.
+Forma je **prikazana, ali još nije povezana**: način slanja poruka nije odlučen, pa na adresi na koju forma šalje (`/api/contact`) trenutno ništa ne odgovara. Posjetilac koji pokuša da pošalje poruku dobija obavještenje da poruka nije mogla biti poslata. Ništa se ne šalje i ništa se ne čuva.
 
-Uključuje se u `src/content/site.js`:
+Prije prebacivanja na pravi domen treba uraditi jedno od dvoje:
 
-```js
-contactEndpoint: '/api/contact',
-```
+- povezati servis koji prima poruke na `/api/contact` i šalje ih na mail, ili
+- sakriti formu: u `src/content/site.js` postaviti `contactEndpoint: ''` i izgraditi sliku ponovo. Tada na ekranu Contact ostaju naslov, rečenica i dva velika dugmeta, a stranica o privatnosti ne pominje formu.
 
-Tada se forma prikazuje i šalje polja `name`, `email`, `message`, `website` (zamka za automatske prijave, ljudi je ne vide) i `lang` kao JSON, metodom POST, na tu adresu. Servis koji prima poruku i šalje je na mail još ne postoji i pravi se u posebnom koraku. Odgovor sa statusom 2xx forma prikazuje kao uspjeh, sve ostalo kao grešku.
+Na to podsjeća i provjera `deploy/smoke-test.sh`: dok je forma prikazana a nepovezana, na kraju ispisuje liniju koja počinje sa `WARN`.
+
+Forma šalje polja `name`, `email`, `message`, `website` (zamka za automatske prijave, ljudi je ne vide) i `lang` kao JSON, metodom POST, na adresu iz `contactEndpoint`. Odgovor sa statusom 2xx forma prikazuje kao uspjeh, sve ostalo kao grešku. Dok je forma prikazana, stranica o privatnosti ima i dva pasusa o podacima iz forme.
 
 ## Izgradnja i pokretanje
 
@@ -129,7 +138,7 @@ IP=$(docker inspect ivanboskovic-web --format '{{range .NetworkSettings.Networks
 sh deploy/smoke-test.sh http://$IP:8080
 ```
 
-Skripta ispisuje PASS ili FAIL za svaku od 44 provjere i na kraju `ALL CHECKS PASSED`.
+Skripta ispisuje PASS ili FAIL za svaku od 46 provjera i na kraju `ALL CHECKS PASSED`.
 
 Izmjereno na 2 vCPU, bez preuzimanja paketa i slika: `npm ci` 4 s, izgradnja 12 s, najviše oko 550 MB memorije. Prva izgradnja na serveru traje duže, jer preuzima pakete (oko 285 MB) i osnovne slike. Gotov sajt ima oko 1,5 MB.
 
@@ -157,5 +166,7 @@ npm run build    # gotovi fajlovi u dist/
 
 - Tekst koji pređe dva reda poravnava se obostrano; kraći ostaje lijevo. To radi skripta, pri učitavanju i pri promjeni veličine prozora.
 - Na telefonu svaka stranica treba da stane na jedan ekran. Stranice Coaching career i Playing career se po potrebi blago zbijaju (`--squeeze` u stilovima), a na stranici Career path se prilagođavaju veličina slova i fotografije.
-- Linije na ekranu Honours su kazneni prostor u stvarnim mjerama, okrenut za 45 stepeni i razvučen na stranicu.
+- Linije na ekranu Honours su kazneni prostor u stvarnim mjerama, okrenut za 45 stepeni i razvučen na stranicu. Na tom ekranu su i dvije fotografije u zaobljenim okvirima, koje blijede na strani okrenutoj tekstu: na računaru stoje desno, jedna iznad druge i stepenasto (blijedi lijeva strana), a na telefonu jedna iznad i jedna ispod teksta (gornjoj blijedi dno, donjoj vrh).
+- Listanje. Kad svaka stranica staje na ekran, stranice leže jedna preko druge i prikazuje se jedna: sljedeća klizi odozdo preko trenutne, koja pri tome tone i tamni. Mijenjaju se samo `transform` i `opacity`, pa pokret ide preko grafičke kartice. Točkić, tastatura, prevlačenje prstom, meni i tačke sa strane idu kroz istu funkciju (`go()` u `src/scripts/site.js`); na telefonu stranica prati prst. Kad neka stranica ne staje na ekran (vrlo mali telefoni, telefon položen, vrlo nizak prozor), sajt je obična kolona koja se slobodno skroluje. Trajanje i kriva pokreta su `--dur` i `--ease` u stilovima.
+- Na ruskom su tekstovi duži: na telefonima sa vidljivom površinom oko 390×664 i manjom, portret na stranici Career path ne staje uz tekst i tada se ne prikazuje, a na 360×640 ruska verzija prelazi na slobodno skrolovanje.
 - Crnogorska verzija nosi oznaku jezika `cnr`. Google u `hreflang` oznakama prepoznaje samo dvoslovne kodove jezika, a crnogorski takav kod nema, pa tu jednu oznaku zanemaruje. Stranica se i dalje indeksira kao i ostale.

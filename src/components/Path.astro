@@ -1,11 +1,11 @@
 ---
-// Page 6: career path. Portrait on the left on desktop; on phones a smaller portrait beside the heading.
+// Page 5: career path. Portrait on the left on desktop; on phones a smaller portrait beside the heading.
 import { Picture } from 'astro:assets';
 import { t } from '../lib/typo.js';
-import portrait from '../assets/img/player-portrait.jpg';
+import portrait from '../assets/img/portrait.jpg';
 const { c, lang } = Astro.props;
 const p = c.path;
-const widths = [320, 640, portrait.width];
+const widths = [320, 640, 960, portrait.width];
 ---
 
 <section class="page panel" id="path" data-nav="playing">

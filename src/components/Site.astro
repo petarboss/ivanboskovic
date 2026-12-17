@@ -1,10 +1,9 @@
 ---
-// The whole one-page site in one language: seven full-screen pages that snap one at a time.
+// The whole one-page site in one language: six full-screen pages, shown one at a time.
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
 import Career from './Career.astro';
-import Photos from './Photos.astro';
 import Honours from './Honours.astro';
 import Playing from './Playing.astro';
 import Path from './Path.astro';
@@ -19,7 +18,6 @@ const c = content[lang];
 	<main id="pages" tabindex="-1">
 		<Hero c={c} lang={lang} />
 		<Career c={c} lang={lang} />
-		<Photos c={c} />
 		<Honours c={c} lang={lang} />
 		<Playing c={c} lang={lang} />
 		<Path c={c} lang={lang} />

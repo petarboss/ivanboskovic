@@ -17,7 +17,7 @@ header() { curl -s -D - -o /dev/null -H "Host: ${3:-$REAL}" "$BASE$1" | tr -d '\
 body()   { curl -s -H "Host: $REAL" "$BASE$1"; }
 
 check "health check answers"                 "200" "$(code /healthz)"
-for path in / /ru/ /mne/ /privacy/ /ru/privacy/ /mne/privacy/ /robots.txt /sitemap.xml /favicon.svg; do
+for path in / /ru/ /mne/ /privacy/ /ru/privacy/ /mne/privacy/ /robots.txt /sitemap.xml /icon.svg /favicon.ico /apple-touch-icon.png; do
 	check "page $path"                         "200" "$(code $path)"
 done
 check "English page is marked as English"     "1" "$(body / | grep -c '<html lang="en"')"
@@ -70,6 +70,13 @@ check "any other address is not indexed"      "noindex, nofollow" "$(header / X-
 check "https only: HSTS header"                "max-age=31536000" "$(header / Strict-Transport-Security)"
 check "https only: HSTS on the www redirect"   "max-age=31536000" "$(header /ru/ Strict-Transport-Security www.ivanboskovic.com)"
 check "https only: plain http is redirected"   "https://ivanboskovic.com/ru/" "$(curl -s -D - -o /dev/null -H "Host: $REAL" -H "X-Forwarded-Proto: http" "$BASE/ru/" | tr -d '\r' | awk -F': ' 'tolower($1)=="location"{print $2}')"
+
+# The contact form: when the page shows it, say whether anything is connected at the address it posts to.
+# This is a reminder, not a failed check: the form may be shown before the mail service exists.
+action=$(body / | grep -o 'id="contact-form"[^>]*' | grep -o 'action="[^"]*"' | cut -d'"' -f2)
+if [ -n "$action" ] && [ "$(code "$action")" = "404" ]; then
+	echo "WARN  the contact form is shown, but nothing is connected at $action yet: messages cannot be sent"
+fi
 
 [ $fail -eq 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
 exit $fail

@@ -1,8 +1,17 @@
 ---
-// Page 4: honours, over the lines of a penalty area.
+// Page 3: honours beside two photos, over the lines of a penalty area. Each photo keeps its rounded frame
+// and fades out on the side that faces the text.
+// To change the photos, replace the files in src/assets/img (same names) and rebuild.
+import { Picture } from 'astro:assets';
 import { t } from '../lib/typo.js';
+import first from '../assets/img/honours-1.jpg';
+import second from '../assets/img/honours-2.jpg';
 const { c, lang } = Astro.props;
 const h = c.honours;
+const shots = [
+	{ src: first, cls: 'shot-1', area: 'pa', alt: c.photos.alt[0], sizes: '(max-width: 860px) 100vw, 46vw' },
+	{ src: second, cls: 'shot-2', area: 'pb', alt: c.photos.alt[1], sizes: '(max-width: 860px) 100vw, 46vw' },
+];
 ---
 
 <section class="page" id="honours" data-nav="honours">
@@ -17,14 +26,22 @@ const h = c.honours;
 				<path d="M-7.312 16.5A9.15 9.15 0 0 0 7.312 16.5"></path>
 			</g>
 		</svg>
-		<i></i>
 	</div>
-	<div class="in">
-		<h2 class="d">{h.heading}</h2>
-		<div class="award">
-			<p class="d y">{h.year}</p>
-			<p class="d t">{h.title}</p>
-			<p class="m tx">{h.caption.map((line) => <span class="ln" set:html={t(line, lang)} />)}</p>
+	<div class="in hon">
+		<div class="hon-text">
+			<h2 class="d">{h.heading}</h2>
+			<div class="award">
+				<p class="d y">{h.year}</p>
+				<p class="d t">{h.title}</p>
+				<p class="m tx">{h.caption.map((line) => <span class="ln" set:html={t(line, lang)} />)}</p>
+			</div>
 		</div>
+		{
+			shots.map((s) => (
+				<figure class={s.area}>
+					<Picture src={s.src} alt={s.alt} class={s.cls} formats={['avif', 'webp']} widths={[480, 800, 1200, s.src.width]} sizes={s.sizes} loading="lazy" />
+				</figure>
+			))
+		}
 	</div>
 </section>

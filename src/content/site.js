@@ -10,10 +10,12 @@ export const shared = {
 	transfermarkt: 'https://www.transfermarkt.com/ivan-boskovic/profil/trainer/106084',
 	instagram: 'https://www.instagram.com/bole_mne',
 	year: 2026,
-	// Contact form: leave empty while no mail service is connected. The form is then not shown
-	// and the contact page lists the links instead. Set it to the address the form posts to
-	// (for example '/api/contact') once that service exists.
-	contactEndpoint: '',
+	// Contact form: shown when this is set, hidden when it is empty.
+	// The form posts to this address. Nothing answers there yet (the mail service is a later step),
+	// so for now the form is visible but a message cannot be sent: the visitor sees the
+	// "could not be sent" note. Connect a service at this address before the site goes on the real domain,
+	// or set this to '' to hide the form.
+	contactEndpoint: '/api/contact',
 };
 
 /** Languages: code (used for <html lang> and hyphenation), URL prefix, label on the switch. */
@@ -33,7 +35,6 @@ export const content = {
 		nav: {
 			start: 'Start',
 			career: 'Coaching career',
-			photos: 'Photos',
 			honours: 'Honours',
 			playing: 'Playing career',
 			path: 'Career path',
@@ -53,7 +54,7 @@ export const content = {
 				'Eight years on the touchline in Uzbekistan, Thailand and~Montenegro.',
 			],
 			cta: 'Get in touch',
-			alt: 'Ivan Bošković directing a training session at dusk',
+			alt: 'Ivan Bošković speaking at a press conference',
 		},
 		facts: [
 			{ label: 'Licence', value: 'AFC Pro', note: 'Uzbekistan Football~Association', short: 'Uzbekistan FA' },
@@ -84,7 +85,7 @@ export const content = {
 		photos: {
 			alt: [
 				'On the touchline on matchday',
-				'Giving instructions during an evening session',
+				'Talking to the referee during a match',
 				'On the pitch before kick-off',
 			],
 		},
@@ -123,7 +124,7 @@ export const content = {
 		},
 		path: {
 			heading: 'Career path',
-			alt: 'Ivan Bošković in his playing days',
+			alt: 'Ivan Bošković, portrait',
 			// the text of the About page of the previous site, grammar corrected, nothing added
 			text: [
 				'Born in Podgorica, then part of [[SR Montenegro]], [[SFR Yugoslavia]], he began his career at his hometown club, (([[FC Iskra]] Danilovgrad)). In~1999 he moved to (([[FC Sutjeska]] Nikšić)), a regular top-flight side at the time. In the summer of~2004 he joined their biggest Montenegrin rivals, (([[FC Budućnost]] Podgorica)), who were then also playing in the [[First League]] of Serbia and~Montenegro. In January~2005, during the winter break, he moved to France and joined [[Ligue 2]] side [[SCO Angers]], where he played the rest of the season before returning to Budućnost the following summer.',
@@ -175,7 +176,6 @@ export const content = {
 		nav: {
 			start: 'Начало',
 			career: 'Тренерская карьера',
-			photos: 'Фото',
 			honours: 'Награды',
 			playing: 'Карьера игрока',
 			path: 'Карьерный путь',
@@ -195,7 +195,7 @@ export const content = {
 				'Восемь лет на тренерском мостике в Узбекистане, Таиланде и~Черногории.',
 			],
 			cta: 'Связаться',
-			alt: 'Иван Бошкович проводит тренировку в сумерках',
+			alt: 'Иван Бошкович на пресс-конференции',
 		},
 		facts: [
 			{ label: 'Лицензия', value: 'AFC Pro', note: 'Ассоциация футбола~Узбекистана', short: 'АФУ' },
@@ -224,7 +224,7 @@ export const content = {
 			],
 		},
 		photos: {
-			alt: ['У бровки во время матча', 'Указания на вечерней тренировке', 'На поле перед началом матча'],
+			alt: ['У бровки во время матча', 'Разговор с судьёй во время матча', 'На поле перед началом матча'],
 		},
 		honours: {
 			heading: 'Награды',
@@ -265,7 +265,7 @@ export const content = {
 		},
 		path: {
 			heading: 'Карьерный путь',
-			alt: 'Иван Бошкович в годы игровой карьеры',
+			alt: 'Иван Бошкович, портрет',
 			text: [
 				'Родился в Подгорице, тогда входившей в состав [[СР Черногория]], [[СФР Югославия]]. Карьеру начал в родном клубе (([[ФК «Искра»]] Даниловград)). В~1999~году перешёл в (([[ФК «Сутьеска»]] Никшич)), в то время постоянного участника высшего дивизиона. Летом 2004~года перешёл к их главному черногорскому сопернику, (([[ФК «Будучност»]] Подгорица)), который тогда также выступал в [[Первой лиге]] Сербии и~Черногории. В январе 2005~года, во время зимнего перерыва, переехал во Францию и присоединился к клубу [[Лиги 2]] «Анже», где провёл остаток сезона, а следующим летом вернулся в «Будучност».',
 				'Летом 2006~года лиги Сербии и Черногории разделились, и он покинул «Будучност» и уехал в Сербию играть в Суперлиге: сначала за [[ФК «Войводина»]] в сезоне 2006/07, а затем за (([[ФК «Борац»]] Чачак)) в~сезоне 2007/08.',
@@ -315,7 +315,6 @@ export const content = {
 		nav: {
 			start: 'Početak',
 			career: 'Trenerska karijera',
-			photos: 'Fotografije',
 			honours: 'Priznanja',
 			playing: 'Igračka karijera',
 			path: 'Karijerni put',
@@ -335,7 +334,7 @@ export const content = {
 				'Osam godina na klupi u Uzbekistanu, na Tajlandu i~u~Crnoj~Gori.',
 			],
 			cta: 'Javite se',
-			alt: 'Ivan Bošković vodi trening u sumrak',
+			alt: 'Ivan Bošković na konferenciji za medije',
 		},
 		facts: [
 			{ label: 'Licenca', value: 'AFC Pro', note: 'Fudbalski savez~Uzbekistana', short: 'FS Uzbekistana' },
@@ -364,7 +363,7 @@ export const content = {
 			],
 		},
 		photos: {
-			alt: ['Pored terena tokom utakmice', 'Uputstva tokom večernjeg treninga', 'Na terenu pred početak utakmice'],
+			alt: ['Pored terena tokom utakmice', 'Razgovor sa sudijom tokom utakmice', 'Na terenu pred početak utakmice'],
 		},
 		honours: {
 			heading: 'Priznanja',
@@ -405,7 +404,7 @@ export const content = {
 		},
 		path: {
 			heading: 'Karijerni put',
-			alt: 'Ivan Bošković u igračkim danima',
+			alt: 'Ivan Bošković, portret',
 			text: [
 				'Rođen je u Podgorici, tada u sastavu [[SR Crne Gore]] u~[[SFR Jugoslaviji]], a karijeru je počeo u matičnom klubu, (([[FK Iskra]] Danilovgrad)). Godine~1999. prešao je u (([[FK Sutjeska]] Nikšić)), tada stalnog člana najvišeg ranga takmičenja. U ljeto~2004. prešao je u redove najvećeg crnogorskog rivala, (([[FK Budućnost]] Podgorica)), koja je tada takođe igrala u [[Prvoj ligi]] Srbije i~Crne~Gore. U januaru~2005, tokom zimske pauze, otišao je u Francusku i pristupio drugoligašu [[SCO Angers]], gdje je odigrao ostatak sezone, da bi se narednog ljeta vratio u Budućnost.',
 				'U ljeto~2006. lige Srbije i Crne Gore su se razdvojile, pa je napustio Budućnost i otišao u Srbiju da igra u Superligi, najprije za [[FK Vojvodina]] u sezoni 2006/07, a zatim za (([[FK Borac]] Čačak)) u~sezoni 2007/08.',
