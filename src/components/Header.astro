@@ -11,7 +11,7 @@ const links = [
 	['path', n.path],
 	['contact', n.contact],
 ];
-const dots = [['top', n.start], ['career', n.career], ['honours', n.honours], ['playing', n.playing], ['path', n.path], ['contact', n.contact]];
+const dots = [['top', n.home], ['career', n.career], ['honours', n.honours], ['playing', n.playing], ['path', n.path], ['contact', n.contact]];
 ---
 
 <header class="top">
@@ -25,7 +25,7 @@ const dots = [['top', n.start], ['career', n.career], ['honours', n.honours], ['
 </header>
 
 <nav class="menu" id="menu" aria-label={n.sections}>
-	<a href="#top" data-to="top">{n.start}</a>
+	<a href="#top" data-to="top">{n.home}</a>
 	{links.map(([id, text]) => <a href={`#${id}`} data-to={id}>{text}</a>)}
 </nav>
 

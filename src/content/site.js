@@ -32,7 +32,7 @@ export const content = {
 				'Official website of football coach Ivan Bošković: coaching career, honours, playing career and contact.',
 		},
 		nav: {
-			start: 'Start',
+			home: 'Home',
 			career: 'Coaching career',
 			honours: 'Honours',
 			playing: 'Playing career',
@@ -173,7 +173,7 @@ export const content = {
 				'Официальный сайт футбольного тренера Ивана Бошковича: тренерская карьера, награды, карьера игрока и контакты.',
 		},
 		nav: {
-			start: 'Начало',
+			home: 'Главная',
 			career: 'Тренерская карьера',
 			honours: 'Награды',
 			playing: 'Карьера игрока',
@@ -311,7 +311,7 @@ export const content = {
 				'Zvanični sajt fudbalskog trenera Ivana Boškovića: trenerska karijera, priznanja, igračka karijera i kontakt.',
 		},
 		nav: {
-			start: 'Početak',
+			home: 'Početna',
 			career: 'Trenerska karijera',
 			honours: 'Priznanja',
 			playing: 'Igračka karijera',

@@ -180,12 +180,27 @@ addEventListener(
 
 // Touch (paged): the pages follow the finger. Moving up brings the next page, moving down brings the
 // previous one back, exactly as far as the finger has gone, so a page can be held half way. When the finger is lifted the pages settle on the page that was flicked towards, or on the
-// nearer one. A page taller than the screen moves inside the screen first. Two things are left to the
-// browser: sideways moves, and a pull down at the very top of the site (reload).
+// nearer one. A page taller than the screen moves inside the screen first. Sideways moves are left to the
+// browser. A pull down at the very top of the site reloads it (see pull() below).
 const typing = () => Boolean(document.activeElement && document.activeElement.matches('input,textarea,select'));
 const zoomed = () => Boolean(window.visualViewport && window.visualViewport.scale > 1.01);
 const placed = new Set();
 let touch = null;
+
+// Pull to reload. Browsers offer their own reload on a pull down only where the document itself scrolls, and
+// here it does not: the pages are moved by this script, or scroll inside their own container. So the gesture
+// is done here: a ring comes down with the finger (.pull in the styles), and the page is reloaded when the
+// finger is lifted after it has gone `far` enough down.
+const ring = document.createElement('div');
+ring.className = 'pull';
+document.body.append(ring);
+const far = 96;
+const atTop = () => (paged ? !current && !lifted(pages[0]) : scroller.scrollTop <= 0);
+function pull(down) {
+	ring.style.setProperty('--pull', Math.min(1, down / far).toFixed(3));
+	ring.classList.toggle('is-ready', down >= far);
+}
+
 function place(page, y, opacity) {
 	page.style.translate = 'none';
 	page.style.transform = `translate3d(0,${y}px,0)`;
@@ -220,11 +235,17 @@ function drag(by) {
 	else if (touch.turn < 0) turning(pages[current - 1], page, 1 + touch.turn / h);
 	else unplace();
 }
-function release() {
+function release(e) {
 	if (!touch) return;
-	const { mine, turn, side, track } = touch;
+	const { mine, turn, side, track, down } = touch;
 	touch = null;
 	if (!mine) return;
+	if (down !== null) {
+		root.classList.remove('held');
+		if (down < far || e.type === 'touchcancel') return pull(0);
+		ring.classList.add('is-loading');
+		return location.reload();
+	}
 	// speed of the finger over its last moves, in pixels per millisecond, up is positive; a finger that has stopped has none
 	const [a, b] = [track[0], track[track.length - 1]];
 	const speed = track.length > 1 && performance.now() - b.at < 80 ? (a.y - b.y) / Math.max(1, b.at - a.at) : 0;
@@ -247,7 +268,9 @@ scroller.addEventListener(
 	'touchstart',
 	(e) => {
 		const t = e.touches[0];
-		touch = !paged || e.touches.length !== 1 || typing() || zoomed() ? null : { x: t.clientX, y: t.clientY, turn: 0, side: 0, mine: false, track: [] };
+		// in the plain column the browser scrolls, and only a pull at the top is this script's
+		const ours = e.touches.length === 1 && !typing() && !zoomed() && (paged || atTop());
+		touch = ours ? { x: t.clientX, y: t.clientY, turn: 0, side: 0, down: null, mine: false, track: [] } : null;
 	},
 	{ passive: true },
 );
@@ -260,16 +283,19 @@ scroller.addEventListener(
 			const dx = t.clientX - touch.x;
 			const dy = t.clientY - touch.y;
 			if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
-			if (Math.abs(dx) > Math.abs(dy) || (dy > 0 && !current && !lifted(pages[0]))) {
+			const pulling = dy > 0 && atTop();
+			if (Math.abs(dx) > Math.abs(dy) || (!paged && !(pulling && e.cancelable))) {
 				touch = null;
 				return;
 			}
 			touch.mine = true;
+			touch.down = pulling ? 0 : null;
 			touch.y = t.clientY;
 			root.classList.add('held');
 		}
 		if (e.cancelable) e.preventDefault();
-		drag(touch.y - t.clientY);
+		if (touch.down === null) drag(touch.y - t.clientY);
+		else pull((touch.down = Math.max(0, touch.down + t.clientY - touch.y)));
 		touch.y = t.clientY;
 		touch.track.push({ at: performance.now(), y: t.clientY });
 		if (touch.track.length > 4) touch.track.shift();

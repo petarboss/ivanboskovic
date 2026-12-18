@@ -83,6 +83,17 @@ html.held .page{transition:none}
    browser scrolls. */
 html.plain #pages{scroll-snap-type:none}
 @media (prefers-reduced-motion:reduce){html.paged .page{transition:none}}
+
+/* Pull to reload (touch): a ring comes down from the top edge with the finger and turns as it comes; --pull
+   goes from 0 to 1 and is set by the script. The ring is drawn in full once the finger has gone far enough to
+   reload, and it spins while the page reloads. Let go earlier, it slides back up. */
+.pull{position:fixed;left:50%;top:0;z-index:40;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.45);pointer-events:none;
+  opacity:calc(var(--pull,0)*3);transform:translate3d(0,calc(var(--pull,0)*(var(--hh) + 68px) - 60px),0);transition:transform .3s var(--ease),opacity .3s var(--ease)}
+html.held .pull{transition:none}
+.pull::before{content:"";position:absolute;inset:10px;border-radius:50%;border:2.5px solid var(--accent);border-top-color:transparent;opacity:.5;transform:rotate(calc(var(--pull,0)*270deg))}
+.pull.is-ready::before{opacity:1}
+.pull.is-loading::before{animation:turn .7s linear infinite}
+@keyframes turn{to{transform:rotate(630deg)}}
 .in{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:var(--hh) var(--gut) calc(var(--u)*3.2)}
 h2{font-size:var(--h2);text-wrap:balance}
 
