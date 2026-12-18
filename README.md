@@ -35,6 +35,7 @@ Stare adrese GoDaddy sajta (`/about`, `/contact`, `/privacy-policy`) preusmjerav
 | `src/lib/typo.js` | obrada teksta: nazivi koji se ne lome, dijeljenje riječi na kraju reda |
 | `public/fonts/` | fontovi (Sofia Sans Extra Condensed, Golos Text), služe se sa samog sajta |
 | `deploy/` | Dockerfile, nginx konfiguracija, skripta za provjeru |
+| `worker/` | slanje poruka iz kontakt forme (Cloudflare Worker; ne ulazi u sliku sajta) |
 | `docker-compose.yml` | oba kontejnera i njihove mreže |
 | `.env` | token tunela (pravi se na serveru, nije u gitu ni u slici); uzorak je `.env.example` |
 
@@ -78,16 +79,33 @@ Ikonica je monogram IB u slovima naslova (Sofia Sans Extra Condensed), tamna slo
 
 ## Kontakt forma
 
-Forma je **prikazana, ali još nije povezana**: način slanja poruka nije odlučen, pa na adresi na koju forma šalje (`/api/contact`) trenutno ništa ne odgovara. Posjetilac koji pokuša da pošalje poruku dobija obavještenje da poruka nije mogla biti poslata. Ništa se ne šalje i ništa se ne čuva.
-
-Prije prebacivanja na pravi domen treba uraditi jedno od dvoje:
-
-- povezati servis koji prima poruke na `/api/contact` i šalje ih na mail, ili
-- sakriti formu: u `src/content/site.js` postaviti `contactEndpoint: ''` i izgraditi sliku ponovo. Tada na ekranu Contact ostaju naslov, rečenica i dva velika dugmeta, a stranica o privatnosti ne pominje formu.
-
-Na to podsjeća i provjera `deploy/smoke-test.sh`: dok je forma prikazana a nepovezana, na kraju ispisuje liniju koja počinje sa `WARN`.
+Poruke iz forme šalje mali program kod Cloudflare-a (Worker `ivanboskovic-contact`, kod je u `worker/`). On radi na adresi `/api/contact` ispred sajta, pa ti zahtjevi do kontejnera i ne dolaze. Poruku prosljeđuje kao e-mail preko usluge Cloudflare Email Sending na adresu vlasnika; adresa posjetioca ide u „Reply-To“, pa odgovor na pismo ide posjetiocu. Ništa se ne čuva i ništa se ne zapisuje.
 
 Forma šalje polja `name`, `email`, `message`, `website` (zamka za automatske prijave, ljudi je ne vide) i `lang` kao JSON, metodom POST, na adresu iz `contactEndpoint`. Odgovor sa statusom 2xx forma prikazuje kao uspjeh, sve ostalo kao grešku. Dok je forma prikazana, stranica o privatnosti ima i dva pasusa o podacima iz forme.
+
+Worker odbija sve što ne dolazi sa stranice samog sajta (403), nepotpuna polja i neispravnu adresu (422) i više od tri poruke u minuti od istog posjetioca (429). Kad pošta odbije poruku, odgovara sa 502 i u odgovoru navodi razlog (oznaku greške Cloudflare-a).
+
+### Postavljanje
+
+Radi se jednom, na Cloudflare nalogu na kojem je domen:
+
+1. **Compute → Email Service → Email Sending → Onboard Domain**, izabrati `ivanboskovic.com`, pa **Done**. Cloudflare sam dodaje DNS zapise na poddomenu `cf-bounce`; zapisi pošte samog domena (MX) se ne diraju. Ako domen nema DMARC zapis, dodaje se `v=DMARC1; p=reject;`: ako sa domena pošta ide i sa nekog drugog mjesta, taj zapis prvo postaviti na `p=none`.
+2. **Compute → Email Service → Email Routing → Destination Addresses**: upisati adresu na koju poruke treba da stižu i potvrditi je linkom iz pisma koje Cloudflare pošalje. Na besplatnom planu slanje ide samo na potvrđene adrese.
+3. Na računaru sa Node.js-om, iz foldera `worker/`:
+
+```bash
+npx wrangler login
+npx wrangler deploy
+printf '%s' 'ADRESA' | npx wrangler secret put CONTACT_TO   # ADRESA = adresa iz koraka 2, isto napisana; ne upisuje se ni u jedan fajl
+```
+
+Ako forma javlja grešku, a Worker odgovara sa 502 i oznakom `E_RECIPIENT_PLAN_RESTRICTED`, adresa u `CONTACT_TO` nije među potvrđenim adresama (korak 2) ili nije isto napisana.
+
+Poslije izmjene `worker/contact.js` dovoljno je ponoviti `npx wrangler deploy`. Adrese na kojima Worker radi (`dev.ivanboskovic.com/api/contact` i `ivanboskovic.com/api/contact`) i adresa pošiljaoca (`form@ivanboskovic.com`) stoje u `worker/wrangler.jsonc`.
+
+### Sakrivanje forme
+
+U `src/content/site.js` postaviti `contactEndpoint: ''` i izgraditi sliku ponovo. Tada na ekranu Contact ostaju naslov, rečenica i dva velika dugmeta, a stranica o privatnosti ne pominje formu.
 
 ## Izgradnja i pokretanje
 
@@ -137,10 +155,10 @@ Sa servera, direktno prema kontejneru:
 
 ```bash
 IP=$(docker inspect ivanboskovic-web --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
-sh deploy/smoke-test.sh http://$IP:8080
+sh deploy/smoke-test.sh http://$IP:8080 https://dev.ivanboskovic.com
 ```
 
-Skripta ispisuje PASS ili FAIL za svaku od 46 provjera i na kraju `ALL CHECKS PASSED`.
+Skripta ispisuje PASS ili FAIL za svaku od 47 provjera i na kraju `ALL CHECKS PASSED`. Druga adresa je javna adresa sajta: na njoj se provjerava da slanje poruka iz forme odgovara (Worker radi ispred kontejnera, pa se kroz sam kontejner ne vidi). Bez nje se ta jedna provjera preskače, uz liniju `SKIP`.
 
 Izmjereno na 2 vCPU, bez preuzimanja paketa i slika: `npm ci` 4 s, izgradnja 12 s, najviše oko 550 MB memorije. Prva izgradnja na serveru traje duže, jer preuzima pakete (oko 285 MB) i osnovne slike. Gotov sajt ima oko 1,5 MB.
 

@@ -1,11 +1,14 @@
 #!/bin/sh
 # Checks a running copy of the site and prints PASS or FAIL for each check.
 #
-#   deploy/smoke-test.sh http://ADDRESS:PORT
+#   deploy/smoke-test.sh http://ADDRESS:PORT [https://PUBLIC-ADDRESS]
 #
 # The checks send the Host header themselves, so they can be run against the container
-# directly, before any public address points to it.
-BASE=${1:?usage: deploy/smoke-test.sh http://ADDRESS:PORT}
+# directly, before any public address points to it. Only the contact form's mail service cannot
+# be seen that way: it runs at Cloudflare, in front of the container, and is checked at the
+# public address when one is given.
+BASE=${1:?usage: deploy/smoke-test.sh http://ADDRESS:PORT [https://PUBLIC-ADDRESS]}
+PUBLIC=${2:-}
 REAL=ivanboskovic.com
 fail=0
 
@@ -71,11 +74,13 @@ check "https only: HSTS header"                "max-age=31536000" "$(header / St
 check "https only: HSTS on the www redirect"   "max-age=31536000" "$(header /ru/ Strict-Transport-Security www.ivanboskovic.com)"
 check "https only: plain http is redirected"   "https://ivanboskovic.com/ru/" "$(curl -s -D - -o /dev/null -H "Host: $REAL" -H "X-Forwarded-Proto: http" "$BASE/ru/" | tr -d '\r' | awk -F': ' 'tolower($1)=="location"{print $2}')"
 
-# The contact form: when the page shows it, say whether anything is connected at the address it posts to.
-# This is a reminder, not a failed check: the form may be shown before the mail service exists.
+# The contact form: when the page shows it, its mail service must answer at the public address. The service
+# refuses whatever does not come from the site's own page with 403, so this check sends no message.
 action=$(body / | grep -o 'id="contact-form"[^>]*' | grep -o 'action="[^"]*"' | cut -d'"' -f2)
-if [ -n "$action" ] && [ "$(code "$action")" = "404" ]; then
-	echo "WARN  the contact form is shown, but nothing is connected at $action yet: messages cannot be sent"
+if [ -n "$action" ] && [ -n "$PUBLIC" ]; then
+	check "mail service of the contact form answers" "403" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$PUBLIC$action")"
+elif [ -n "$action" ]; then
+	echo "SKIP  mail service of the contact form (checked only at a public address, given as the second argument)"
 fi
 
 [ $fail -eq 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"

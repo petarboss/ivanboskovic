@@ -8,3 +8,4 @@ dist
 *.log
 *.tar.gz
 docker-compose*.yml
+worker

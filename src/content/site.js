@@ -13,10 +13,7 @@ export const shared = {
 	// Credit line on the foot of the last page: "Powered by <name>", the same in every language.
 	poweredBy: 'neper',
 	// Contact form: shown when this is set, hidden when it is empty.
-	// The form posts to this address. Nothing answers there yet (the mail service is a later step),
-	// so for now the form is visible but a message cannot be sent: the visitor sees the
-	// "could not be sent" note. Connect a service at this address before the site goes on the real domain,
-	// or set this to '' to hide the form.
+	// The form posts to this address, where its mail service answers (worker/contact.js, run by Cloudflare).
 	contactEndpoint: '/api/contact',
 };
 
