@@ -1,11 +1,15 @@
 // Behaviour of the site. Everything here is an enhancement: without it the pages still scroll and every link works.
 //
 // Two ways of moving between the pages:
-// - paged: when every page fits the screen, the pages lie on top of each other and one is shown at a time.
-//   The next page slides up over the current one, which sinks back a little and dims. Wheel, keys, swipes
-//   and the menu all go through go().
-// - plain: when some page is taller than the screen (very small phones, very low windows), the pages are an
-//   ordinary column that scrolls freely.
+// - paged: one page is shown at a time. Wheel, trackpad, keys, the menu and the dots move one step at a
+//   time; under a finger the pages follow it and settle on a page when it is lifted.
+//   Wide screens are paged when every page fits the window: the next page slides up over the current one,
+//   which sinks back a little and dims. Phones are always paged, and there the pages move as one strip, the
+//   next page directly under the current one. A page taller than the phone screen is first squeezed
+//   (--squeeze in the styles), and what still does not fit is reached by moving the page itself up (--y)
+//   before the next page comes.
+// - plain: in a very low window, and on a wide screen when some page does not fit, the pages are an ordinary
+//   column that the browser scrolls.
 
 const root = document.documentElement;
 const scroller = document.getElementById('pages');
@@ -13,9 +17,10 @@ const pages = [...document.querySelectorAll('.page')];
 const marks = [...document.querySelectorAll('[data-to],[data-dot]')];
 const langLinks = [...document.querySelectorAll('[data-lang]')];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width:860px)');
+const low = matchMedia('(max-height:540px)');
 let current = 0;
 let paged = false;
-let lockUntil = 0;
 
 // highlight the section link and the page dot of the page on screen; keep that page in the language links
 function mark(i) {
@@ -32,31 +37,59 @@ function mark(i) {
 	});
 }
 
-// paged: put page i on screen. Only the page that leaves and the page that arrives are animated;
-// pages that merely change sides do so at once.
-function show(i, instant) {
+// paged: a page taller than the screen is moved up inside the screen by --y pixels, never past its foot
+const over = (page) => Math.max(0, page.offsetHeight - scroller.clientHeight);
+const lifted = (page) => parseFloat(page.style.getPropertyValue('--y')) || 0;
+function lift(page, y) {
+	y = Math.max(0, Math.min(over(page), y));
+	if (y) page.style.setProperty('--y', `${y}px`);
+	else page.style.removeProperty('--y');
+	return y;
+}
+
+// paged: how long a movement takes; a finger that has taken the pages part of the way leaves a shorter one
+const pace = (ms) => (ms ? root.style.setProperty('--dur', `${ms}ms`) : root.style.removeProperty('--dur'));
+
+// paged: put page i on screen. Only the page that leaves and the page that arrives are animated; pages that
+// merely change sides do so at once. Pages already passed rest at their foot and pages to come at their top,
+// so a tall page is met at the end it is entered from.
+function show(i, instant, top) {
 	const from = current;
 	pages.forEach((p, n) => {
 		if (instant || (n !== i && n !== from)) p.style.transition = 'none';
 		p.classList.toggle('is-current', n === i);
 		p.classList.toggle('is-before', n < i);
+		lift(p, n < i ? Infinity : n > i || top ? 0 : lifted(p));
 	});
 	void scroller.offsetHeight;
 	pages.forEach((p) => p.style.removeProperty('transition'));
 	mark(i);
 }
 
-function go(i, instant) {
+// go to page i. `top`: a link was followed, so the page is shown from its top; `ms`: see pace()
+function go(i, { instant = false, top = false, ms = 0 } = {}) {
 	i = Math.max(0, Math.min(pages.length - 1, i));
 	if (!paged) {
 		pages[i].scrollIntoView();
 		return;
 	}
-	if (i === current && !instant) return;
-	show(i, instant || calm.matches);
-	lockUntil = performance.now() + 620;
+	pace(ms);
+	if (i === current && !instant) {
+		if (top) lift(pages[i], 0);
+		return;
+	}
+	show(i, instant || calm.matches, top);
 	const id = pages[i].id;
 	history.replaceState(null, '', id && id !== 'top' ? `#${id}` : location.pathname + location.search);
+}
+
+// one step forward or back (wheel, keys): first to the rest of a page taller than the screen, then to the next page
+function step(dir) {
+	const page = pages[current];
+	const room = !paged ? 0 : dir > 0 ? over(page) - lifted(page) : lifted(page);
+	if (room < 2) return go(current + dir);
+	pace();
+	lift(page, lifted(page) + dir * Math.min(room, scroller.clientHeight * 0.8));
 }
 
 // plain mode: follow the page on screen
@@ -90,32 +123,32 @@ document.addEventListener('click', (e) => {
 	const i = indexOfHash(a.getAttribute('href'));
 	if (i < 0) return;
 	e.preventDefault();
-	go(i);
+	go(i, { top: true });
 });
 addEventListener('hashchange', () => {
 	const i = indexOfHash(location.hash);
-	if (paged && i >= 0 && i !== current) go(i);
+	if (paged && i >= 0 && i !== current) go(i, { top: true });
 });
 
-// keyboard: arrows and Page Up/Down move one page, Home/End go to the first/last
+// keyboard: arrows and Page Up/Down move one step, Home/End go to the first/last page
 document.addEventListener('keydown', (e) => {
 	if (e.target.closest('input,textarea,select') || e.altKey || e.ctrlKey || e.metaKey) return;
 	if (e.key === 'Escape') return menu(false);
 	if (pages.length < 2) return;
-	let to = null;
-	if (e.key === 'ArrowDown' || e.key === 'PageDown') to = Math.min(current + 1, pages.length - 1);
-	else if (e.key === 'ArrowUp' || e.key === 'PageUp') to = Math.max(current - 1, 0);
-	else if (e.key === 'Home') to = 0;
-	else if (e.key === 'End') to = pages.length - 1;
-	if (to === null) return;
+	if (e.key === 'ArrowDown' || e.key === 'PageDown') step(1);
+	else if (e.key === 'ArrowUp' || e.key === 'PageUp') step(-1);
+	else if (e.key === 'Home') go(0, { top: true });
+	else if (e.key === 'End') go(pages.length - 1, { top: true });
+	else return;
 	e.preventDefault();
-	go(to);
 });
 
-// wheel and trackpad: one page per push. A trackpad keeps sending smaller and smaller steps after the
-// fingers have left; those are the tail of the same push and are ignored.
-let lastWheel = 0;
-let lastDelta = 0;
+// Wheel and trackpad: one step per push. A trackpad sends a push as a run of small moves that grow while the
+// fingers travel and then fade for a second or so after they have left. The moves of a run are added up and
+// the step is taken once they come to a few pixels, so a push that starts gently is not lost and a brush of
+// the pad does nothing; the rest of the run is ignored. A new push is a run that begins after a pause, moves
+// that turn the other way, or moves that grow again while the old run is still fading.
+const push = { at: 0, sum: 0, spent: 0, sizes: [] };
 addEventListener(
 	'wheel',
 	(e) => {
@@ -125,73 +158,96 @@ addEventListener(
 		e.preventDefault();
 		const now = performance.now();
 		const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-		const fresh = now - lastWheel > 160 || Math.abs(dy) > Math.abs(lastDelta) * 1.6 + 8;
-		lastWheel = now;
-		lastDelta = dy;
-		if (!fresh || now < lockUntil || Math.abs(dy) < 4) return;
-		go(current + (dy > 0 ? 1 : -1));
+		const size = Math.abs(dy);
+		const paused = now - push.at > 140;
+		const growing = push.sizes.length > 2 && size > Math.min(...push.sizes) * 1.5 + 6;
+		if (paused || dy * push.sum < 0 || (push.spent && now - push.spent > 380 && growing)) {
+			push.sum = 0;
+			push.spent = 0;
+			if (paused) push.sizes.length = 0;
+		}
+		push.at = now;
+		push.sizes.push(size);
+		if (push.sizes.length > 5) push.sizes.shift();
+		if (push.spent) return;
+		push.sum += dy;
+		if (Math.abs(push.sum) < 12) return;
+		push.spent = now;
+		step(push.sum > 0 ? 1 : -1);
 	},
 	{ passive: false },
 );
 
-// touch: the page follows the finger; on release it settles on the next page or returns
-const zoomed = () => window.visualViewport && window.visualViewport.scale > 1.01;
-const moved = new Set();
+// Touch (paged): the pages follow the finger. Moving up brings the next page, moving down brings the
+// previous one back, exactly as far as the finger has gone, so a page can be held half way. When the finger is lifted the pages settle on the page that was flicked towards, or on the
+// nearer one. A page taller than the screen moves inside the screen first. Two things are left to the
+// browser: sideways moves, and a pull down at the very top of the site (reload).
+const typing = () => Boolean(document.activeElement && document.activeElement.matches('input,textarea,select'));
+const zoomed = () => Boolean(window.visualViewport && window.visualViewport.scale > 1.01);
+const placed = new Set();
 let touch = null;
-function place(el, transform, opacity) {
-	el.style.transition = 'none';
-	el.style.translate = 'none';
-	el.style.transform = transform;
-	el.style.opacity = opacity;
-	moved.add(el);
+function place(page, y, opacity) {
+	page.style.translate = 'none';
+	page.style.transform = `translate3d(0,${y}px,0)`;
+	page.style.opacity = opacity;
+	placed.add(page);
 }
-function drag(dy) {
-	const h = scroller.clientHeight;
-	const part = Math.min(1, Math.abs(dy) / h);
-	const here = pages[current];
-	const next = pages[current + 1];
-	const prev = pages[current - 1];
-	if (dy < 0 && next) {
-		place(next, `translate3d(0,${h + dy}px,0)`, 1);
-		place(here, `translate3d(0,${-18 * part}%,0)`, 1 - 0.7 * part);
-		if (prev) place(prev, 'translate3d(0,-100%,0)', 0.3);
-	} else if (dy > 0 && prev) {
-		place(here, `translate3d(0,${dy}px,0)`, 1);
-		place(prev, `translate3d(0,${-18 * (1 - part)}%,0)`, 0.3 + 0.7 * part);
-		if (next) place(next, 'translate3d(0,100%,0)', 1);
-	} else {
-		place(here, `translate3d(0,${dy * 0.22}px,0)`, 1);
-	}
+function unplace() {
+	placed.forEach((page) => ['translate', 'transform', 'opacity'].forEach((name) => page.style.removeProperty(name)));
+	placed.clear();
 }
-function release(dy, ms) {
+// the turn as far as the finger has taken it: `upper` has come `part` of the way up the screen (0 to 1).
+// Phones move the two pages as one strip; on wide screens `upper` covers `lower`, which sinks back and dims.
+function turning(lower, upper, part) {
 	const h = scroller.clientHeight;
-	const flick = Math.abs(dy) / Math.max(ms, 1) > 0.45 && Math.abs(dy) > 24;
-	let to = current;
-	if (dy < 0 && (-dy > h * 0.16 || flick)) to = current + 1;
-	else if (dy > 0 && (dy > h * 0.16 || flick)) to = current - 1;
-	to = Math.max(0, Math.min(pages.length - 1, to));
-	root.style.setProperty('--dur', '520ms');
-	moved.forEach((el) => ['transition', 'translate', 'transform', 'opacity'].forEach((p) => el.style.removeProperty(p)));
-	moved.clear();
-	if (to === current) {
-		void scroller.offsetHeight;
-	} else {
-		pages.forEach((p, n) => {
-			p.classList.toggle('is-current', n === to);
-			p.classList.toggle('is-before', n < to);
-		});
-		mark(to);
-		const id = pages[to].id;
-		history.replaceState(null, '', id && id !== 'top' ? `#${id}` : location.pathname + location.search);
+	const strip = phone.matches;
+	place(upper, (1 - part) * h, 1);
+	place(lower, -lifted(lower) - part * (strip ? h : 0.18 * lower.offsetHeight), strip ? 1 : 1 - 0.7 * part);
+}
+// the finger has moved by `by` pixels (up is positive)
+function drag(by) {
+	const page = pages[current];
+	const h = scroller.clientHeight;
+	if (!touch.turn) {
+		const want = lifted(page) + by;
+		by = want - lift(page, want); // what the page could not take inside the screen
+		if (!by) return;
 	}
-	lockUntil = performance.now() + 400;
-	setTimeout(() => root.style.removeProperty('--dur'), 560);
+	const turn = Math.max(current ? -h : 0, Math.min(current < pages.length - 1 ? h : 0, touch.turn + by));
+	touch.turn = turn * touch.turn < 0 ? 0 : turn; // back through the start: the page rests before it turns the other way
+	touch.side = touch.side || Math.sign(touch.turn); // the way the pages first went under this finger
+	if (touch.turn > 0) turning(page, pages[current + 1], touch.turn / h);
+	else if (touch.turn < 0) turning(pages[current - 1], page, 1 + touch.turn / h);
+	else unplace();
+}
+function release() {
+	if (!touch) return;
+	const { mine, turn, side, track } = touch;
+	touch = null;
+	if (!mine) return;
+	// speed of the finger over its last moves, in pixels per millisecond, up is positive; a finger that has stopped has none
+	const [a, b] = [track[0], track[track.length - 1]];
+	const speed = track.length > 1 && performance.now() - b.at < 80 ? (a.y - b.y) / Math.max(1, b.at - a.at) : 0;
+	root.classList.remove('held');
+	unplace(); // the pages move on from where the finger left them
+	if (!turn) {
+		if (Math.abs(speed) < 0.3) return;
+		pace(420); // inside a tall page: it runs on a little
+		lift(pages[current], lifted(pages[current]) + speed * 240);
+		return;
+	}
+	const dir = Math.sign(turn);
+	const part = Math.abs(turn) / scroller.clientHeight;
+	// a flick turns the page only the way the pages first went: a finger coming back from a look at the other
+	// page must not send the pages on past the one it started from
+	const through = (side === dir && speed * dir > 0.3 && Math.abs(turn) > 16) || (part > 0.35 && speed * dir > -0.3);
+	go(current + (through ? dir : 0), { ms: Math.round(300 + 480 * (through ? 1 - part : part)) });
 }
 scroller.addEventListener(
 	'touchstart',
 	(e) => {
-		const typing = document.activeElement && document.activeElement.matches('input,textarea,select');
-		touch = !paged || zoomed() || typing || e.touches.length !== 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), dy: 0, on: false };
+		const t = e.touches[0];
+		touch = !paged || e.touches.length !== 1 || typing() || zoomed() ? null : { x: t.clientX, y: t.clientY, turn: 0, side: 0, mine: false, track: [] };
 	},
 	{ passive: true },
 );
@@ -199,95 +255,45 @@ scroller.addEventListener(
 	'touchmove',
 	(e) => {
 		if (!touch) return;
-		const dx = e.touches[0].clientX - touch.x;
-		const dy = e.touches[0].clientY - touch.y;
-		if (!touch.on) {
-			if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx)) return;
-			touch.on = true;
+		const t = e.touches[0];
+		if (!touch.mine) {
+			const dx = t.clientX - touch.x;
+			const dy = t.clientY - touch.y;
+			if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
+			if (Math.abs(dx) > Math.abs(dy) || (dy > 0 && !current && !lifted(pages[0]))) {
+				touch = null;
+				return;
+			}
+			touch.mine = true;
+			touch.y = t.clientY;
+			root.classList.add('held');
 		}
 		if (e.cancelable) e.preventDefault();
-		touch.dy = dy;
-		drag(dy);
+		drag(touch.y - t.clientY);
+		touch.y = t.clientY;
+		touch.track.push({ at: performance.now(), y: t.clientY });
+		if (touch.track.length > 4) touch.track.shift();
 	},
 	{ passive: false },
 );
-function lift() {
-	if (!touch) return;
-	const { dy, on, t } = touch;
-	touch = null;
-	if (on) release(dy, performance.now() - t);
-}
-scroller.addEventListener('touchend', lift);
-scroller.addEventListener('touchcancel', lift);
-if (window.visualViewport) {
-	window.visualViewport.addEventListener('resize', () => root.classList.toggle('zoomed', zoomed()));
-}
+scroller.addEventListener('touchend', release);
+scroller.addEventListener('touchcancel', release);
 
 // paged: Tab can land on a link of another page: go to that page. The browser may also move the page
 // container on its own while doing so; that is undone. While a form field is being typed in, the
 // on-screen keyboard is in charge and nothing is corrected.
 scroller.addEventListener('focusin', (e) => {
 	const i = pages.indexOf(e.target.closest('.page'));
-	if (paged && i >= 0 && i !== current) go(i, true);
+	if (paged && i >= 0 && i !== current) go(i, { instant: true });
 });
 scroller.addEventListener('scroll', () => {
 	if (!paged || !scroller.scrollTop) return;
-	if (document.activeElement && document.activeElement.matches('input,textarea,select')) return;
+	if (typing()) return;
 	scroller.scrollTop = 0;
 });
 scroller.addEventListener('focusout', () => {
 	if (paged) scroller.scrollTop = 0;
 });
-
-// Phones: the Career path page has to fit one screen. With the portrait: the text is stepped down to 14.5px,
-// then the portrait down to 60% of its size, then the text to 13px. If the page is still too tall
-// the portrait goes and the text is fitted again, down to 12.5px. Desktop is untouched.
-const path = document.getElementById('path');
-function fitPath() {
-	if (!path) return;
-	path.style.removeProperty('--bio');
-	path.style.removeProperty('--pic');
-	path.classList.remove('tight');
-	if (!matchMedia('(max-width:860px)').matches) return;
-	const max = scroller.clientHeight + 1;
-	const start = parseFloat(getComputedStyle(path.querySelector('.story p')).fontSize);
-	let size = start;
-	let pic = 1;
-	const over = () => path.offsetHeight > max;
-	const text = (to) => {
-		while (over() && size > to) {
-			size = Math.max(to, size - 0.25);
-			path.style.setProperty('--bio', `${size}px`);
-		}
-	};
-	text(14.5);
-	while (over() && pic > 0.6) {
-		pic = Math.max(0.6, pic - 0.05);
-		path.style.setProperty('--pic', pic.toFixed(2));
-	}
-	text(13);
-	if (over()) {
-		path.classList.add('tight');
-		path.style.removeProperty('--bio');
-		size = start;
-		text(12.5);
-	}
-}
-
-// Phones: a page that would be taller than the screen is squeezed in small steps (tighter rows, slightly
-// smaller type; see --squeeze in the styles) until it fits. Pages that fit are left exactly as designed.
-const squeezable = ['career', 'playing'].map((id) => document.getElementById(id)).filter(Boolean);
-function fitPages() {
-	const phone = matchMedia('(max-width:860px)').matches;
-	const max = scroller.clientHeight + 1;
-	squeezable.forEach((page) => {
-		page.style.removeProperty('--squeeze');
-		if (!phone) return;
-		for (let step = 1; step <= 10 && page.offsetHeight > max; step++) {
-			page.style.setProperty('--squeeze', (step / 10).toFixed(1));
-		}
-	});
-}
 
 // text blocks are set justified once they run to three lines or more; shorter ones stay left-aligned
 const blocks = [...document.querySelectorAll('.tx')];
@@ -298,26 +304,36 @@ function justify() {
 	});
 }
 
+// Phones: a page that would be taller than the screen is squeezed in small steps (tighter rows, slightly
+// smaller type; see --squeeze in the styles). If even that does not make it fit, it is left as designed and
+// is moved inside the screen instead.
+function squeeze(page) {
+	page.style.removeProperty('--squeeze');
+	if (!phone.matches) return;
+	for (let n = 1; n <= 20 && over(page) > 1; n++) page.style.setProperty('--squeeze', (n / 20).toFixed(2));
+	if (over(page) > 1) page.style.removeProperty('--squeeze');
+}
+
 // Lay the pages out. Everything is measured in the plain layout first (pages in a column at their natural
-// height); if every page then fits the screen, paging is switched on.
+// height). In the plain column the place the reader has reached is kept.
 let queued = false;
 function layout() {
 	queued = false;
-	const typing = document.activeElement && document.activeElement.matches('input,textarea,select');
-	if (typing && paged) return; // the on-screen keyboard changes the window: leave things as they are
+	if (typing()) return; // the on-screen keyboard changes the window: leave things as they are
+	const into = root.classList.contains('plain') ? scroller.scrollTop - pages[current].offsetTop : 0;
 	root.classList.remove('paged');
-	fitPages();
-	fitPath();
 	justify();
-	const max = scroller.clientHeight + 1;
-	paged = pages.length > 1 && !matchMedia('(max-height:540px)').matches && pages.every((p) => p.offsetHeight <= max);
+	pages.forEach(squeeze);
+	paged = pages.length > 1 && !low.matches && (phone.matches || pages.every((p) => over(p) < 2));
 	root.classList.toggle('paged', paged);
 	root.classList.toggle('plain', !paged);
 	if (paged) {
 		scroller.scrollTop = 0;
 		show(current, true);
 	} else if (pages.length > 1) {
-		scroller.scrollTop = pages[current].offsetTop;
+		scroller.style.scrollBehavior = 'auto'; // at once: a smooth movement would still be under way at the next layout
+		scroller.scrollTop = pages[current].offsetTop + into;
+		scroller.style.removeProperty('scroll-behavior');
 	}
 }
 function queue() {

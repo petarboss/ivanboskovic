@@ -1,5 +1,7 @@
 ---
-// Page 5: career path. Portrait on the left on desktop; on phones a smaller portrait beside the heading.
+// Page 5: career path. On desktop the portrait stands left of the text and is exactly as tall as the text,
+// from the top of the heading to the foot of the last line; on phones a smaller portrait stands beside the
+// heading. The portrait has no frame, only slightly rounded corners (src/styles/site.css).
 import { Picture } from 'astro:assets';
 import { t } from '../lib/typo.js';
 import portrait from '../assets/img/portrait.jpg';
@@ -8,12 +10,16 @@ const p = c.path;
 const widths = [320, 640, 960, portrait.width];
 ---
 
-<section class="page panel" id="path" data-nav="playing">
+<section class="page panel" id="path" data-nav="path">
 	<div class="in split">
-		<Picture src={portrait} alt={p.alt} class="portrait lg" formats={['avif', 'webp']} widths={widths} sizes="(max-width: 860px) 1px, 36vw" loading="lazy" />
+		<figure class="portrait lg">
+			<Picture src={portrait} alt={p.alt} formats={['avif', 'webp']} widths={widths} sizes="(max-width: 860px) 1px, 40vw" loading="lazy" />
+		</figure>
 		<div class="body story">
 			<h2 class="d">{p.heading}</h2>
-			<Picture src={portrait} alt={p.alt} class="portrait thumb" formats={['avif', 'webp']} widths={widths} sizes="(max-width: 860px) 40vw, 1px" loading="lazy" />
+			<figure class="portrait thumb">
+				<Picture src={portrait} alt={p.alt} formats={['avif', 'webp']} widths={widths} sizes="(max-width: 860px) 40vw, 1px" loading="lazy" />
+			</figure>
 			{p.text.map((paragraph) => <p class="tx" set:html={t(paragraph, lang)} />)}
 			<p class="m tx" set:html={t(p.nicknames, lang)} />
 		</div>

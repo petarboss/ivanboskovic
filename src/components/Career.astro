@@ -25,7 +25,6 @@ const k = c.career;
 							<p class="club" set:html={t(row.club, lang)} />
 							{row.role && <p class="m s" set:html={t(row.role, lang)} />}
 							{row.roles && <ul class="m s roles">{row.roles.map((role) => <li set:html={t(role, lang)} />)}</ul>}
-							{row.award && <p class="tag">{row.award}</p>}
 						</div>
 					</li>
 				))

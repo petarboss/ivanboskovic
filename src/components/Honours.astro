@@ -1,6 +1,7 @@
 ---
-// Page 3: honours beside two photos, over the lines of a penalty area. Each photo keeps its rounded frame
-// and fades out on the side that faces the text.
+// Page 3: honours between two photos, over the lines of a penalty area. Wide screens: a photo on each side
+// of the page and the text between them; phones: photo, text, photo. The photos have no frame and sink into
+// the page colour (src/styles/site.css, "photos").
 // To change the photos, replace the files in src/assets/img (same names) and rebuild.
 import { Picture } from 'astro:assets';
 import { t } from '../lib/typo.js';
@@ -9,8 +10,9 @@ import second from '../assets/img/honours-2.jpg';
 const { c, lang } = Astro.props;
 const h = c.honours;
 const shots = [
-	{ src: first, cls: 'shot-1', area: 'pa', alt: c.photos.alt[0], sizes: '(max-width: 860px) 100vw, 46vw' },
-	{ src: second, cls: 'shot-2', area: 'pb', alt: c.photos.alt[1], sizes: '(max-width: 860px) 100vw, 46vw' },
+	// sizes: how wide the photo is drawn (it is cropped by its box, so it is drawn wider than the box)
+	{ src: first, area: 'pa', alt: c.photos.alt[0], sizes: '(max-width: 860px) 100vw, 76vw' },
+	{ src: second, area: 'pb', alt: c.photos.alt[1], sizes: '(max-width: 860px) 100vw, 82vw' },
 ];
 ---
 
@@ -38,8 +40,8 @@ const shots = [
 		</div>
 		{
 			shots.map((s) => (
-				<figure class={s.area}>
-					<Picture src={s.src} alt={s.alt} class={s.cls} formats={['avif', 'webp']} widths={[480, 800, 1200, s.src.width]} sizes={s.sizes} loading="lazy" />
+				<figure class:list={['shot', s.area]}>
+					<Picture src={s.src} alt={s.alt} formats={['avif', 'webp']} widths={[480, 800, 1200, s.src.width]} sizes={s.sizes} loading="lazy" />
 				</figure>
 			))
 		}

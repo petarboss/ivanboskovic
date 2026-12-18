@@ -37,7 +37,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;height:100dvh;margin:0;overscroll-behavior:none}
+html,body{height:100%;height:100dvh;margin:0;overscroll-behavior:none auto}
 body{background:var(--night);color:var(--chalk);font-family:var(--body);font-size:var(--fs);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 picture{display:contents}
@@ -66,20 +66,21 @@ a:focus-visible{border-radius:6px}
 .page{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden}
 .panel{background:var(--panel)}
 
-/* Paged (set by the script when every page fits the screen): the pages lie on top of each other and one
-   is shown at a time. The next page slides up over the current one, which sinks back a little and dims;
-   going back, the page slides down off the one underneath. Only transform and opacity change, so the
-   movement runs on the graphics card. A page that has been left is parked above the screen once the
-   movement is over (the "translate" step with a delay). */
+/* Paged: the pages lie on top of each other and one is shown at a time. The next page slides up over the
+   current one, which sinks back a little and dims; going back, the page slides down off the one underneath.
+   Only transform and opacity change, so the movement runs on the graphics card. A page that has been left is
+   parked above the screen once the movement is over (the "translate" step with a delay). Under a finger the
+   script places the two pages itself, and the movement set here is switched off meanwhile (html.held). */
 html{--dur:900ms;--ease:cubic-bezier(.22,.9,.24,1)}
-html.paged #pages{overflow:hidden;scroll-snap-type:none;touch-action:pan-x pinch-zoom}
+html.paged #pages{overflow:hidden;scroll-snap-type:none}
 html.paged .page{position:absolute;inset:0;height:auto;min-height:0;transform:translate3d(0,100%,0);
   transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease),translate 0s linear var(--dur)}
 html.paged .page:not(.panel){background:var(--night)}
 html.paged .page.is-current{transform:none;translate:none;opacity:1;transition-delay:0s}
 html.paged .page.is-before{transform:translate3d(0,-18%,0);translate:0 -82%;opacity:.3}
-html.zoomed #pages{touch-action:auto}
-/* plain (some page is taller than the screen): an ordinary column that scrolls freely */
+html.held .page{transition:none}
+/* plain (a very low window, or a window in which some page does not fit): an ordinary column that the
+   browser scrolls. */
 html.plain #pages{scroll-snap-type:none}
 @media (prefers-reduced-motion:reduce){html.paged .page{transition:none}}
 .in{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:var(--hh) var(--gut) calc(var(--u)*3.2)}
@@ -87,12 +88,18 @@ h2{font-size:var(--h2);text-wrap:balance}
 
 /* header: sections left, languages right */
 .top{position:fixed;inset:0 0 auto 0;height:var(--hh);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:var(--gut)}
+/* where pages can pass under the header (the plain column, and phones, where a page taller than the screen is
+   moved up), the header gets a shade of the page colour that thins out downwards */
+.top::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(20,26,38,.95) 0,rgba(20,26,38,.88) calc(100% - 24px),rgba(20,26,38,0) 100%)}
+html.plain .top::before{opacity:1}
 .links{display:flex;gap:clamp(18px,calc(var(--u)*2.6),44px);font-size:clamp(15px,calc(var(--u)*1.14),18px);font-weight:500}
-.links a{padding-block:10px;border-bottom:2px solid transparent}
-.links a:hover{color:var(--accent)}
-.links a[aria-current]{border-bottom-color:var(--accent)}
-.lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid rgba(241,243,246,.4);border-radius:8px;overflow:hidden;font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
-.lang a{display:flex;align-items:center;justify-content:center;padding:9px 13px;min-height:38px}
+.links a{padding-block:10px;transition:color .16s}
+.links a:hover,.links a[aria-current]{color:var(--accent)}
+.lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;box-shadow:inset 0 0 0 1px rgba(241,243,246,.4);border-radius:8px;overflow:hidden;font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
+.lang a{display:flex;align-items:center;justify-content:center;padding:10px 14px;min-height:40px;transition:color .16s}
+/* The frame is drawn inside the box (a shadow, not a border), so the chosen language covers it from edge to
+   edge. The languages that can be chosen answer the pointer the same way the section links do. */
+.lang a:not([aria-current]):hover{color:var(--accent)}
 .lang a[aria-current]{background:var(--chalk);color:var(--night)}
 .menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;background:transparent;border:1px solid rgba(241,243,246,.4);border-radius:8px;font-weight:500;cursor:pointer}
 .menu{display:none}
@@ -115,8 +122,10 @@ h2{font-size:var(--h2);text-wrap:balance}
 .hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(20,26,38,.75) 0%,rgba(20,26,38,0) 24%)}
 .hero-copy{position:relative;max-width:min(50vw,860px)}
 .role{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-weight:500;font-size:clamp(16px,calc(var(--u)*1.4),23px)}
-.role i{width:.55em;height:.55em;background:var(--accent);border-radius:22%}
+/* the square sits on the middle of the letters beside it, which lies a little under the middle of their line */
+.role i{width:.55em;height:.55em;background:var(--accent);border-radius:22%;translate:0 .1em}
 .role span+span{padding-left:14px;border-left:1px solid rgba(241,243,246,.45)}
+.hero-copy .role span:first-child{color:var(--accent)}
 h1{font-size:var(--h1);line-height:.86;margin-top:calc(var(--u)*1.2)}
 h1 span{display:block}
 .lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
@@ -132,34 +141,70 @@ h1 span{display:block}
 .split>.lead{flex:0 1 36%}
 .split>.body{flex:1;min-width:0}
 .lead p{margin-top:calc(var(--u)*1.6);max-width:26em}
-.more{display:inline-flex;align-items:center;gap:10px;margin-top:calc(var(--u)*1.8);padding-block:8px;border-bottom:1px solid var(--accent);font-weight:500}
+.more{display:inline-flex;align-items:center;gap:10px;margin-top:calc(var(--u)*1.8);padding-block:8px;font-weight:500;transition:color .16s}
+.more:hover{color:var(--accent)}
+.more svg{color:var(--accent)}
 .tl{list-style:none;padding:0;border-left:2px solid rgba(241,243,246,.22)}
 .tl>li{position:relative;display:grid;grid-template-columns:calc(var(--u)*11.5) minmax(0,1fr);column-gap:calc(var(--u)*1.4);align-items:center;padding:calc(var(--u)*.78) 0 calc(var(--u)*.78) calc(var(--u)*2.8)}
 .tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
 .tl>li.now::before{background:var(--accent);border-color:var(--accent)}
-.tl .yr{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:var(--yr);line-height:1;white-space:nowrap}
-.tl .now .yr,.tl .tag{color:var(--accent)}
-.tl .club{font-weight:600;font-size:var(--club);line-height:1.3}
-/* award line: last line of its entry, in capitals */
-.tl .tag{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:calc(var(--club)*1.12);line-height:1.15;letter-spacing:.01em;margin-top:.18em;white-space:nowrap}
+.tl .yr{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:calc(var(--yr)*var(--now,1));line-height:1;white-space:nowrap}
+/* the present post stands out: year and club in the accent colour, a step larger than the earlier ones */
+.tl .now{--now:1.14}
+.tl .now .yr,.tl .now .club{color:var(--accent)}
+.tl .club{font-weight:600;font-size:calc(var(--club)*var(--now,1));line-height:1.3}
+/* wide screens: the timeline is the centre of the site and is set large */
+@media (min-width:861px){
+  .tl{--yr:clamp(28px,calc(var(--u)*3.5),68px);--club:clamp(19px,calc(var(--u)*1.95),34px)}
+  .tl>li{grid-template-columns:calc(var(--u)*15.6) minmax(0,1fr);padding-block:calc(var(--u)*.6)}
+  .tl .m{font-size:clamp(15px,calc(var(--u)*1.26),21px)}
+}
 .roles{list-style:none;padding:0}
 .roles li{display:inline-block}
 .roles li:not(:last-child){margin-right:.32em}
 .roles li:not(:last-child)::after{content:","}
 
-/* 3 honours, with two photos: the text on the left; the photos on the right, one above the other and stepped
-   (the lower one stands further left), each in a rounded frame that fades out towards the text; the lines
-   of a penalty area behind everything */
+/* Photos taken on the pitch have no frame: no border, no rounded corners, no visible edge. Each is shown the way the photo
+   on the first page is: the person keeps the light and everything around is the colour of the page.
+   - The mask cuts the rim of the box away in eased steps, --l --r --t --b wide on each side (0 where the photo
+     runs off the screen), so the page shows through and the photo has no edge.
+   - The shade (::after) is the page colour laid over a photo taken on the pitch. It is clear around the point
+     --cx --cy, as far as --rx and --ry reach, and grows denser away from it.
+   Text always stands on the plain page colour, never on a photo. */
+.shot{position:relative;overflow:hidden;pointer-events:none;--l:0%;--r:0%;--t:0%;--b:0%;
+  --mx:linear-gradient(90deg,transparent 0,rgba(0,0,0,.1) calc(var(--l)*.22),rgba(0,0,0,.45) calc(var(--l)*.52),rgba(0,0,0,.86) calc(var(--l)*.82),#000 var(--l),#000 calc(100% - var(--r)),rgba(0,0,0,.86) calc(100% - var(--r)*.82),rgba(0,0,0,.45) calc(100% - var(--r)*.52),rgba(0,0,0,.1) calc(100% - var(--r)*.22),transparent 100%);
+  --my:linear-gradient(180deg,transparent 0,rgba(0,0,0,.1) calc(var(--t)*.22),rgba(0,0,0,.45) calc(var(--t)*.52),rgba(0,0,0,.86) calc(var(--t)*.82),#000 var(--t),#000 calc(100% - var(--b)),rgba(0,0,0,.86) calc(100% - var(--b)*.82),rgba(0,0,0,.45) calc(100% - var(--b)*.52),rgba(0,0,0,.1) calc(100% - var(--b)*.22),transparent 100%);
+  -webkit-mask-image:var(--mx),var(--my);mask-image:var(--mx),var(--my);-webkit-mask-composite:source-in;mask-composite:intersect}
+.shot img,.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot{--shade:20,26,38;--cx:50%;--cy:50%;--rx:60%;--ry:60%}
+.shot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),rgba(var(--shade),0) 30%,rgba(var(--shade),.2) 46%,rgba(var(--shade),.5) 64%,rgba(var(--shade),.76) 82%,rgba(var(--shade),.9) 100%)}
+/* The portrait keeps its studio backdrop: no frame, only slightly rounded corners. */
+.portrait{position:relative;overflow:hidden;border-radius:6px}
+.portrait img{object-position:50% 22%}
+
+/* 3 honours, with two photos; the lines of a penalty area lie behind everything.
+   Wide screens: a triptych. One photo runs off the left side of the screen and one off the right; the text
+   stands between them. */
 .box{position:absolute;left:0;top:var(--hh);width:100%;height:calc(100% - var(--hh));pointer-events:none;color:rgba(241,243,246,.26)}
 .box svg{display:block;width:100%;height:100%;overflow:visible}
 .box svg *{vector-effect:non-scaling-stroke;stroke:currentColor;stroke-width:1.5px}
-/* --ph: the height one photo may take so that the two, one above the other, fill the page */
-.hon{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"t pa" "t pb";column-gap:calc(var(--u)*2.6);row-gap:calc(var(--u)*1.4);align-content:center;align-items:center;--ph:calc((100vh - var(--hh) - var(--u)*5.2)/2)}
-.hon-text{grid-area:t;container-type:inline-size}
-.hon figure{width:min(calc(var(--ph)*1.5),44vw);aspect-ratio:3/2;justify-self:end;border-radius:16px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 11%,#000 25%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 11%,#000 25%)}
-.hon .pa{grid-area:pa}
-.hon .pb{grid-area:pb;margin-right:min(calc(var(--u)*13),8vw)}
-.hon img{width:100%;height:100%;object-fit:cover}
+.hon{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center}
+.hon-text{position:relative;z-index:1;container-type:inline-size}
+@media (min-width:861px){
+  .hon-text{width:26vw;text-align:center}
+  /* 38% of the width each; the height follows the width on tall windows so the crop stays the same */
+  .hon .shot{position:absolute;top:50%;width:38vw;height:min(90%,56vw);transform:translateY(-50%);--t:24%;--b:24%}
+  /* which part of each photo is kept and where its light falls: the coach with his raised arm on the left,
+     the coach and the referee on the right */
+  .hon .pa{left:0;--r:46%;--cx:44%;--cy:46%;--rx:62%;--ry:66%}
+  .hon .pa img{object-position:60% 50%}
+  .hon .pb{right:0;--l:46%;--cx:58%;--cy:46%;--rx:66%;--ry:66%}
+  .hon .pb img{object-position:47% 50%}
+  /* the heading, the year and the title are sized to the column between the photos */
+  .hon h2{font-size:min(var(--h2),21cqi)}
+  .hon .award .y{font-size:min(var(--award),64cqi)}
+  .hon .award .t{font-size:min(calc(var(--award-t)*.8),13.6cqi)}
+}
 .award{margin-top:calc(var(--u)*2.6)}
 .award .y{font-size:var(--award);line-height:.78;color:var(--accent)}
 .award .t{font-size:calc(var(--award-t)*.8);margin-top:calc(var(--u)*1.6)}
@@ -175,32 +220,44 @@ html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))
 .clubs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.8) calc(var(--u)*4.2);margin-top:calc(var(--u)*3.2)}
 .clubs>div{max-width:100%}
 .clubs dt{color:var(--dusk);font-size:var(--fs-xs)}
+/* Club names with a small, quiet rounded diamond between them. Every name carries its diamond in front; the list is
+   pulled left by the width of one diamond and clipped by its box, so a diamond never opens a line. */
+.clubs dd{overflow:hidden}
+.names{--sep:1.4em;display:flex;flex-wrap:wrap;list-style:none;padding:0;margin-left:calc(var(--sep)*-1)}
+.names li{display:flex;align-items:center;white-space:nowrap}
+.names li::before{content:"";flex:0 0 auto;width:.27em;height:.27em;margin-inline:calc((var(--sep) - .27em)/2);border-radius:.08em;background:var(--accent);opacity:.55;transform:rotate(45deg)}
 
-/* 5 career path */
-/* the portrait stands on the page's own colour and fades out at the bottom */
-.portrait{flex:0 0 auto;width:auto;height:min(64vh,620px);aspect-ratio:4/5;border-radius:16px;object-fit:cover;object-position:50% 50%;-webkit-mask-image:linear-gradient(180deg,#000 64%,transparent 97%);mask-image:linear-gradient(180deg,#000 64%,transparent 97%)}
+/* 5 career path. Wide screens: the portrait stands left of the text and takes its height from it, so it runs
+   from the top of the heading to the foot of the last line. */
+@media (min-width:861px){
+  #path .split{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:stretch;align-content:center;column-gap:calc(var(--u)*4.4)}
+}
 .story p{max-width:42em;margin-top:calc(var(--u)*1.2)}
-.story h2+picture+p{margin-top:calc(var(--u)*1.8)}
+.story h2+figure+p{margin-top:calc(var(--u)*1.8)}
 .thumb{display:none}
 .nbw{white-space:nowrap}
 
-/* 6 contact: closes the site the way the first page opens it. A full photo, the name and role line,
-   a large heading and two large link buttons. The photo is set wider than the screen so that the figure,
-   who stands in the middle of the picture, comes right of centre and looks towards the text */
-.end-img{position:absolute;inset:0 auto 0 0;width:124%;max-width:none;height:100%;object-fit:cover;object-position:50% 24%}
-.end-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,26,38,.97) 0%,rgba(20,26,38,.93) 24%,rgba(20,26,38,.6) 40%,rgba(20,26,38,0) 58%),linear-gradient(0deg,rgba(20,26,38,.92) 0%,rgba(20,26,38,0) 26%),linear-gradient(180deg,rgba(20,26,38,.72) 0%,rgba(20,26,38,0) 20%)}
+/* 6 contact: closes the site the way the first page opens it: the name and role line, a large heading, the
+   form and the two profile icons on the left, on the plain page colour; the photo on the right, ending above
+   the foot of the page, so the copyright line, the credit and the privacy link stand on the page colour too. */
+.end-pic{position:absolute;top:0;right:0;width:58vw;height:calc(100% - var(--u)*4.4);--l:56%;--t:20%;--b:22%;--cx:60%;--cy:50%;--rx:52%;--ry:64%}
+.end-pic img{object-position:26% 50%}
 .end{position:relative;align-items:flex-start}
 .end-copy{width:min(40vw,820px)}
-.end h2{font-size:min(var(--h-end),calc(min(40vw,820px)/4.45));line-height:.86;margin-top:calc(var(--u)*1.2)}
-.note{margin-top:calc(var(--u)*1.7);font-size:calc(var(--fs)*1.06)}
-.cards{display:grid;gap:calc(var(--u)*1);margin-top:calc(var(--u)*2.6)}
-.cards a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:clamp(58px,calc(var(--u)*5.6),96px);padding:0 clamp(18px,calc(var(--u)*2.2),36px);border-radius:8px;border:1px solid rgba(241,243,246,.34);background:rgba(27,35,51,.8);font-weight:600;font-size:var(--club)}
-.cards svg{flex:none;color:var(--accent)}
-.cards a:hover{border-color:var(--accent);color:var(--accent)}
+/* the heading is pulled left by the side bearing of its first letter, so that its ink starts on the line of the
+   square above it and of the form below it */
+.end h2{font-size:min(var(--h-end),calc(min(40vw,820px)/4.45));line-height:.86;margin:calc(var(--u)*1.2) 0 0 -.041em}
+/* under the form: the two profiles, each as its own mark in one colour, and the privacy link in a thin frame */
+.reach{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:calc(var(--u)*2)}
+.social{--mark:clamp(26px,calc(var(--u)*2.1),34px);display:flex;align-items:center;gap:clamp(18px,calc(var(--u)*1.8),30px);list-style:none;padding:0}
+.social a{display:flex;align-items:center;min-height:44px;transition:color .16s}
+.social a:hover{color:var(--accent)}
+.social svg{display:block;width:auto;height:var(--mark);fill:currentColor}
+.social .wide svg{height:calc(var(--mark)*1.3)}
+.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid rgba(241,243,246,.3);border-radius:8px;color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
+.plate:hover{color:var(--chalk);border-color:rgba(241,243,246,.6)}
 .contact .foot{z-index:1}
-/* with the form shown: name and e-mail share a row, the button is the one filled element,
-   and the two links step back to a quiet row under a thin line */
-.has-form .note{margin-top:calc(var(--u)*1.4)}
+/* with the form shown: name and e-mail share a row and the button is the one filled element */
 .has-form form{margin-top:calc(var(--u)*1.8);max-width:none;gap:calc(var(--u)*1.1)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
 .has-form input,.has-form textarea{background:rgba(27,35,51,.82)}
@@ -208,18 +265,18 @@ html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))
 .has-form textarea{height:clamp(76px,calc(var(--u)*8),170px)}
 .has-form form .btn{margin-top:calc(var(--u)*.3)}
 .has-form #form-note:empty{display:none}
-.has-form .cards{display:flex;flex-wrap:wrap;gap:6px calc(var(--u)*3.4);margin-top:calc(var(--u)*2);padding-top:calc(var(--u)*1.3);border-top:1px solid rgba(241,243,246,.22)}
-.has-form .cards a{min-height:0;padding:6px 0;gap:10px;border:0;border-radius:0;background:none;font-size:var(--fs);justify-content:flex-start}
 form{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);max-width:620px}
 label{display:flex;flex-direction:column;gap:5px;font-size:var(--fs-s)}
 input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:var(--panel);border:1px solid rgba(241,243,246,.3);font-size:var(--fs)}
 textarea{padding-block:10px;height:clamp(84px,calc(var(--u)*9),170px);resize:none}
 form .btn{align-self:flex-start}
 #form-note{min-height:1.4em;color:var(--accent)}
-.foot{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--u)*1.5);display:flex;justify-content:space-between;gap:16px;color:var(--dusk);font-size:var(--fs-xs)}
+/* foot of the last page: copyright left, credit right */
+.foot{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--u)*1.5);display:flex;align-items:baseline;justify-content:space-between;gap:16px;color:var(--dusk);font-size:var(--fs-xs)}
+.powered b{color:var(--chalk);font-weight:600}
 
 /* short desktop windows: let pages grow instead of clipping */
-@media (max-height:540px){#pages{scroll-snap-type:none}.page{height:auto;min-height:100%}.foot{position:static;padding:0 var(--gut) 16px}.hon{--ph:240px}}
+@media (max-height:540px){#pages{scroll-snap-type:none}.page{height:auto;min-height:100%}.foot{position:static;padding:0 var(--gut) 16px}}
 
 /* phones */
 @media (max-width:860px){
@@ -230,6 +287,13 @@ form .btn{align-self:flex-start}
     --award:clamp(110px,calc(var(--m)*40),200px);--award-t:clamp(36px,calc(var(--m)*12),60px)}
   .page{height:auto;min-height:100%}
   #honours{height:100%}
+  /* paged on phones: the pages move as one strip, each directly under the one before it, so nothing covers
+     anything and nothing dims. A page may be taller than the screen: --y is how far it has been moved up
+     inside it. */
+  html.paged .page{bottom:auto;min-height:100%;transform:translate3d(0,100dvh,0)}
+  html.paged .page.is-current{transform:translate3d(0,calc(var(--y,0px)*-1),0)}
+  html.paged .page.is-before{transform:translate3d(0,-100%,0);translate:none;opacity:1}
+  .top::before{opacity:1}
   .links,.dots,.lg{display:none}
   .sm{display:inline}
   .ln.lg{display:none}
@@ -247,8 +311,8 @@ form .btn{align-self:flex-start}
      the face would leave the screen on the right. */
   .hero-main{flex-direction:column;align-items:stretch;justify-content:flex-end;padding-bottom:20px}
   .hero-pic{position:relative;inset:auto;flex:1 1 0;min-height:96px;margin:calc(var(--hh)*-1) calc(var(--gut)*-1) 0;overflow:visible}
-  .hero-copy .role{display:block;max-width:min(calc(50vw - var(--gut)),11.5em);min-height:3em}
-  .hero-copy .role i{display:inline-block;margin-right:10px;vertical-align:.08em}
+  /* the role runs to two lines here, in the middle of the height kept for it */
+  .hero-copy .role{max-width:min(calc(50vw - var(--gut)),11.5em);min-height:3em}
   .hero-img{--O:calc(var(--rf)*3 + var(--u)*1.2 + var(--h1)*.86);--H:min(calc((100% + var(--O) - 84px)*1.5625),calc(104vw - 19px));
     right:auto;left:56%;height:var(--H);bottom:calc(24px - var(--O) - var(--H)*.25);transform:translateX(-46%);
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
@@ -265,24 +329,26 @@ form .btn{align-self:flex-start}
   .split>.body{flex:0 0 auto}
   .lead .intro{display:none}
   .more{margin-top:8px}
-  /* --squeeze (0 to 1) is raised by the script only when a page would not fit one screen */
-  .tl>li{grid-template-columns:calc(var(--m)*26) minmax(0,1fr);column-gap:10px;padding:calc(7px - 5px*var(--squeeze,0)) 0 calc(7px - 5px*var(--squeeze,0)) 18px}
-  .tl .yr{font-size:calc(var(--yr)*(1 - .1*var(--squeeze,0)))}
-  .tl .club{font-size:calc(var(--club)*(1 - .07*var(--squeeze,0)))}
-  .tl .m.s{font-size:calc(var(--fs-s)*(1 - .07*var(--squeeze,0)))}
+  /* --squeeze (0 to 1) is raised by the script, step by step, only on a page that would not fit the screen */
+  .tl>li{grid-template-columns:calc(var(--m)*29.5) minmax(0,1fr);column-gap:10px;padding:calc(7px - 5px*var(--squeeze,0)) 0 calc(7px - 5px*var(--squeeze,0)) 18px}
+  .tl .yr{font-size:calc(var(--yr)*var(--now,1)*(1 - .12*var(--squeeze,0)))}
+  .tl .club{font-size:calc(var(--club)*var(--now,1)*(1 - .08*var(--squeeze,0)))}
+  .tl .m.s{font-size:calc(var(--fs-s)*(1 - .08*var(--squeeze,0)))}
   html[lang="ru"] #career h2,html[lang="cnr"] #career h2{font-size:calc(var(--h2)*.84)}
   .roles li{display:block}
   .roles li:not(:last-child){margin-right:0}
   .roles li:not(:last-child)::after{content:none}
   .roles li::first-letter{text-transform:uppercase}
-  /* honours: photo, text, photo. The two photos share whatever height the text leaves, so the page is always one screen */
+  /* honours: photo, text, photo. The page is at least one screen; the two photos share whatever height the text
+     leaves, and never less than a quarter of the screen each. Each photo runs the full width of the screen. */
   .box{left:-20%;width:190%}
-  .hon{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.2fr) auto minmax(0,1fr);grid-template-areas:"pa" "t" "pb";row-gap:12px;align-content:stretch;align-items:stretch}
-  .hon figure{width:auto;height:auto;aspect-ratio:auto;justify-self:stretch;border-radius:14px}
-  .hon .pb{margin-right:0}
-  .hon .pa{-webkit-mask-image:linear-gradient(180deg,#000 58%,transparent 100%);mask-image:linear-gradient(180deg,#000 58%,transparent 100%)}
-  .hon .pb{-webkit-mask-image:linear-gradient(0deg,#000 78%,transparent 100%);mask-image:linear-gradient(0deg,#000 78%,transparent 100%)}
-  .hon img{object-position:50% 0}
+  .hon{grid-template-rows:minmax(27vh,1.2fr) auto minmax(24vh,1fr);grid-template-areas:"pa" "t" "pb";justify-items:stretch;row-gap:4px;align-content:stretch;align-items:stretch;padding-bottom:0}
+  .hon-text{grid-area:t}
+  .hon .shot{margin-inline:calc(var(--gut)*-1);--rx:78%;--ry:74%}
+  .hon .pa{grid-area:pa;--t:26%;--b:34%;--cx:54%;--cy:44%}
+  .hon .pa img{object-position:50% 0}
+  .hon .pb{grid-area:pb;--t:34%;--b:22%;--cx:50%;--cy:52%}
+  .hon .pb img{object-position:50% 12%}
   .award{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;margin-top:10px}
   .award .y{font-size:calc(var(--award)*.76)}
   .award .t{margin-top:0;font-size:calc(var(--award-t)*.74)}
@@ -292,49 +358,42 @@ form .btn{align-self:flex-start}
   .stats>div:first-child{border-top:0}
   .stats .l{margin-top:0;line-height:1.25}
   .stats .m{grid-column:1 / -1}
-  .clubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(9px - 4px*var(--squeeze,0)) 16px;margin-top:calc(16px - 6px*var(--squeeze,0))}
+  .clubs{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:calc(9px - 4px*var(--squeeze,0)) 16px;margin-top:calc(16px - 6px*var(--squeeze,0))}
   .stats .n{font-size:calc(var(--num)*(1 - .16*var(--squeeze,0)))}
   .clubs>div:first-child,.clubs>div:last-child{grid-column:1 / -1}
   .clubs dd{font-size:var(--fs-s)}
-  /* career path is one page: portrait and heading side by side, the nickname line under the heading, then the text.
-     The script fits the page to the screen: text down to 14.5px, portrait down to 60%, text down to 13.5px; only if that is not enough the portrait goes */
-  .story{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:end;gap:8px 16px}
-  .thumb{display:block;grid-column:1;grid-row:1 / span 2;width:calc(var(--m)*36*var(--pic,1));height:calc(var(--m)*44*var(--pic,1));aspect-ratio:auto;border-radius:14px;-webkit-mask-image:linear-gradient(180deg,#000 74%,transparent 100%);mask-image:linear-gradient(180deg,#000 74%,transparent 100%)}
-  .story>h2{grid-column:2;grid-row:1}
-  .story>.m{grid-column:2;grid-row:2;font-size:var(--fs-s)}
-  .story>p:not(.m){grid-column:1 / -1;font-size:var(--bio,var(--fs))}
+  .names{--sep:1.15em}
+  /* career path: portrait and heading side by side, the nickname line under the heading, then the text.
+     The text is long: squeezed, the type, the portrait and the heading shrink until the page fits the screen. */
+  .story{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:end;gap:calc(8px - 3px*var(--squeeze,0)) 16px}
+  .thumb{display:block;grid-column:1;grid-row:1 / span 2;width:calc(var(--m)*(38 - 13*var(--squeeze,0)));height:calc(var(--m)*(46 - 16*var(--squeeze,0)))}
+  .story>h2{grid-column:2;grid-row:1;font-size:calc(var(--h2)*(1 - .22*var(--squeeze,0)))}
+  .story>.m{grid-column:2;grid-row:2;font-size:calc(var(--fs-s)*(1 - .2*var(--squeeze,0)))}
+  .story>p:not(.m){grid-column:1 / -1;font-size:calc(var(--fs)*(1 - .3*var(--squeeze,0)));line-height:calc(1.5 - .1*var(--squeeze,0))}
   .story p{margin-top:0;max-width:none}
-  .story h2+picture+p{margin-top:4px}
-  #path.tight .thumb{display:none}
-  #path.tight .story>h2,#path.tight .story>.m{grid-column:1 / -1}
-  #path.tight .story p{line-height:1.42}
+  .story h2+figure+p{margin-top:4px}
   .nbw{white-space:normal}
   form{max-width:none;gap:10px}
   form .btn{align-self:stretch}
-  /* contact: the photo fills the top of the screen, the text and buttons stand at the bottom */
-  .end-img{width:100%;height:56%;inset:0 0 auto 0;object-position:50% 30%}
-  .end-shade{background:linear-gradient(0deg,var(--night) 46%,rgba(20,26,38,0) 70%),linear-gradient(180deg,rgba(20,26,38,.7) 0%,rgba(20,26,38,0) 16%)}
+  /* contact: the photo stands above the text, never lower than three tenths of the screen, and takes whatever
+     more the text leaves; the text and buttons stand below it on the plain colour */
+  .end-pic{position:relative;top:auto;right:auto;flex:1 1 auto;min-height:calc(30vh - 12vh*var(--squeeze,0));width:auto;height:auto;--l:0%;--t:26%;--b:36%;--cx:48%;--cy:46%;--rx:80%;--ry:74%}
+  .end-pic img{object-position:50% 0}
+  .contact .in{flex:0 0 auto;padding-top:2px}
   .end{justify-content:flex-end;align-items:stretch}
   .end-copy{width:100%}
   .end .role span:first-of-type{display:none}
   .end .role span+span{padding-left:0;border-left:0}
   .end h2{font-size:min(var(--h-end),calc((100vw - 40px)/4.45));margin-top:8px}
-  .note{margin-top:10px}
-  .cards{gap:10px;margin-top:16px}
-  .cards a{min-height:56px;padding:0 16px;font-size:var(--fs)}
+  .reach{margin-top:14px}
   .foot{position:static;padding:0 var(--gut) 14px}
   .contact .in{padding-bottom:16px}
   .contact .foot{position:relative;inset:auto}
-  .has-form .end-img{height:40%}
-  .has-form .end-shade{background:linear-gradient(0deg,var(--night) 62%,rgba(20,26,38,0) 84%),linear-gradient(180deg,rgba(20,26,38,.7) 0%,rgba(20,26,38,0) 16%)}
   .has-form .end h2{font-size:min(var(--h2),calc((100vw - 40px)/4.45))}
-  .has-form .note{margin-top:8px}
   .has-form form{margin-top:12px;gap:9px}
   .pair{gap:10px}
   .has-form textarea{height:88px}
   .has-form form .btn{margin-top:2px}
-  .has-form .cards{gap:2px 22px;margin-top:12px;padding-top:8px}
-  .has-form .cards a{min-height:0;padding:6px 0;font-size:var(--fs-s)}
 }
 /* phones held sideways: the honours page takes its natural height */
 @media (max-width:860px) and (max-height:480px){#honours{height:auto}.hon{grid-template-rows:auto}.hon figure{height:46vw}}
@@ -342,12 +401,11 @@ form .btn{align-self:flex-start}
 
 /* small helpers that were inline in the prototype */
 .acc{color:var(--accent)}
-.shot-1{object-position:50% 0}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 #form-note[data-state="failed"]{color:#FF9B8A}
 
 /* privacy and not-found pages: one plain page in the same frame */
-.back{font-weight:500;font-size:clamp(15px,calc(var(--u)*1.14),18px);padding-block:10px;border-bottom:2px solid var(--accent)}
+.back{font-weight:500;font-size:clamp(15px,calc(var(--u)*1.14),18px);padding-block:10px;transition:color .16s}
 .back:hover{color:var(--accent)}
 .doc{height:auto;min-height:100%}
 .doc h1{font-size:var(--h2);line-height:.9;margin:0 0 calc(var(--u)*2)}

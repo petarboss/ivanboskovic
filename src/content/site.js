@@ -10,6 +10,8 @@ export const shared = {
 	transfermarkt: 'https://www.transfermarkt.com/ivan-boskovic/profil/trainer/106084',
 	instagram: 'https://www.instagram.com/bole_mne',
 	year: 2026,
+	// Credit line on the foot of the last page: "Powered by <name>", the same in every language.
+	poweredBy: 'neper',
 	// Contact form: shown when this is set, hidden when it is empty.
 	// The form posts to this address. Nothing answers there yet (the mail service is a later step),
 	// so for now the form is visible but a message cannot be sent: the visitor sees the
@@ -53,14 +55,14 @@ export const content = {
 				'Named coach of the~season in the~2024 [[Uzbekistan Super League]].',
 				'Eight years on the touchline in Uzbekistan, Thailand and~Montenegro.',
 			],
-			cta: 'Get in touch',
+			cta: 'Contact',
 			alt: 'Ivan Bošković speaking at a press conference',
 		},
 		facts: [
 			{ label: 'Licence', value: 'AFC Pro', note: 'Uzbekistan Football~Association', short: 'Uzbekistan FA' },
 			{ label: 'Licence', value: 'UEFA A', note: 'Football Association of~Montenegro', short: 'Montenegro FA' },
 			{ label: '2024 season', value: 'Coach of the season', note: 'Uzbekistan Super~League', accent: true },
-			{ label: 'Languages', value: 'English, Russian', note: 'Also Thai and~French' },
+			{ label: 'Languages', value: 'English, Russian', note: 'Thai and~French' },
 		],
 		career: {
 			heading: 'Coaching career',
@@ -69,7 +71,7 @@ export const content = {
 			more: 'Full record on Transfermarkt',
 			rows: [
 				{ years: '2026 – now', now: true, club: 'FC~Bunyodkor', role: 'Head~coach, Uzbekistan' },
-				{ years: '2023 – 26', club: 'FC~Sogdiana', role: 'Head~coach, Uzbekistan', award: 'Coach of the season, 2024' },
+				{ years: '2023 – 26', club: 'FC~Sogdiana', role: 'Head~coach, Uzbekistan' },
 				{
 					years: '2022',
 					club: 'FC~Bunyodkor',
@@ -111,33 +113,33 @@ export const content = {
 				{ number: '2014', title: 'League top scorer and~MVP', text: 'With [[Nakhon Ratchasima]] in~Thailand.' },
 			],
 			clubs: [
-				{ country: 'Montenegro', list: 'Iskra, Sutjeska, Budućnost, [[OFK Grbalj]]' },
-				{ country: 'Serbia', list: 'Vojvodina, [[Borac Čačak]]' },
-				{ country: 'North~Macedonia', list: '[[Makedonija GjP]]' },
-				{ country: 'France', list: '[[SCO Angers]]' },
-				{ country: 'Uzbekistan', list: '[[Nasaf Qarshi]]' },
+				{ country: 'Montenegro', list: ['Iskra', 'Sutjeska', 'Budućnost', '[[OFK Grbalj]]'] },
+				{ country: 'Serbia', list: ['Vojvodina', '[[Borac Čačak]]'] },
+				{ country: 'North~Macedonia', list: ['[[Makedonija GjP]]'] },
+				{ country: 'France', list: ['[[SCO Angers]]'] },
+				{ country: 'Uzbekistan', list: ['[[Nasaf Qarshi]]'] },
 				{
 					country: 'Thailand',
-					list: 'Chonburi, Sriracha, [[Nakhon Ratchasima]], [[BEC Tero]], Sisaket, Krabi, Rayong, [[Huai Taleng]]',
+					list: ['Chonburi', 'Sriracha', '[[Nakhon Ratchasima]]', '[[BEC Tero]]', 'Sisaket', 'Krabi', 'Rayong', '[[Huai Taleng]]'],
 				},
 			],
 		},
 		path: {
 			heading: 'Career path',
 			alt: 'Ivan Bošković, portrait',
-			// the text of the About page of the previous site, grammar corrected, nothing added
+			// Based on the About page of the previous site. The moves of 2004 and 2005 are as confirmed by the
+			// owner: SCO Angers in the summer of 2004, Budućnost in the winter of 2005. No other fact was added.
 			text: [
-				'Born in Podgorica, then part of [[SR Montenegro]], [[SFR Yugoslavia]], he began his career at his hometown club, (([[FC Iskra]] Danilovgrad)). In~1999 he moved to (([[FC Sutjeska]] Nikšić)), a regular top-flight side at the time. In the summer of~2004 he joined their biggest Montenegrin rivals, (([[FC Budućnost]] Podgorica)), who were then also playing in the [[First League]] of Serbia and~Montenegro. In January~2005, during the winter break, he moved to France and joined [[Ligue 2]] side [[SCO Angers]], where he played the rest of the season before returning to Budućnost the following summer.',
-				'In the summer of~2006 the leagues of Serbia and Montenegro separated, and he left Budućnost for Serbia to play in the SuperLiga, first with [[FC Vojvodina]] in the 2006–07~season and then with (([[FC Borac]] Čačak)) in~2007–08.',
-				'In the summer of~2008 he returned to Montenegro and signed for [[First League]] side [[OFK Grbalj]], where he played for the next three seasons and became the league’s top scorer in~2010 with 28~goals. In~2011 he moved to Uzbekistan and joined [[Nasaf Qarshi]], with whom he won the 2011 [[AFC Cup]] and finished as the tournament’s top scorer with 10~goals.',
+				'Born in Podgorica, then part of [[SR Montenegro]] in [[SFR Yugoslavia]], he started out at his hometown club, (([[FC Iskra]] Danilovgrad)). In~1999 he moved to (([[FC Sutjeska]] Nikšić)), an established top-flight side at the time. The summer of~2004 took him to France, where he joined [[SCO Angers]] in [[Ligue 2]], the country’s second division. In the winter of~2005 he came back to Montenegro and signed for (([[FC Budućnost]] Podgorica)), Sutjeska’s biggest Montenegrin rivals, who were then playing in the [[First League]] of Serbia and~Montenegro.',
+				'When the leagues of Serbia and Montenegro went their separate ways in the summer of~2006, he left Budućnost for the Serbian SuperLiga, playing for [[FC Vojvodina]] in the 2006–07~season and for (([[FC Borac]] Čačak)) in~2007–08.',
+				'In the summer of~2008 he returned to Montenegro to sign for [[First League]] side [[OFK Grbalj]]. He stayed for three seasons and in~2010 finished as the league’s top scorer with 28~goals. In~2011 he moved to Uzbekistan and joined [[Nasaf Qarshi]], with whom he won the 2011 [[AFC Cup]], ending the tournament as its top scorer with 10~goals.',
 			],
 			nicknames: 'Nicknames: “Boskogoal” and~“Boshdagol”.',
 		},
 		contact: {
-			heading: 'Get in touch',
-			text: 'For coaching enquiries and media~requests.',
+			heading: 'Contact',
 			transfermarkt: 'Transfermarkt profile',
-			instagram: 'Instagram, @bole_mne',
+			instagram: 'Instagram profile',
 			form: {
 				name: 'Name',
 				email: 'Email',
@@ -194,14 +196,14 @@ export const content = {
 				'Признан тренером сезона в~[[Суперлиге Узбекистана]] 2024~года.',
 				'Восемь лет на тренерском мостике в Узбекистане, Таиланде и~Черногории.',
 			],
-			cta: 'Связаться',
+			cta: 'Контакты',
 			alt: 'Иван Бошкович на пресс-конференции',
 		},
 		facts: [
 			{ label: 'Лицензия', value: 'AFC Pro', note: 'Ассоциация футбола~Узбекистана', short: 'АФУ' },
 			{ label: 'Лицензия', value: 'UEFA A', note: 'Футбольный союз~Черногории', short: 'ФСЧ' },
 			{ label: 'Сезон 2024', value: 'Тренер сезона', note: 'Суперлига~Узбекистана', accent: true },
-			{ label: 'Языки', value: 'Английский, русский', note: 'А также тайский и~французский' },
+			{ label: 'Языки', value: 'Английский, русский', note: 'Тайский и~французский' },
 		],
 		career: {
 			heading: 'Тренерская карьера',
@@ -210,7 +212,7 @@ export const content = {
 			more: 'Полная статистика на Transfermarkt',
 			rows: [
 				{ years: '2026 – н. в.', now: true, club: 'ФК~«Бунёдкор»', role: 'Главный~тренер, Узбекистан' },
-				{ years: '2023 – 26', club: 'ФК~«Согдиана»', role: 'Главный~тренер, Узбекистан', award: 'Тренер сезона, 2024' },
+				{ years: '2023 – 26', club: 'ФК~«Согдиана»', role: 'Главный~тренер, Узбекистан' },
 				{
 					years: '2022',
 					club: 'ФК~«Бунёдкор»',
@@ -252,14 +254,14 @@ export const content = {
 				},
 			],
 			clubs: [
-				{ country: 'Черногория', list: 'Искра, Сутьеска, Будучност, [[ОФК Грбаль]]' },
-				{ country: 'Сербия', list: 'Войводина, [[Борац Чачак]]' },
-				{ country: 'Северная~Македония', list: '[[Македония ГП]]' },
-				{ country: 'Франция', list: 'Анже' },
-				{ country: 'Узбекистан', list: '[[Насаф Карши]]' },
+				{ country: 'Черногория', list: ['Искра', 'Сутьеска', 'Будучност', '[[ОФК Грбаль]]'] },
+				{ country: 'Сербия', list: ['Войводина', '[[Борац Чачак]]'] },
+				{ country: 'Северная~Македония', list: ['[[Македония ГП]]'] },
+				{ country: 'Франция', list: ['Анже'] },
+				{ country: 'Узбекистан', list: ['[[Насаф Карши]]'] },
 				{
 					country: 'Таиланд',
-					list: 'Чонбури, Срирача, Накхонратчасима, [[БЕК Теро]], Сисакет, Краби, Районг, [[Хуай Таленг]]',
+					list: ['Чонбури', 'Срирача', 'Накхонратчасима', '[[БЕК Теро]]', 'Сисакет', 'Краби', 'Районг', '[[Хуай Таленг]]'],
 				},
 			],
 		},
@@ -267,17 +269,16 @@ export const content = {
 			heading: 'Карьерный путь',
 			alt: 'Иван Бошкович, портрет',
 			text: [
-				'Родился в Подгорице, тогда входившей в состав [[СР Черногория]], [[СФР Югославия]]. Карьеру начал в родном клубе (([[ФК «Искра»]] Даниловград)). В~1999~году перешёл в (([[ФК «Сутьеска»]] Никшич)), в то время постоянного участника высшего дивизиона. Летом 2004~года перешёл к их главному черногорскому сопернику, (([[ФК «Будучност»]] Подгорица)), который тогда также выступал в [[Первой лиге]] Сербии и~Черногории. В январе 2005~года, во время зимнего перерыва, переехал во Францию и присоединился к клубу [[Лиги 2]] «Анже», где провёл остаток сезона, а следующим летом вернулся в «Будучност».',
+				'Родился в Подгорице, тогда входившей в состав [[СР Черногория]], [[СФР Югославия]]. Карьеру начал в родном клубе (([[ФК «Искра»]] Даниловград)). В~1999~году перешёл в (([[ФК «Сутьеска»]] Никшич)), в то время постоянного участника высшего дивизиона. Летом 2004~года уехал во Францию и присоединился к клубу [[Лиги 2]] «Анже». Зимой 2005~года вернулся в Черногорию и подписал контракт с (([[ФК «Будучност»]] Подгорица)), главным черногорским соперником «Сутьески», который тогда выступал в [[Первой лиге]] Сербии и~Черногории.',
 				'Летом 2006~года лиги Сербии и Черногории разделились, и он покинул «Будучност» и уехал в Сербию играть в Суперлиге: сначала за [[ФК «Войводина»]] в сезоне 2006/07, а затем за (([[ФК «Борац»]] Чачак)) в~сезоне 2007/08.',
 				'Летом 2008~года вернулся в Черногорию и подписал контракт с клубом [[Первой лиги]] [[ОФК «Грбаль»]], за который выступал три следующих сезона и в 2010~году стал лучшим бомбардиром лиги с 28~голами. В~2011~году переехал в Узбекистан и присоединился к [[«Насафу» (Карши)]], с которым выиграл [[Кубок АФК]] 2011~года и стал лучшим бомбардиром турнира с 10~голами.',
 			],
 			nicknames: 'Прозвища: «Boskogoal» и~«Boshdagol».',
 		},
 		contact: {
-			heading: 'Связаться',
-			text: 'По вопросам тренерской работы и для запросов~СМИ.',
+			heading: 'Контакты',
 			transfermarkt: 'Профиль на Transfermarkt',
-			instagram: 'Instagram, @bole_mne',
+			instagram: 'Профиль в Instagram',
 			form: {
 				name: 'Имя',
 				email: 'Email',
@@ -333,14 +334,14 @@ export const content = {
 				'Proglašen za trenera sezone u~[[Superligi Uzbekistana]] 2024.~godine.',
 				'Osam godina na klupi u Uzbekistanu, na Tajlandu i~u~Crnoj~Gori.',
 			],
-			cta: 'Javite se',
+			cta: 'Kontakt',
 			alt: 'Ivan Bošković na konferenciji za medije',
 		},
 		facts: [
 			{ label: 'Licenca', value: 'AFC Pro', note: 'Fudbalski savez~Uzbekistana', short: 'FS Uzbekistana' },
 			{ label: 'Licenca', value: 'UEFA A', note: 'Fudbalski savez Crne~Gore', short: 'FSCG' },
 			{ label: 'Sezona 2024.', value: 'Trener sezone', note: 'Superliga~Uzbekistana', accent: true },
-			{ label: 'Jezici', value: 'Engleski, ruski', note: 'Takođe tajlandski i~francuski' },
+			{ label: 'Jezici', value: 'Engleski, ruski', note: 'Tajlandski i~francuski' },
 		],
 		career: {
 			heading: 'Trenerska karijera',
@@ -349,7 +350,7 @@ export const content = {
 			more: 'Kompletan pregled na Transfermarktu',
 			rows: [
 				{ years: 'od 2026.', now: true, club: 'FK~Bunyodkor', role: 'Glavni~trener, Uzbekistan' },
-				{ years: '2023 – 26', club: 'FK~Sogdiana', role: 'Glavni~trener, Uzbekistan', award: 'Trener sezone, 2024' },
+				{ years: '2023 – 26', club: 'FK~Sogdiana', role: 'Glavni~trener, Uzbekistan' },
 				{
 					years: '2022',
 					club: 'FK~Bunyodkor',
@@ -391,14 +392,14 @@ export const content = {
 				},
 			],
 			clubs: [
-				{ country: 'Crna~Gora', list: 'Iskra, Sutjeska, Budućnost, [[OFK Grbalj]]' },
-				{ country: 'Srbija', list: 'Vojvodina, [[Borac Čačak]]' },
-				{ country: 'Sjeverna~Makedonija', list: '[[Makedonija GjP]]' },
-				{ country: 'Francuska', list: '[[SCO Angers]]' },
-				{ country: 'Uzbekistan', list: '[[Nasaf Qarshi]]' },
+				{ country: 'Crna~Gora', list: ['Iskra', 'Sutjeska', 'Budućnost', '[[OFK Grbalj]]'] },
+				{ country: 'Srbija', list: ['Vojvodina', '[[Borac Čačak]]'] },
+				{ country: 'Sjeverna~Makedonija', list: ['[[Makedonija GjP]]'] },
+				{ country: 'Francuska', list: ['[[SCO Angers]]'] },
+				{ country: 'Uzbekistan', list: ['[[Nasaf Qarshi]]'] },
 				{
 					country: 'Tajland',
-					list: 'Chonburi, Sriracha, [[Nakhon Ratchasima]], [[BEC Tero]], Sisaket, Krabi, Rayong, [[Huai Taleng]]',
+					list: ['Chonburi', 'Sriracha', '[[Nakhon Ratchasima]]', '[[BEC Tero]]', 'Sisaket', 'Krabi', 'Rayong', '[[Huai Taleng]]'],
 				},
 			],
 		},
@@ -406,17 +407,16 @@ export const content = {
 			heading: 'Karijerni put',
 			alt: 'Ivan Bošković, portret',
 			text: [
-				'Rođen je u Podgorici, tada u sastavu [[SR Crne Gore]] u~[[SFR Jugoslaviji]], a karijeru je počeo u matičnom klubu, (([[FK Iskra]] Danilovgrad)). Godine~1999. prešao je u (([[FK Sutjeska]] Nikšić)), tada stalnog člana najvišeg ranga takmičenja. U ljeto~2004. prešao je u redove najvećeg crnogorskog rivala, (([[FK Budućnost]] Podgorica)), koja je tada takođe igrala u [[Prvoj ligi]] Srbije i~Crne~Gore. U januaru~2005, tokom zimske pauze, otišao je u Francusku i pristupio drugoligašu [[SCO Angers]], gdje je odigrao ostatak sezone, da bi se narednog ljeta vratio u Budućnost.',
-				'U ljeto~2006. lige Srbije i Crne Gore su se razdvojile, pa je napustio Budućnost i otišao u Srbiju da igra u Superligi, najprije za [[FK Vojvodina]] u sezoni 2006/07, a zatim za (([[FK Borac]] Čačak)) u~sezoni 2007/08.',
-				'U ljeto~2008. vratio se u Crnu Goru i potpisao za prvoligaša [[OFK Grbalj]], za koji je igrao naredne tri sezone i 2010.~godine bio najbolji strijelac lige sa 28~golova. Godine~2011. otišao je u Uzbekistan i pristupio ekipi [[Nasaf Qarshi]], sa kojom je osvojio [[AFC kup]] 2011. i bio najbolji strijelac takmičenja sa 10~golova.',
+				'Rođen je u Podgorici, tada u sastavu [[SR Crne Gore]] u~[[SFR Jugoslaviji]], a prve fudbalske korake napravio je u matičnom klubu, (([[FK Iskra]] Danilovgrad)). Godine~1999. prešao je u (([[FK Sutjeska]] Nikšić)), tada stalnog člana najvišeg ranga takmičenja. Ljeto~2004. odvelo ga je u Francusku, u redove drugoligaša [[SCO Angers]]. U zimu~2005. vratio se u Crnu Goru i potpisao za (([[FK Budućnost]] Podgorica)), najvećeg crnogorskog rivala Sutjeske i tadašnjeg člana [[Prve lige]] Srbije i~Crne~Gore.',
+				'Kada su se u ljeto~2006. lige Srbije i Crne Gore razdvojile, napustio je Budućnost i otišao u Superligu Srbije, gdje je igrao za [[FK Vojvodina]] u sezoni 2006/07, a zatim za (([[FK Borac]] Čačak)) u~sezoni 2007/08.',
+				'U ljeto~2008. vratio se u Crnu Goru i potpisao za prvoligaša [[OFK Grbalj]]. Tu je ostao tri sezone, a 2010.~godine bio je najbolji strijelac lige sa 28~golova. Godine~2011. otišao je u Uzbekistan i pristupio ekipi [[Nasaf Qarshi]], sa kojom je osvojio [[AFC kup]] 2011. i bio najbolji strijelac takmičenja sa 10~golova.',
 			],
 			nicknames: 'Nadimci: „Boskogoal“ i~„Boshdagol“.',
 		},
 		contact: {
-			heading: 'Javite se',
-			text: 'Za trenerske upite i upite~medija.',
+			heading: 'Kontakt',
 			transfermarkt: 'Profil na Transfermarktu',
-			instagram: 'Instagram, @bole_mne',
+			instagram: 'Profil na Instagramu',
 			form: {
 				name: 'Ime',
 				email: 'Email',

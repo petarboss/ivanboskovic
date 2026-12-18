@@ -16,7 +16,7 @@ const h = c.hero;
 		</div>
 		<div class="hero-shade" aria-hidden="true"></div>
 		<div class="hero-copy">
-			<p class="role"><i aria-hidden="true"></i><span set:html={t(h.role, lang)} /><span class="lg" set:html={t(h.licence, lang)} /></p>
+			<p class="role"><span set:html={t(h.role, lang)} /><span class="lg" set:html={t(h.licence, lang)} /></p>
 			<h1 class="d">{h.name.map((part) => <span>{part}</span>)}</h1>
 			<p class="lede tx"><span class="ln" set:html={t(h.lede[0], lang)} /><span class="ln lg" set:html={t(h.lede[1], lang)} /></p>
 			<a class="btn" href="#contact">{h.cta}</a>
