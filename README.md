@@ -186,10 +186,13 @@ Isti sajt može da služi i Cloudflare, bez servera: Worker `ivanboskovic-site` 
 | `cloudflare/_redirects` | stare adrese GoDaddy sajta |
 | `cloudflare/prepare.sh` | stavlja u `cloudflare/dist/` fajlove iz slike koju server servira, pa Cloudflare dobija tačno iste fajlove |
 
-Objava, na računaru sa Node.js-om i nalogom na kojem je domen:
+**Objava je automatska.** Kod je i na GitHub-u (`petarboss/ivanboskovic`, privatan). Svako guranje na granu `dev` pokreće `.github/workflows/dev.yml` na GitHub-ovim računarima: izgradi sliku istim Dockerfile-om kao server, uzme njene fajlove (`cloudflare/prepare.sh`), objavi ih komandom `wrangler deploy` i provjeri sajt na javnoj adresi. Za to repo ima dvije tajne: `CLOUDFLARE_API_TOKEN` (token sa predloškom „Edit Cloudflare Workers“, samo za ovaj nalog i zonu) i `CLOUDFLARE_ACCOUNT_ID`. Server gura na GitHub ključem koji važi samo za ovaj repo (`~/.ssh/ivanboskovic_deploy`, ime `github-ivanboskovic` u `~/.ssh/config`). Grana `main` je odobreno stanje: na nju ide samo ono što je vlasnik odobrio.
+
+Ručna objava, ako GitHub nije dostupan (računar sa Node.js-om i nalogom na kojem je domen):
 
 ```bash
 sh cloudflare/prepare.sh                                                          # na serveru
+rm -rf ~/Desktop/ivanboskovic-cloudflare      # stara kopija; inače scp nove fajlove stavi u podfolder
 scp -P 9229 -r oldguard@SERVER:/opt/ivanboskovic/cloudflare ~/Desktop/ivanboskovic-cloudflare
 cd ~/Desktop/ivanboskovic-cloudflare && npx wrangler deploy
 ```

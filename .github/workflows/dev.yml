@@ -1,0 +1,41 @@
+# Publishes the site at dev.ivanboskovic.com on every push to the branch dev. The site is built the same way as on
+# the server (deploy/Dockerfile) and Cloudflare gets the files of that image (cloudflare/prepare.sh); then the
+# site is checked at its public address (deploy/smoke-test.sh).
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: dev.ivanboskovic.com
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one publication at a time, in the order of the pushes
+concurrency:
+  group: dev
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the site
+        run: docker build -q -f deploy/Dockerfile -t ivanboskovic-site:ci .
+
+      - name: Take its files
+        run: sh cloudflare/prepare.sh ivanboskovic-site:ci
+
+      - name: Publish on Cloudflare
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
+
+      - name: Check the site
+        run: sleep 10 && sh deploy/smoke-test.sh https://dev.ivanboskovic.com
