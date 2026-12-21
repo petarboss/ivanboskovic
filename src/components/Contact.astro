@@ -1,15 +1,15 @@
 ---
-// Page 6, the last: contact. It closes the site the way the first page opens it: the name and role line and
-// a large heading on the plain page colour, the photo beside them (above them on phones). The photo has no
+// Page 6, the last: contact. It closes the site the way the first page opens it: the role line over a large
+// heading on the plain page colour, the photo beside them (above them on phones). The photo has no
 // frame and sinks into the page colour (src/styles/site.css, "photos").
 // While no mail service is connected (shared.contactEndpoint is empty) the form is not shown.
 // Under the form stand the two profiles, each as its own mark in one colour (src/assets/icons; their names are
 // read out by screen readers and shown as tooltips), and the privacy link in a thin frame.
-// The foot of the page carries the copyright and the credit line.
+// The foot of the page carries the copyright and the credit line, whose name opens a letter to its maker.
 // To change the photo, replace src/assets/img/contact.jpg (same name) and rebuild.
 import { Picture } from 'astro:assets';
-import { t } from '../lib/typo.js';
 import { shared, privacyOf } from '../content/site.js';
+import Role from './Role.astro';
 import photo from '../assets/img/contact.jpg';
 import transfermarkt from '../assets/icons/transfermarkt.svg?raw';
 import instagram from '../assets/icons/instagram.svg?raw';
@@ -24,7 +24,7 @@ const formOn = Boolean(shared.contactEndpoint);
 	</figure>
 	<div class="in end">
 		<div class="end-copy">
-			<p class="role"><i aria-hidden="true"></i><span>{c.hero.name.join(' ')}</span><span set:html={t(c.hero.role, lang)} /></p>
+			<Role c={c} lang={lang} />
 			<h2 class="d">{k.heading}</h2>
 			{
 				formOn && (
@@ -52,6 +52,6 @@ const formOn = Boolean(shared.contactEndpoint);
 	</div>
 	<footer class="foot">
 		<span>© {shared.year} {c.footer.copyright}</span>
-		<span class="powered">Powered by <b>{shared.poweredBy}</b></span>
+		<span class="powered">Powered by <a href={`mailto:${shared.poweredByMail}`}>{shared.poweredBy}</a></span>
 	</footer>
 </section>

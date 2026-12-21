@@ -1,0 +1,26 @@
+# Headers that Cloudflare sends with the site's files: the same as nginx sends from the server
+# (deploy/nginx/security-headers.conf and default.conf). deploy/smoke-test.sh checks them at both places.
+# Rules are applied in the order of their patterns (/* first), and "! Cache-Control" drops the value of /*.
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+  Cache-Control: no-cache
+
+# build files carry a fingerprint in their name and fonts never change under the same name
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# only the real domain may be indexed by search engines
+https://dev.ivanboskovic.com/*
+  X-Robots-Tag: noindex, nofollow

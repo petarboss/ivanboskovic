@@ -11,7 +11,9 @@ export const shared = {
 	instagram: 'https://www.instagram.com/bole_mne',
 	year: 2026,
 	// Credit line on the foot of the last page: "Powered by <name>", the same in every language.
+	// The name opens a letter to this address.
 	poweredBy: 'neper',
+	poweredByMail: 'petar.boskovic@neper.me',
 	// Contact form: shown when this is set, hidden when it is empty.
 	// The form posts to this address, where its mail service answers (worker/contact.js, run by Cloudflare).
 	contactEndpoint: '/api/contact',
@@ -45,8 +47,7 @@ export const content = {
 			language: 'Language',
 		},
 		hero: {
-			role: 'Head coach, FC~Bunyodkor',
-			licence: 'AFC Pro Licence',
+			role: ['Head coach', 'FC~Bunyodkor'],
 			name: ['Ivan', 'Bošković'],
 			lede: [
 				'Named coach of the~season in the~2024 [[Uzbekistan Super League]].',
@@ -186,8 +187,7 @@ export const content = {
 			language: 'Язык',
 		},
 		hero: {
-			role: 'Главный тренер, ФК~«Бунёдкор»',
-			licence: 'Лицензия AFC Pro',
+			role: ['Главный тренер', 'ФК~«Бунёдкор»'],
 			name: ['Иван', 'Бошкович'],
 			lede: [
 				'Признан тренером сезона в~[[Суперлиге Узбекистана]] 2024~года.',
@@ -324,8 +324,7 @@ export const content = {
 			language: 'Jezik',
 		},
 		hero: {
-			role: 'Glavni trener, FK~Bunyodkor',
-			licence: 'AFC Pro licenca',
+			role: ['Glavni trener', 'FK~Bunyodkor'],
 			name: ['Ivan', 'Bošković'],
 			lede: [
 				'Proglašen za trenera sezone u~[[Superligi Uzbekistana]] 2024.~godine.',

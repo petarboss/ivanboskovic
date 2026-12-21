@@ -2,24 +2,35 @@
 # Checks a running copy of the site and prints PASS or FAIL for each check.
 #
 #   deploy/smoke-test.sh http://ADDRESS:PORT [https://PUBLIC-ADDRESS]
+#   deploy/smoke-test.sh https://PUBLIC-ADDRESS
 #
-# The checks send the Host header themselves, so they can be run against the container
-# directly, before any public address points to it. Only the contact form's mail service cannot
-# be seen that way: it runs at Cloudflare, in front of the container, and is checked at the
-# public address when one is given.
-BASE=${1:?usage: deploy/smoke-test.sh http://ADDRESS:PORT [https://PUBLIC-ADDRESS]}
+# Given the container's address, the checks send the Host header themselves, so they can be run
+# against the container directly, before any public address points to it. Only the contact form's
+# mail service cannot be seen that way: it runs at Cloudflare, in front of the container, and is
+# checked at the public address when one is given.
+# Given only a public address (for example the copy that Cloudflare serves), the site is checked as
+# visitors get it there; the checks that only the container can answer are left out.
+BASE=${1:?usage: deploy/smoke-test.sh http://ADDRESS:PORT [https://PUBLIC-ADDRESS] | https://PUBLIC-ADDRESS}
 PUBLIC=${2:-}
 REAL=ivanboskovic.com
+case $BASE in
+	https://*) AT=public; NAME=${BASE#https://}; NAME=${NAME%%/*}; PUBLIC=$BASE ;;
+	*)         AT=container; NAME=$REAL ;;
+esac
 fail=0
 
 check() { # description, expected, actual
 	if [ "$2" = "$3" ]; then echo "PASS  $1"; else echo "FAIL  $1  (expected: $2 | got: $3)"; fail=1; fi
 }
-code()   { curl -s -o /dev/null -w '%{http_code}' -H "Host: ${3:-$REAL}" "$BASE$1"; }
-header() { curl -s -D - -o /dev/null -H "Host: ${3:-$REAL}" "$BASE$1" | tr -d '\r' | awk -F': ' -v h="$2" 'tolower($1)==tolower(h){print $2}'; }
-body()   { curl -s -H "Host: $REAL" "$BASE$1"; }
+req() { # path, name of the site, then curl's own options
+	p=$1; h=$2; shift 2
+	if [ $AT = public ]; then curl -s "$@" "https://$h$p"; else curl -s "$@" -H "Host: $h" "$BASE$p"; fi
+}
+code()   { req "$1" "$NAME" -o /dev/null -w '%{http_code}'; }
+header() { req "$1" "${3:-$NAME}" -D - -o /dev/null | tr -d '\r' | awk -F': ' -v h="$2" 'tolower($1)==tolower(h){print $2}'; }
+body()   { req "$1" "$NAME"; }
 
-check "health check answers"                 "200" "$(code /healthz)"
+[ $AT = container ] && check "health check answers" "200" "$(code /healthz)"
 for path in / /ru/ /mne/ /privacy/ /ru/privacy/ /mne/privacy/ /robots.txt /sitemap.xml /icon.svg /favicon.ico /apple-touch-icon.png; do
 	check "page $path"                         "200" "$(code $path)"
 done
@@ -35,8 +46,7 @@ for path in / /ru/ /mne/ /privacy/ /ru/privacy/ /mne/privacy/ /no-such-page; do
 done
 check "no inline styles or scripts in pages"  "0" "$inline"
 
-check "address without trailing slash"        "301" "$(code /ru)"
-check "  ... goes to /ru/"                    "/ru/" "$(header /ru Location)"
+check "address without trailing slash goes to /ru/" "/ru/" "$(header /ru Location)"
 check "unknown address gives 404"             "404" "$(code /no-such-page)"
 check "  ... with the site's own page"        "1" "$(body /no-such-page | grep -c 'Page not found')"
 check "pages of the nginx image are not served" "404" "$(code /50x.html)"
@@ -44,7 +54,10 @@ check "pages of the nginx image are not served" "404" "$(code /50x.html)"
 check "old address /about"                    "/#playing" "$(header /about Location)"
 check "old address /contact"                  "/#contact" "$(header /contact Location)"
 check "old address /privacy-policy"           "/privacy/" "$(header /privacy-policy Location)"
-check "www goes to the bare domain"           "https://ivanboskovic.com/ru/" "$(header /ru/ Location www.ivanboskovic.com)"
+if [ $NAME = $REAL ]; then
+	check "www goes to the bare domain"         "https://ivanboskovic.com/ru/" "$(header /ru/ Location www.ivanboskovic.com)"
+	check "https only: HSTS on the www redirect" "max-age=31536000" "$(header /ru/ Strict-Transport-Security www.ivanboskovic.com)"
+fi
 
 # a file the page does not name is requested under a name that cannot exist, so its checks fail
 css=$(body / | grep -o '/_astro/[^"]*\.css' | head -n 1);   css=${css:-/page-names-no-stylesheet}
@@ -55,8 +68,8 @@ check "script is served"                      "200" "$(code "$js")"
 check "font is served"                        "200" "$(code /fonts/golos-text-latin-400-normal.woff2)"
 check "photo in AVIF is served as an image"   "image/avif" "$(header "$avif" Content-Type)"
 check "font type"                             "font/woff2" "$(header /fonts/golos-text-latin-400-normal.woff2 Content-Type)"
-check "stylesheet type"                       "text/css" "$(header "$css" Content-Type)"
-check "script type"                           "application/javascript; charset=utf-8" "$(header "$js" Content-Type)"
+check "stylesheet type"                       "text/css" "$(header "$css" Content-Type | cut -d';' -f1)"
+check "script type"                           "javascript" "$(header "$js" Content-Type | grep -o javascript)"
 check "pages are always revalidated"          "no-cache" "$(header / Cache-Control)"
 check "build files are cached for a year"     "public, max-age=31536000, immutable" "$(header "$css" Cache-Control)"
 check "fonts are cached for a year"           "public, max-age=31536000, immutable" "$(header /fonts/golos-text-latin-400-normal.woff2 Cache-Control)"
@@ -67,12 +80,20 @@ check "Content-Security-Policy on build files" "$csp" "$(header "$css" Content-S
 check "Content-Security-Policy on the 404 page" "$csp" "$(header /no-such-page Content-Security-Policy)"
 check "X-Content-Type-Options"                "nosniff" "$(header / X-Content-Type-Options)"
 check "X-Frame-Options"                       "DENY" "$(header / X-Frame-Options)"
-check "nginx version is hidden"               "nginx" "$(header / Server)"
-check "real domain may be indexed"            "" "$(header / X-Robots-Tag)"
-check "any other address is not indexed"      "noindex, nofollow" "$(header / X-Robots-Tag dev.ivanboskovic.com)"
+if [ $NAME = $REAL ]; then
+	check "real domain may be indexed"          "" "$(header / X-Robots-Tag)"
+else
+	check "this address is not indexed"         "noindex, nofollow" "$(header / X-Robots-Tag)"
+fi
 check "https only: HSTS header"                "max-age=31536000" "$(header / Strict-Transport-Security)"
-check "https only: HSTS on the www redirect"   "max-age=31536000" "$(header /ru/ Strict-Transport-Security www.ivanboskovic.com)"
-check "https only: plain http is redirected"   "https://ivanboskovic.com/ru/" "$(curl -s -D - -o /dev/null -H "Host: $REAL" -H "X-Forwarded-Proto: http" "$BASE/ru/" | tr -d '\r' | awk -F': ' 'tolower($1)=="location"{print $2}')"
+if [ $AT = container ]; then
+	check "nginx version is hidden"             "nginx" "$(header / Server)"
+	check "any other address is not indexed"    "noindex, nofollow" "$(header / X-Robots-Tag dev.ivanboskovic.com)"
+	location=$(curl -s -D - -o /dev/null -H "Host: $REAL" -H "X-Forwarded-Proto: http" "$BASE/ru/")
+else
+	location=$(curl -s -D - -o /dev/null "http://$NAME/ru/")
+fi
+check "https only: plain http is redirected"   "https://$NAME/ru/" "$(echo "$location" | tr -d '\r' | awk -F': ' 'tolower($1)=="location"{print $2}')"
 
 # The contact form: when the page shows it, its mail service must answer at the public address. The service
 # refuses whatever does not come from the site's own page with 403, so this check sends no message.

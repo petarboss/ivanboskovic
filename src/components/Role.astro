@@ -1,0 +1,8 @@
+---
+// The role line: the post and the club in one row, an upright line between them. It stands over the heading on
+// the first page and on the last (.role in src/styles/site.css).
+import { t } from '../lib/typo.js';
+const { c, lang } = Astro.props;
+---
+
+<p class="role">{c.hero.role.map((part) => <span set:html={t(part, lang)} />)}</p>

@@ -36,6 +36,7 @@ Stare adrese GoDaddy sajta (`/about`, `/contact`, `/privacy-policy`) preusmjerav
 | `public/fonts/` | fontovi (Sofia Sans Extra Condensed, Golos Text), služe se sa samog sajta |
 | `deploy/` | Dockerfile, nginx konfiguracija, skripta za provjeru |
 | `worker/` | slanje poruka iz kontakt forme (Cloudflare Worker; ne ulazi u sliku sajta) |
+| `cloudflare/` | isti sajt kako ga servira Cloudflare (Worker sa statičkim fajlovima), vidi „Cloudflare“ |
 | `docker-compose.yml` | oba kontejnera i njihove mreže |
 | `.env` | token tunela (pravi se na serveru, nije u gitu ni u slici); uzorak je `.env.example` |
 
@@ -158,7 +159,9 @@ IP=$(docker inspect ivanboskovic-web --format '{{range .NetworkSettings.Networks
 sh deploy/smoke-test.sh http://$IP:8080 https://ivanboskovic.com
 ```
 
-Skripta ispisuje PASS ili FAIL za svaku od 47 provjera i na kraju `ALL CHECKS PASSED`. Druga adresa je javna adresa sajta: na njoj se provjerava da slanje poruka iz forme odgovara (Worker radi ispred kontejnera, pa se kroz sam kontejner ne vidi). Bez nje se ta jedna provjera preskače, uz liniju `SKIP`.
+Skripta ispisuje PASS ili FAIL za svaku od 46 provjera i na kraju `ALL CHECKS PASSED`. Druga adresa je javna adresa sajta: na njoj se provjerava da slanje poruka iz forme odgovara (Worker radi ispred kontejnera, pa se kroz sam kontejner ne vidi). Bez nje se ta jedna provjera preskače, uz liniju `SKIP`.
+
+Sa samo javnom adresom (`sh deploy/smoke-test.sh https://dev.ivanboskovic.com`) sajt se provjerava onako kako ga posjetioci tamo dobijaju; izostaju provjere na koje odgovara samo kontejner.
 
 Izmjereno na 2 vCPU, bez preuzimanja paketa i slika: `npm ci` 4 s, izgradnja 12 s, najviše oko 550 MB memorije. Prva izgradnja na serveru traje duže, jer preuzima pakete (oko 285 MB) i osnovne slike. Gotov sajt ima oko 1,5 MB.
 
@@ -171,6 +174,27 @@ npm ci
 npm run dev      # lokalni pregled na http://localhost:4321
 npm run build    # gotovi fajlovi u dist/
 ```
+
+## Cloudflare
+
+Isti sajt može da služi i Cloudflare, bez servera: Worker `ivanboskovic-site` samo sa statičkim fajlovima (takvi zahtjevi su besplatni i bez ograničenja). Za sada je na `dev.ivanboskovic.com`; `ivanboskovic.com` i dalje služi server.
+
+| Fajl | Šta je tu |
+|---|---|
+| `cloudflare/wrangler.jsonc` | Worker i adresa na kojoj radi |
+| `cloudflare/_headers` | ista zaglavlja kao iz nginx-a (CSP, keš, HSTS, `noindex` na dev-u); izmjenu unijeti i u `deploy/nginx/`, smoke-test provjerava oba mjesta |
+| `cloudflare/_redirects` | stare adrese GoDaddy sajta |
+| `cloudflare/prepare.sh` | stavlja u `cloudflare/dist/` fajlove iz slike koju server servira, pa Cloudflare dobija tačno iste fajlove |
+
+Objava, na računaru sa Node.js-om i nalogom na kojem je domen:
+
+```bash
+sh cloudflare/prepare.sh                                                          # na serveru
+scp -P 9229 -r oldguard@SERVER:/opt/ivanboskovic/cloudflare ~/Desktop/ivanboskovic-cloudflare
+cd ~/Desktop/ivanboskovic-cloudflare && npx wrangler deploy
+```
+
+Prvi `deploy` sam pravi DNS zapis i sertifikat za `dev.ivanboskovic.com`; zapis za to ime ne smije već postojati. Poruke iz forme i tu obrađuje Worker `ivanboskovic-contact`, jer njegova ruta na `/api/contact` ima prednost. Jedina razlika od nginx-a: `/ru` šalje na `/ru/` sa 307 umjesto 301.
 
 ## Bezbjednost
 

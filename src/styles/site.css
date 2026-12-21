@@ -132,11 +132,9 @@ html.plain .top::before{opacity:1}
 .hero-img{position:absolute;right:0;bottom:0;height:min(97%,50vw);width:auto;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) 17%,#000 37%),linear-gradient(180deg,transparent 0,#000 13%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) 17%,#000 37%),linear-gradient(180deg,transparent 0,#000 13%);-webkit-mask-composite:source-in;mask-composite:intersect}
 .hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(20,26,38,.75) 0%,rgba(20,26,38,0) 24%)}
 .hero-copy{position:relative;max-width:min(50vw,860px)}
-.role{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-weight:500;font-size:clamp(16px,calc(var(--u)*1.4),23px)}
-/* the square sits on the middle of the letters beside it, which lies a little under the middle of their line */
-.role i{width:.55em;height:.55em;background:var(--accent);border-radius:22%;translate:0 .1em}
-.role span+span{padding-left:14px;border-left:1px solid rgba(241,243,246,.45)}
-.hero-copy .role span:first-child{color:var(--accent)}
+/* the role line: the post and the club in one row, an upright line between them */
+.role{display:flex;align-items:center;gap:.6em;font-weight:500;font-size:clamp(16px,calc(var(--u)*1.4),23px);white-space:nowrap}
+.role span+span{padding-left:.6em;border-left:1px solid rgba(241,243,246,.45)}
 h1{font-size:var(--h1);line-height:.86;margin-top:calc(var(--u)*1.2)}
 h1 span{display:block}
 /* the name is pulled left by the side bearing of its first letters, so that its ink starts on the line of the
@@ -158,8 +156,12 @@ h1 span{display:block}
 .more{display:inline-flex;align-items:center;gap:10px;margin-top:calc(var(--u)*1.8);padding-block:8px;font-weight:500;transition:color .16s}
 .more:hover{color:var(--accent)}
 .more svg{color:var(--accent)}
-.tl{list-style:none;padding:0;border-left:2px solid rgba(241,243,246,.22)}
-.tl>li{position:relative;display:grid;grid-template-columns:calc(var(--u)*11.5) minmax(0,1fr);column-gap:calc(var(--u)*1.4);align-items:center;padding:calc(var(--u)*.78) 0 calc(var(--u)*.78) calc(var(--u)*2.8)}
+/* The years stand in one column for the whole list, which every row borrows (subgrid). The column is --yc wide,
+   and wider where the longest year needs more: on a low screen (a phone held sideways) the letters stop
+   shrinking before the column does, and the year would run over the club beside it. --yp is the space between
+   the line of the list and the years. Browsers without subgrid give every row its own column, --yc wide. */
+.tl{--yc:calc(var(--u)*11.5);--yp:calc(var(--u)*2.8);list-style:none;padding:0;border-left:2px solid rgba(241,243,246,.22);display:grid;grid-template-columns:minmax(max-content,calc(var(--yc) + var(--yp))) minmax(0,1fr);column-gap:calc(var(--u)*1.4)}
+.tl>li{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:var(--yc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:calc(var(--u)*.78) 0 calc(var(--u)*.78) var(--yp)}
 .tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
 .tl>li.now::before{background:var(--accent);border-color:var(--accent)}
 .tl .yr{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:calc(var(--yr)*var(--now,1));line-height:1;white-space:nowrap}
@@ -169,8 +171,8 @@ h1 span{display:block}
 .tl .club{font-weight:600;font-size:calc(var(--club)*var(--now,1));line-height:1.3}
 /* wide screens: the timeline is the centre of the site and is set large */
 @media (min-width:861px){
-  .tl{--yr:clamp(28px,calc(var(--u)*3.5),68px);--club:clamp(19px,calc(var(--u)*1.95),34px)}
-  .tl>li{grid-template-columns:calc(var(--u)*15.6) minmax(0,1fr);padding-block:calc(var(--u)*.6)}
+  .tl{--yr:clamp(28px,calc(var(--u)*3.5),68px);--club:clamp(19px,calc(var(--u)*1.95),34px);--yc:calc(var(--u)*15.6)}
+  .tl>li{padding-block:calc(var(--u)*.6)}
   .tl .m{font-size:clamp(15px,calc(var(--u)*1.26),21px)}
 }
 .roles{list-style:none;padding:0}
@@ -259,7 +261,7 @@ html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))
 .end{position:relative;align-items:flex-start}
 .end-copy{width:min(40vw,820px)}
 /* the heading is pulled left by the side bearing of its first letter, so that its ink starts on the line of the
-   square above it and of the form below it */
+   role above it and of the form below it */
 .end h2{font-size:min(var(--h-end),calc(min(40vw,820px)/4.45));line-height:.86;margin:calc(var(--u)*1.2) 0 0 -.041em}
 /* under the form: the two profiles, each as its own mark in one colour, and the privacy link in a thin frame */
 .reach{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:calc(var(--u)*2)}
@@ -287,14 +289,16 @@ form .btn{align-self:flex-start}
 #form-note{min-height:1.4em;color:var(--accent)}
 /* foot of the last page: copyright left, credit right */
 .foot{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--u)*1.5);display:flex;align-items:baseline;justify-content:space-between;gap:16px;color:var(--dusk);font-size:var(--fs-xs)}
-.powered b{color:var(--chalk);font-weight:600}
+/* the name in the credit opens a letter to its maker; the padding only makes it easier to hit with a finger */
+.powered a{padding-block:12px;color:var(--chalk);font-weight:600;transition:color .16s}
+.powered a:hover{color:var(--accent)}
 
 /* short desktop windows: let pages grow instead of clipping */
 @media (max-height:540px){#pages{scroll-snap-type:none}.page{height:auto;min-height:100%}.foot{position:static;padding:0 var(--gut) 16px}}
 
 /* phones */
 @media (max-width:860px){
-  :root{--m:min(1vw,.52vh);--u:calc(var(--m)*2.6);--gut:20px;--hh:64px;--rf:clamp(16px,calc(var(--u)*1.4),23px);
+  :root{--m:min(1vw,.52vh);--u:calc(var(--m)*2.6);--gut:20px;--hh:64px;--rf:clamp(11px,calc((56vw - 20px)/14.5),16px);
     --fs:clamp(15.5px,calc(var(--m)*4.2),18px);--fs-s:clamp(14px,calc(var(--m)*3.75),16.5px);--fs-xs:clamp(12.5px,calc(var(--m)*3.3),14.5px);
     --h1:clamp(60px,calc(var(--m)*23.5),120px);--h2:clamp(42px,calc(var(--m)*14.5),76px);--val:clamp(19px,calc(var(--m)*5.5),28px);
     --yr:clamp(22px,calc(var(--m)*7),34px);--club:clamp(16px,calc(var(--m)*4.4),19px);--num:clamp(46px,calc(var(--m)*16),80px);
@@ -317,17 +321,17 @@ form .btn{align-self:flex-start}
   .menu a{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(40px,calc(var(--m)*13),64px);line-height:1.12;padding-block:4px}
   .menu a[aria-current]{color:var(--accent)}
   .in{padding-bottom:22px}
-  /* first page, as on desktop: text on the left, the face on the right. The role line is kept to the left half
-     (two lines) and the first line of the name is short, so the face, which starts at 56% of the width, can
-     stand beside them: it runs from just under the header buttons (60px) down to 24px above the foot of the
-     first line of the name. --O is how far that foot lies below the photo's own box (role line, gap, one line of the
-     name); the face is 64% of the photo's height and its chin 75% down. The photo is never so large that
-     the face would leave the screen on the right. */
+  /* first page, as on desktop: text on the left, the face on the right. The role line is one row that ends where
+     the face begins, at 56% of the width (--rf, its letter size, is worked out from that width and from the
+     length of the row), and the first line of the name is short, so the face can stand beside them: it runs
+     from just under the header buttons (60px) down to 24px above the foot of the first line of the name. --O is
+     how far that foot lies below the photo's own box (role line, gap, one line of the name); the face is 64% of
+     the photo's height and its chin 75% down. The photo is never so large that the face would leave the screen
+     on the right. */
   .hero-main{flex-direction:column;align-items:stretch;justify-content:flex-end;padding-bottom:20px}
   .hero-pic{position:relative;inset:auto;flex:1 1 0;min-height:96px;margin:calc(var(--hh)*-1) calc(var(--gut)*-1) 0;overflow:visible}
-  /* the role runs to two lines here, in the middle of the height kept for it */
-  .hero-copy .role{max-width:min(calc(50vw - var(--gut)),11.5em);min-height:3em}
-  .hero-img{--O:calc(var(--rf)*3 + var(--u)*1.2 + var(--h1)*.86);--H:min(calc((100% + var(--O) - 84px)*1.5625),calc(104vw - 19px));
+  .hero-copy .role{font-size:var(--rf)}
+  .hero-img{--O:calc(var(--rf)*1.5 + var(--u)*1.2 + var(--h1)*.86);--H:min(calc((100% + var(--O) - 84px)*1.5625),calc(104vw - 19px));
     right:auto;left:56%;height:var(--H);bottom:calc(24px - var(--O) - var(--H)*.25);transform:translateX(-46%);
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
   .hero-shade{display:none}
@@ -344,7 +348,8 @@ form .btn{align-self:flex-start}
   .lead .intro{display:none}
   .more{margin-top:8px}
   /* --squeeze (0 to 1) is raised by the script, step by step, only on a page that would not fit the screen */
-  .tl>li{grid-template-columns:calc(var(--m)*29.5) minmax(0,1fr);column-gap:10px;padding:calc(7px - 5px*var(--squeeze,0)) 0 calc(7px - 5px*var(--squeeze,0)) 18px}
+  .tl{--yc:calc(var(--m)*29.5);--yp:18px;column-gap:10px}
+  .tl>li{padding-block:calc(7px - 5px*var(--squeeze,0))}
   .tl .yr{font-size:calc(var(--yr)*var(--now,1)*(1 - .12*var(--squeeze,0)))}
   .tl .club{font-size:calc(var(--club)*var(--now,1)*(1 - .08*var(--squeeze,0)))}
   .tl .m.s{font-size:calc(var(--fs-s)*(1 - .08*var(--squeeze,0)))}
@@ -367,8 +372,11 @@ form .btn{align-self:flex-start}
   .award .y{font-size:calc(var(--award)*.76)}
   .award .t{margin-top:0;font-size:calc(var(--award-t)*.74)}
   .award .m,html[lang="ru"] .award .m{grid-column:1 / -1;margin-top:10px;font-size:var(--fs-s)}
-  .stats{grid-template-columns:1fr;margin-top:14px}
-  .stats>div,.stats>div:first-child{display:grid;grid-template-columns:calc(var(--m)*26.5) minmax(0,1fr);column-gap:12px;row-gap:calc(8px - 4px*var(--squeeze,0));align-items:center;padding:calc(13px - 7px*var(--squeeze,0)) 0;border-left:0;border-top:1px solid var(--line)}
+  /* the three numbers stand in one column, which every row borrows (subgrid, as in the timeline): it is --nc
+     wide, and wider where the longest number needs more (a phone held sideways), so that a number never runs
+     into the words beside it */
+  .stats{--nc:calc(var(--m)*26.5);grid-template-columns:minmax(max-content,var(--nc)) minmax(0,1fr);column-gap:12px;margin-top:14px}
+  .stats>div,.stats>div:first-child{grid-column:1 / -1;display:grid;grid-template-columns:var(--nc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;row-gap:calc(8px - 4px*var(--squeeze,0));align-items:center;padding:calc(13px - 7px*var(--squeeze,0)) 0;border-left:0;border-top:1px solid var(--line)}
   .stats>div:first-child{border-top:0}
   .stats .l{margin-top:0;line-height:1.25}
   .stats .m{grid-column:1 / -1}
@@ -396,8 +404,6 @@ form .btn{align-self:flex-start}
   .contact .in{flex:0 0 auto;padding-top:2px}
   .end{justify-content:flex-end;align-items:stretch}
   .end-copy{width:100%}
-  .end .role span:first-of-type{display:none}
-  .end .role span+span{padding-left:0;border-left:0}
   .end h2{font-size:min(var(--h-end),calc((100vw - 40px)/4.45));margin-top:8px}
   .reach{margin-top:14px}
   .foot{position:static;padding:0 var(--gut) 14px}
@@ -428,10 +434,10 @@ form .btn{align-self:flex-start}
 
 /* Russian sentences run longer: the intro lines are sized a little smaller so each still fits one line */
 html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38))}
-/* narrow desktop windows: the licence beside the role would wrap, and it is in the facts strip anyway */
-@media (min-width:861px) and (max-width:1000px){.role .lg{display:none}}
 @media (max-width:860px){
   html[lang="ru"] .lede{font-size:calc(var(--fs)*1.06)}
+  /* and the role line is longer too */
+  html[lang="ru"]{--rf:clamp(11px,calc((56vw - 20px)/17.2),16px)}
   .doc h1{font-size:min(var(--h2),11vw)}
   :root{--h-end:clamp(52px,calc(var(--m)*19),104px)}
   .doc .in{padding-top:calc(var(--hh) + 16px)}
