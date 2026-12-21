@@ -140,7 +140,7 @@ h1 span{display:block}
 /* the name is pulled left by the side bearing of its first letters, so that its ink starts on the line of the
    button under it */
 .hero-copy h1{margin-left:-.04em}
-.lede{margin-top:calc(var(--u)*1.8);color:var(--accent);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
+.lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
 .hero-copy .btn{margin-top:calc(var(--u)*2.2)}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
 .facts>div{padding:calc(var(--u)*1.5) calc(var(--u)*1.2) calc(var(--u)*1.7) calc(var(--u)*2.2);border-left:1px solid var(--line)}
