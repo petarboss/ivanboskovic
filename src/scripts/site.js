@@ -467,8 +467,8 @@ if (card) {
 const SAID = 'vt-texts';
 let named = [];
 const own = (s) => parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderBottomWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none';
-const drawn = (el) =>
-	own(getComputedStyle(el)) || ['::before', '::after'].some((p) => !['none', 'normal'].includes(getComputedStyle(el, p).content));
+const drawn = (el, s) =>
+	own(s) || ['::before', '::after'].some((p) => !['none', 'normal'].includes(getComputedStyle(el, p).content));
 function unname() {
 	named.forEach((el) => {
 		el.style.removeProperty('view-transition-name');
@@ -503,17 +503,20 @@ function nameTexts(old) {
 		if (el.matches('.lang, svg, script, style') || !shown(el)) return;
 		if (el.localName === 'img') return cut(el, box) || found.push([el, name, '', 'pic']);
 		const text = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
-		if (text.length && own(getComputedStyle(el))) {
+		const s = getComputedStyle(el);
+		if (text.length && own(s)) {
 			text.forEach((n) => {
 				const wrap = document.createElement('vt-text');
 				n.replaceWith(wrap);
 				wrap.append(n);
 			});
 		} else if (text.length) return found.push([el, name, el.textContent.trim()]);
-		if (drawn(el)) found.push([el, name, '']);
+		if (drawn(el, s)) found.push([el, name, '']);
 		[...el.children].forEach((child, i) => pick(child, `${name}-${i}`, box));
 	};
 	document.querySelectorAll('.top, #pages > .page').forEach((box) => {
+		const b = box.getBoundingClientRect();
+		if (b.bottom <= 0 || b.top >= innerHeight || b.right <= 0 || b.left >= innerWidth) return; // a page off the screen
 		const from = found.length;
 		[...box.children].forEach((child, i) => pick(child, `vt-${box.id || 'head'}-${i}`, box));
 		const top = box.style.getPropertyValue('--y') ? head : 0; // a page moved up runs under the header
