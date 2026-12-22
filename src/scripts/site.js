@@ -456,11 +456,72 @@ if (card) {
 	addEventListener('resize', refit);
 }
 
+// Changing language the way an iPhone changes a screen (see @view-transition in the styles): each text on the screen
+// gets a name of its own from its place in the page, which is the same in every language, so the browser pairs the
+// old text with the new one. On the new page a text that has not changed is marked "same" (it stays still), one with a
+// frame or a background of its own "box" (it changes together with its frame), any other "tx" (it softens away and
+// the new one comes up). Only texts wholly on the screen are named (a named text is drawn over everything).
+const SAID = 'vt-texts';
+let named = [];
+const own = (el) => {
+	const s = getComputedStyle(el);
+	return parseFloat(s.borderTopWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none';
+};
+function unname() {
+	named.forEach((el) => {
+		el.style.removeProperty('view-transition-name');
+		el.style.removeProperty('view-transition-class');
+	});
+	named = [];
+}
+function nameTexts(old) {
+	unname();
+	let before = {};
+	if (!old) {
+		try {
+			before = JSON.parse(sessionStorage.getItem(SAID) || '{}');
+			sessionStorage.removeItem(SAID);
+		} catch {}
+	}
+	const head = document.querySelector('.top')?.getBoundingClientRect().bottom || 0;
+	const found = [];
+	const pick = (el, name) => {
+		if (el.matches('.lang, svg, img, picture, script, style') || (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) return;
+		if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return found.push([el, name]);
+		[...el.children].forEach((child, i) => pick(child, `${name}-${i}`));
+	};
+	document.querySelectorAll('.top, #pages > .page').forEach((box) => {
+		const from = found.length;
+		pick(box, `vt-${box.id || 'head'}`);
+		const top = box.style.getPropertyValue('--y') ? head : 0; // a page moved up runs under the header
+		found.splice(from, found.length - from, ...found.slice(from).filter(([el]) => {
+			const r = el.getBoundingClientRect();
+			return r.width && r.height && r.top >= top && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+		}));
+	});
+	const now = {};
+	found.forEach(([el, name]) => {
+		const text = el.textContent.trim();
+		now[name] = text;
+		el.style.setProperty('view-transition-name', name);
+		el.style.setProperty('view-transition-class', before[name] === text ? 'same' : own(el) ? 'box' : 'tx');
+		named.push(el);
+	});
+	if (old) {
+		try {
+			sessionStorage.setItem(SAID, JSON.stringify(now));
+		} catch {}
+	}
+}
+addEventListener('pageswap', (e) => e.viewTransition && nameTexts(true));
+
 // The browser lays the fade into a new language over the whole page, so a tap during it (another language at once,
 // Menu) lands on the fade and would be lost: such a tap ends the fade and goes to what is under the finger.
 addEventListener('pagereveal', (e) => {
 	const fade = e.viewTransition;
 	if (!fade) return;
+	nameTexts(false);
+	fade.finished.finally(unname);
 	const tap = (ev) => {
 		if (ev.target !== root) return;
 		ev.preventDefault();
