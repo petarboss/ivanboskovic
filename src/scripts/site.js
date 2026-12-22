@@ -559,6 +559,11 @@ function nameTexts(old) {
 	});
 	const now = {};
 	const sizes = found.map(([el]) => el.getBoundingClientRect()); // all read before anything is written
+	// the size of the letters, for how much a changing text blurs and rises (t1 to t6 in the styles)
+	const tiers = found.map(([el]) => {
+		const f = parseFloat(getComputedStyle(el).fontSize) || 16;
+		return f < 20 ? 't1' : f < 30 ? 't2' : f < 45 ? 't3' : f < 70 ? 't4' : f < 110 ? 't5' : 't6';
+	});
 	found.forEach(([el, name, text, pic], i) => {
 		const r = sizes[i];
 		const was = before[name];
@@ -567,7 +572,7 @@ function nameTexts(old) {
 		el.style.setProperty('view-transition-name', name);
 		el.style.setProperty(
 			'view-transition-class',
-			pic || (kept && Math.abs(was[1] - r.width) < 0.5 && Math.abs(was[2] - r.height) < 0.5 ? 'same' : kept ? 'box' : 'tx'),
+			pic || (kept && Math.abs(was[1] - r.width) < 0.5 && Math.abs(was[2] - r.height) < 0.5 ? 'same' : kept ? 'box' : `tx ${tiers[i]}`),
 		);
 		named.push(el);
 	});

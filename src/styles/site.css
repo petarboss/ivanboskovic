@@ -507,24 +507,36 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
 
 /* changing language (and opening the privacy page), the way an iPhone changes a screen. The new page is put on the
    screen already laid out (the script is render-blocking, see Base.astro). What is the same on both stays perfectly
-   still: photos, frames, buttons and every text that does not change. A text that changes softens and goes, and the
-   new one comes up out of the blur a moment later; a text whose place changes glides there; the white mark of the
-   chosen language slides on a soft spring. The script gives each text on the screen a name of its own for this
+   still: photos, frames, buttons and every text that does not change. A text that changes is replaced as iOS
+   replaces text (see below); a text whose place changes glides there; the white mark of the chosen language slides
+   on a soft spring. The script gives each text on the screen a name of its own for this
    (pageswap and pagereveal in src/scripts/site.js). Browsers without page transitions switch at once, as before. */
 @view-transition{navigation:auto}
-::view-transition-group(*){animation-duration:.7s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* Apple's spring as a curve: SwiftUI's default animation, a spring without bounce (critically damped), here
+   settling in .7s; whatever moves or changes uses it */
+:root{--spring:linear(0,.055,.175,.312,.445,.562,.660,.740,.803,.852,.890,.919,.940,.956,.968,.977,.983,.988,.991,.994,1)}
+::view-transition-group(*){animation-duration:.7s;animation-timing-function:var(--spring)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s}
-/* a text that changes, drawn at its own size while it glides: the old one goes in .2s, the new one comes in from .1s */
-::view-transition-old(*.tx),::view-transition-new(*.tx){height:100%;object-fit:none;object-position:left top}
+/* a text that changes, drawn at its own size while it glides, replaced the way iOS replaces text: the old one
+   shrinks a little, rises and dissolves into a blur while the new one comes up from below out of the same blur,
+   both on the spring, the new a moment later. The blur and the rise follow the size of the letters, as on iOS
+   (about a quarter of their height; classes t2 to t6 from the script), so that the old and the new letters are
+   never seen sharp over each other, however large */
+::view-transition-old(*.tx),::view-transition-new(*.tx){height:100%;object-fit:none;object-position:left top;--b:3px;--d:2px}
+::view-transition-old(*.t2),::view-transition-new(*.t2){--b:5px;--d:3px}
+::view-transition-old(*.t3),::view-transition-new(*.t3){--b:8px;--d:4px}
+::view-transition-old(*.t4),::view-transition-new(*.t4){--b:12px;--d:6px}
+::view-transition-old(*.t5),::view-transition-new(*.t5){--b:17px;--d:9px}
+::view-transition-old(*.t6),::view-transition-new(*.t6){--b:24px;--d:12px}
 /* a frame, a dot or an unchanged text of another size: stretched with its place as it grows or shrinks */
 ::view-transition-old(*.box),::view-transition-new(*.box){height:100%}
 /* a photo whose place changes with the text: the new one at once, gliding there from the old place */
 ::view-transition-old(*.pic){animation:none;opacity:0}
 ::view-transition-new(*.pic){animation:none;height:100%}
-::view-transition-old(*.tx){animation:vt-out .32s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(*.tx){animation:vt-in .64s cubic-bezier(.2,.8,.2,1) .18s both}
-@keyframes vt-out{to{opacity:0;filter:blur(3px)}}
-@keyframes vt-in{0%{opacity:0;filter:blur(3px);transform:translateY(4px)}55%{filter:blur(0)}100%{opacity:1;filter:none;transform:none}}
+::view-transition-old(*.tx){animation:vt-out .7s var(--spring) both}
+::view-transition-new(*.tx){animation:vt-in .7s var(--spring) .06s both}
+@keyframes vt-out{to{opacity:0;filter:blur(var(--b));transform:translateY(calc(var(--d)*-1)) scale(.94)}}
+@keyframes vt-in{from{opacity:0;filter:blur(var(--b));transform:translateY(var(--d)) scale(.94)}}
 /* a text (or a frame, a dot) that stays the same is the new one at once, gliding if its place has changed */
 ::view-transition-old(*.same){animation:none;opacity:0}
 ::view-transition-new(*.same){animation:none}
