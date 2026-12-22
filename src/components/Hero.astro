@@ -1,7 +1,7 @@
 ---
 // Page 1: the club's last match over the role line, the role line over the name, two sentences, button; the four key
 // facts in a low strip under the photo. The match stands in the free space above the text, so that it moves nothing;
-// on phones it stands at the top, under the menu, clear of the face. Each club with its crest and its goals, one under
+// on phones it stands at the top, under the Menu button and as wide as it, clear of the face. Each club with its crest and its goals, one under
 // the other; the club in the accent colour, the goals of the side that lost dimmed.
 // The photo is placed so that no text ever lies over the face: on desktop it stands on the right, clear of
 // the text column; on phones it sits above the text, its chin ending just over the first line.
@@ -14,6 +14,8 @@ const { c, lang } = Astro.props;
 const h = c.hero;
 const played = new Date(`${match.date}T00:00:00Z`);
 const day = new Intl.DateTimeFormat(h.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(played);
+// on phones a club is shown by the first three letters of its name (SUR, BUN), so that the card is as wide as the Menu button
+const code = (name) => (name.replace(/^(FC|FK|PFC|PFK)\s+/i, '').match(/\p{L}/gu) ?? []).slice(0, 3).join('').toUpperCase();
 const dayShort = new Intl.DateTimeFormat(h.locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(played);
 ---
 
@@ -32,7 +34,7 @@ const dayShort = new Intl.DateTimeFormat(h.locale, { day: '2-digit', month: '2-d
 						return (
 							<p class:list={['side', { us: side.club, lost: side.goals < other.goals }]}>
 								{side.crest ? <img src={side.crest} alt="" width="100" height="100" /> : <span class="nocrest" />}
-								<span class="t">{side.name}</span>
+								<span class="t"><span class="lg">{side.name}</span><span class="sm" title={side.name}>{code(side.name)}</span></span>
 								<b>{side.goals}</b>
 							</p>
 						);

@@ -16,7 +16,7 @@
 @font-face{font-family:'Golos Text';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/golos-text-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   /* layout: full-screen pages shown one at a time; every size derives from --u, the smaller of screen width and height */
-  --night:#141A26; --panel:#1B2333; --chalk:#F1F3F6; --dusk:#9AA5BC; --line:rgba(241,243,246,.16); --accent:#F0B443;
+  --night:#141A26; --panel:#1B2333; --chalk:#F1F3F6; --dusk:#9AA5BC; --line:rgba(241,243,246,.16); --edge:rgba(241,243,246,.4); --accent:#F0B443;
   --display:'Sofia Sans Extra Condensed','HelveticaNeue-CondensedBold','Arial Narrow','Roboto Condensed',Impact,sans-serif;
   --body:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
   --u:min(1vw,1.6vh);
@@ -103,23 +103,24 @@ h2{font-size:var(--h2);text-wrap:balance}
    moved up), the header gets a shade of the page colour that thins out downwards */
 .top::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(20,26,38,.95) 0,rgba(20,26,38,.88) calc(100% - 24px),rgba(20,26,38,0) 100%)}
 html.plain .top::before{opacity:1}
-.links{display:flex;gap:clamp(18px,calc(var(--u)*2.6),44px);font-size:clamp(15px,calc(var(--u)*1.14),18px);font-weight:500}
+/* the section links in capitals, a little smaller and spaced, so that they take about the room they took before */
+.links{display:flex;gap:clamp(16px,calc(var(--u)*2.3),40px);font-size:clamp(13px,calc(var(--u)*1),16px);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
 .links a{padding-block:10px;transition:color .16s}
 .links a:hover,.links a[aria-current]{color:var(--accent)}
-.lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;box-shadow:inset 0 0 0 1px rgba(241,243,246,.4);border-radius:8px;overflow:hidden;font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
-.lang a{display:flex;align-items:center;justify-content:center;padding:10px 14px;min-height:40px;transition:color .16s}
-/* The frame is drawn inside the box (a shadow, not a border), so the chosen language covers it from edge to
-   edge. The languages that can be chosen answer the pointer the same way the section links do. */
+/* The frame of the switch, then a thin band of the page, then the chosen language as a white button inside it; as
+   high as the Menu button. The languages that can be chosen answer the pointer the same way the section links do. */
+.lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:8px;font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
+.lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:5px;transition:color .16s}
 .lang a:not([aria-current]):hover{color:var(--accent)}
 .lang a[aria-current]{background:var(--chalk);color:var(--night)}
-.menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;background:transparent;border:1px solid rgba(241,243,246,.4);border-radius:8px;font-weight:500;cursor:pointer}
+.menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer}
 .menu{display:none}
 .dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
 .dots a{width:22px;height:22px;display:grid;place-items:center}
 .dots a::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(241,243,246,.4)}
 .dots a[aria-current]::before{background:var(--accent);width:9px;height:9px}
 /* back to the first page: a quiet round button at the foot of the screen, shown on every page but the first */
-.home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:rgba(20,26,38,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
+.home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:rgba(20,26,38,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
 .away .home-btn{opacity:.75;visibility:visible}
 .home-btn:hover{opacity:1;border-color:var(--accent);color:var(--accent)}
 
@@ -152,7 +153,7 @@ h1 span{display:block}
    the text so that the text needs no position of its own) */
 .hero-main{isolation:isolate}
 .hero-pic,.hero-shade{z-index:-1}
-.last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:4px 16px 4px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(20,26,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:4px 16px 4px 12px;border:1px solid var(--edge);border-radius:8px;background:rgba(20,26,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .last .xs{grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:1px solid var(--line);line-height:1.35}
 .last .dot{display:none}
 .last .side{grid-column:2;display:flex;align-items:center;gap:8px;padding-block:2px;line-height:1.25;font-weight:600;font-size:var(--fs-s)}
@@ -290,7 +291,7 @@ html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))
 .social a:hover{color:var(--accent)}
 .social svg{display:block;width:auto;height:var(--mark);fill:currentColor}
 .social .wide svg{height:calc(var(--mark)*1.3)}
-.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid rgba(241,243,246,.3);border-radius:8px;color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
+.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:8px;color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
 .plate:hover{color:var(--chalk);border-color:rgba(241,243,246,.6)}
 .contact .foot{z-index:1}
 /* with the form shown: name and e-mail share a row and the button is the one filled element */
@@ -303,7 +304,7 @@ html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))
 .has-form #form-note:empty{display:none}
 form{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);max-width:620px}
 label{display:flex;flex-direction:column;gap:5px;font-size:var(--fs-s)}
-input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:var(--panel);border:1px solid rgba(241,243,246,.3);font-size:var(--fs)}
+input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:var(--panel);border:1px solid var(--edge);font-size:var(--fs)}
 textarea{padding-block:10px;height:clamp(84px,calc(var(--u)*9),170px);resize:none}
 form .btn{align-self:flex-start}
 #form-note{min-height:1.4em;color:var(--accent)}
@@ -358,13 +359,14 @@ form .btn{align-self:flex-start}
   .hero-shade{display:none}
   .hero-copy{max-width:none;width:100%}
   .hero-copy .btn{width:100%;margin-top:16px}
-  /* the match card narrower, so that it stays clear of the face: the date over the clubs, in one line */
-  .last{top:calc(var(--hh) - 6px);display:block;padding:3px 12px 3px 10px}
+  /* the match card under the Menu button and as wide as it: the short date over the clubs, each by three letters */
+  .menu-btn{min-width:6.6em;justify-content:center}
+  .last{top:calc(var(--hh) - 6px);display:block;width:calc(var(--fs)*6.6);padding:3px 9px 3px 8px}
   .last .xs{display:block;padding:0;border:0;line-height:1.3}
-  .last .dot{display:inline}
+  .last .lb,.last .dot{display:none}
   .last img,.last .nocrest{width:18px;height:18px}
-  .last .side{font-size:calc(var(--fs-s)*.94)}
-  .last .t{padding-right:14px}
+  .last .side{gap:7px;font-size:calc(var(--fs-s)*.94);letter-spacing:.03em}
+  .last .t{padding-right:6px}
   .lede{margin-top:12px;font-size:calc(var(--fs)*1.06)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .facts>div,.facts>div:first-child,.facts>div:last-child{padding:10px 12px 11px var(--gut);border-left:0;border-top:1px solid var(--line)}
