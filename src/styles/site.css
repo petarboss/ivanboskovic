@@ -145,7 +145,7 @@ h1 span{display:block}
 .lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
 .hero-copy .btn{margin-top:calc(var(--u)*2.2)}
 /* the club's last match at the top, under the menu, on the text's left edge, framed like the Menu button and as
-   see-through as it: the date over the two clubs, each with its crest and goals; the club in the accent colour, the goals of the side that lost dimmed. The card belongs to the
+   see-through as it: the date over the two clubs, each with its crest and goals; the goals in the colour of their club (the club in the accent colour). The card belongs to the
    first page, not to the text, so the text stays where it was without it (the photo and its shade are put behind
    the text so that the text needs no position of its own) */
 .hero-pic,.hero-shade{z-index:-1}
@@ -155,8 +155,7 @@ h1 span{display:block}
 .last img,.last .nocrest{flex:none;width:20px;height:20px;object-fit:contain}
 .last .t{flex:1;padding-right:16px;white-space:nowrap}
 .last b{font-family:var(--display);font-weight:800;font-size:1.25em;line-height:1}
-.last .us .t{color:var(--accent)}
-.last .lost b{color:var(--dusk)}
+.last .us .t,.last .us b{color:var(--accent)}
 /* where a short window leaves too little room over the text (src/scripts/site.js): on a phone first without the
    date, then without the card; on a desktop the card at the right edge of the text column, beside the role line */
 .card-tight .last .xs{display:none}
