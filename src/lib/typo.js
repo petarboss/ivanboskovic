@@ -19,9 +19,10 @@ const SHY = '\u00AD';
 // Montenegrin uses the Croatian patterns: the same Latin script and ijekavian word forms
 const HYPHENATE = { en: hyphenEn.hyphenateSync, ru: hyphenRu.hyphenateSync, cnr: hyphenHr.hyphenateSync };
 
-// Only ordinary words of 8+ letters are hyphenated, with at least 4 letters left on each side.
-const MIN_WORD = 8;
-const MIN_SIDE = 4;
+// Only ordinary words of 6+ letters are hyphenated, with at least 3 letters left on each side (fewer break points
+// left wide gaps between words in justified text, most of all in Russian on phones).
+const MIN_WORD = 6;
+const MIN_SIDE = 3;
 
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

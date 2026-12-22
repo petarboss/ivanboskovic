@@ -51,7 +51,7 @@ a:focus-visible{border-radius:6px}
 .m{color:var(--dusk)}
 /* text blocks (.tx): set justified by the script once they run to three lines or more; names (.nb) never split across lines.
    Words break only at the soft hyphens the build puts in (src/lib/typo.js), the same in every browser. */
-.tx{hyphens:manual;-webkit-hyphens:manual}
+.tx{hyphens:manual;-webkit-hyphens:manual;text-wrap:pretty}
 .tx.j{text-align:justify}
 .nb{display:inline-block;white-space:nowrap}
 .ln{display:block}
@@ -487,3 +487,6 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
 
 /* a low screen, where the card has its own line: its label shown again (a phone hides it, the card keeps it as its name) */
 @media (max-height:540px){.last .lb{display:inline}}
+
+/* digits of equal width where numbers stand in a column: the score of the last match and the years of the career */
+.last b,.tl .yr{font-variant-numeric:tabular-nums}
