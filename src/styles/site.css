@@ -147,13 +147,13 @@ h1 span{display:block}
 .hero-copy h1{margin-left:-.04em}
 .lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
 .hero-copy .btn{margin-top:calc(var(--u)*2.2)}
-/* the club's last match at the top, under the menu, on the text's left edge: the date over the two clubs, each with
-   its crest and goals; the club in the accent colour, the goals of the side that lost dimmed. The card belongs to the
+/* the club's last match at the top, under the menu, on the text's left edge, framed like the Menu button and as
+   see-through as it: the date over the two clubs, each with its crest and goals; the club in the accent colour, the goals of the side that lost dimmed. The card belongs to the
    first page, not to the text, so the text stays where it was without it (the photo and its shade are put behind
    the text so that the text needs no position of its own) */
 .hero-main{isolation:isolate}
 .hero-pic,.hero-shade{z-index:-1}
-.last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:4px 16px 4px 12px;border:1px solid var(--edge);border-radius:8px;background:rgba(20,26,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:4px 16px 4px 12px;border:1px solid var(--edge);border-radius:8px}
 .last .xs{grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:1px solid var(--line);line-height:1.35}
 .last .dot{display:none}
 .last .side{grid-column:2;display:flex;align-items:center;gap:8px;padding-block:2px;line-height:1.25;font-weight:600;font-size:var(--fs-s)}
