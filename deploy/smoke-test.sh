@@ -61,7 +61,8 @@ check "old address /contact"                  "/#contact" "$(header /contact Loc
 check "old address /privacy-policy"           "/privacy/" "$(header /privacy-policy Location)"
 if [ $NAME = $REAL ]; then
 	check "www goes to the bare domain"         "https://ivanboskovic.com/ru/" "$(header /ru/ Location www.ivanboskovic.com)"
-	check "https only: HSTS on the www redirect" "max-age=31536000" "$(header /ru/ Strict-Transport-Security www.ivanboskovic.com)"
+	# at the public address www is sent on by a Cloudflare rule straight to https://ivanboskovic.com, which carries HSTS
+	[ $AT = container ] && check "https only: HSTS on the www redirect" "max-age=31536000" "$(header /ru/ Strict-Transport-Security www.ivanboskovic.com)"
 fi
 
 # a file the page does not name is requested under a name that cannot exist, so its checks fail
