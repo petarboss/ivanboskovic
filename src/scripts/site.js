@@ -529,8 +529,9 @@ function nameTexts(old) {
 		}));
 	});
 	const now = {};
-	found.forEach(([el, name, text, pic]) => {
-		const r = el.getBoundingClientRect();
+	const sizes = found.map(([el]) => el.getBoundingClientRect()); // all read before anything is written
+	found.forEach(([el, name, text, pic], i) => {
+		const r = sizes[i];
 		const was = before[name];
 		const kept = was && was[0] === text;
 		now[name] = [text, r.width, r.height];
