@@ -54,7 +54,7 @@ export const content = {
 				'Eight years on the touchline in Uzbekistan, Thailand and~Montenegro.',
 			],
 			cta: 'Contact',
-			// the club's last match under the button (src/content/match.json, refreshed once a day by match/sync.mjs)
+			// the club's last match at the top of the first page (src/content/match.json, written by match/sync.mjs)
 			last: 'Last match',
 			locale: 'en-GB',
 			alt: 'Ivan Bošković speaking at a press conference',
@@ -159,10 +159,11 @@ export const content = {
 			text: [
 				'This website does not use analytics, advertising or tracking cookies, and it loads no content from third-party services.',
 				'The website is delivered through Cloudflare. To deliver pages and protect the site from attacks, Cloudflare processes technical data such as your IP address and may set a cookie that is strictly necessary for security.',
+				'The website is run by neper, who is responsible for the personal data processed on it; neper can be reached through the link at the foot of every page.',
 			],
 			// shown only while the contact form is switched on
 			form: [
-				'If you send a message through the contact form, your name, email address and message are delivered to Ivan Bošković by email. They are used only to reply to you, are not passed on to anyone else and are not used for marketing.',
+				'If you send a message through the contact form, your name, email address and message are delivered to Ivan Bošković by email, sent through Cloudflare’s email service. They are used only to reply to you, are not passed on to anyone else and are not used for marketing.',
 				'To have your message deleted, send a request through the contact form.',
 			],
 			updated: 'Last updated: December 2026',
@@ -199,6 +200,14 @@ export const content = {
 			cta: 'Контакты',
 			last: 'Последний матч',
 			locale: 'ru',
+			// the clubs of the league in Russian, by the first word of the name the source gives (mash'al: mashal)
+			clubs: {
+				bunyodkor: 'Бунёдкор', pakhtakor: 'Пахтакор', neftchi: 'Нефтчи', navbahor: 'Навбахор', nasaf: 'Насаф',
+				lokomotiv: 'Локомотив', okmk: 'АГМК', agmk: 'АГМК', buxoro: 'Бухара', bukhara: 'Бухара', qizilqum: 'Кызылкум',
+				dinamo: 'Динамо', sogdiana: 'Согдиана', andijon: 'Андижан', andijan: 'Андижан', surkhon: 'Сурхан',
+				xorazm: 'Хорезм', khorazm: 'Хорезм', kokand: 'Коканд 1912', mashal: 'Машъал', metallurg: 'Металлург',
+				turon: 'Турон', shortan: 'Шуртан', olympic: 'Олимпик',
+			},
 			alt: 'Иван Бошкович на пресс-конференции',
 		},
 		facts: [
@@ -299,9 +308,10 @@ export const content = {
 			text: [
 				'Этот сайт не использует аналитику, рекламу и отслеживающие файлы cookie и не загружает контент со сторонних сервисов.',
 				'Сайт работает через Cloudflare. Чтобы доставлять страницы и защищать сайт от атак, Cloudflare обрабатывает технические данные, например ваш IP-адрес, и может устанавливать файл cookie, необходимый для обеспечения безопасности.',
+				'Сайт ведёт neper, который отвечает за обрабатываемые на нём персональные данные; связаться с neper можно по ссылке внизу каждой страницы.',
 			],
 			form: [
-				'Если вы отправляете сообщение через контактную форму, ваше имя, адрес электронной почты и сообщение доставляются Ивану Бошковичу по электронной почте. Они используются только для ответа вам, не передаются третьим лицам и не используются в маркетинговых целях.',
+				'Если вы отправляете сообщение через контактную форму, ваше имя, адрес электронной почты и сообщение доставляются Ивану Бошковичу по электронной почте через почтовый сервис Cloudflare. Они используются только для ответа вам, не передаются третьим лицам и не используются в маркетинговых целях.',
 				'Чтобы удалить ваше сообщение, отправьте запрос через контактную форму.',
 			],
 			updated: 'Последнее обновление: декабрь 2026 г.',
@@ -438,9 +448,10 @@ export const content = {
 			text: [
 				'Ovaj sajt ne koristi analitiku, oglašavanje ni kolačiće za praćenje i ne učitava sadržaj sa servisa trećih strana.',
 				'Sajt se isporučuje preko servisa Cloudflare. Da bi isporučio stranice i zaštitio sajt od napada, Cloudflare obrađuje tehničke podatke kao što je vaša IP adresa i može postaviti kolačić koji je neophodan iz bezbjednosnih razloga.',
+				'Sajt vodi neper, koji odgovara za lične podatke koji se na njemu obrađuju; neper je dostupan preko veze u dnu svake stranice.',
 			],
 			form: [
-				'Ako pošaljete poruku preko kontakt forme, vaše ime, email adresa i poruka stižu Ivanu Boškoviću putem emaila. Koriste se isključivo da bi vam se odgovorilo, ne prosljeđuju se nikome drugom i ne koriste se u marketinške svrhe.',
+				'Ako pošaljete poruku preko kontakt forme, vaše ime, email adresa i poruka stižu Ivanu Boškoviću putem emaila, koji šalje Cloudflare servis za email. Koriste se isključivo da bi vam se odgovorilo, ne prosljeđuju se nikome drugom i ne koriste se u marketinške svrhe.',
 				'Ako želite da se vaša poruka obriše, pošaljite zahtjev preko kontakt forme.',
 			],
 			updated: 'Posljednja izmjena: decembar 2026.',

@@ -37,7 +37,11 @@ done
 check "English page is marked as English"     "1" "$(body / | grep -c '<html lang="en"')"
 check "Russian page is marked as Russian"     "1" "$(body /ru/ | grep -c '<html lang="ru"')"
 check "Montenegrin page is marked as such"    "1" "$(body /mne/ | grep -c '<html lang="cnr"')"
-check "last match is on the first page"      "1" "$(body / | grep -c '<div class="last"')"
+for p in / /ru/ /mne/; do
+	check "last match is on the first page ($p)"  "1" "$(body $p | grep -c '<div class="last"')"
+done
+crest=$(body / | grep -o 'src="/crests/[0-9]*\.png"' | head -1 | cut -d'"' -f2)
+check "a club crest of the last match loads"   "200 image/png" "$(req "${crest:-/crests/none.png}" "$NAME" -o /dev/null -w '%{http_code} %{content_type}')"
 
 # the Content-Security-Policy forbids inline styles and scripts, so the pages must not contain any
 inline=0

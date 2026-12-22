@@ -109,6 +109,8 @@ const menuButton = document.getElementById('menu-btn');
 function menu(open) {
 	if (!menuButton) return;
 	document.body.classList.toggle('menu-open', open);
+	// while the menu is open, the page behind it can be neither reached with the keyboard nor read out
+	document.querySelectorAll('#pages, .home-btn, .dots').forEach((el) => (el.inert = open));
 	menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
 	menuButton.querySelector('span').textContent = open ? menuButton.dataset.close : menuButton.dataset.open;
 }
@@ -134,8 +136,11 @@ addEventListener('hashchange', () => {
 
 // keyboard: arrows and Page Up/Down move one step, Home/End go to the first/last page
 document.addEventListener('keydown', (e) => {
+	if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
+		menu(false);
+		return menuButton.focus();
+	}
 	if (e.target.closest('input,textarea,select') || e.altKey || e.ctrlKey || e.metaKey) return;
-	if (e.key === 'Escape') return menu(false);
 	if (pages.length < 2) return;
 	if (e.key === 'ArrowDown' || e.key === 'PageDown') step(1);
 	else if (e.key === 'ArrowUp' || e.key === 'PageUp') step(-1);
@@ -414,4 +419,34 @@ if (form) {
 			button.disabled = false;
 		}
 	});
+}
+
+// The last match card stands in the free space over the text of the first page. Where a short window leaves too
+// little of it, a phone first drops the card's date and then the card; a desktop moves the card to the right edge of
+// the text column, beside the role line, and drops it only if it is not clear there either.
+const card = document.querySelector('.last');
+function cardClear() {
+	const a = card.getBoundingClientRect();
+	return [...card.parentElement.children].every((el) => {
+		const b = el.getBoundingClientRect();
+		return el === card || !b.width || a.bottom + 8 <= b.top || a.top >= b.bottom + 8 || a.right + 16 <= b.left || a.left >= b.right + 16;
+	});
+}
+function fitCard() {
+	root.classList.remove('card-tight', 'card-aside', 'card-off');
+	if (getComputedStyle(card).position !== 'absolute') return;
+	for (const fit of phone.matches ? ['card-tight', 'card-off'] : ['card-aside', 'card-off']) {
+		if (cardClear()) return;
+		root.classList.add(fit);
+	}
+}
+if (card) {
+	let frame = 0;
+	const refit = () => {
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(fitCard);
+	};
+	refit();
+	document.fonts?.ready.then(refit);
+	addEventListener('resize', refit);
 }

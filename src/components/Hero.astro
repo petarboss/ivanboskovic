@@ -16,7 +16,9 @@ const played = new Date(`${match.date}T00:00:00Z`);
 const day = new Intl.DateTimeFormat(h.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(played);
 // on phones a club is shown by the first three letters of its name (SUR, BUN), so that the card is as wide as the Menu button
 const code = (name) => (name.replace(/^(FC|FK|PFC|PFK)\s+/i, '').match(/\p{L}/gu) ?? []).slice(0, 3).join('').toUpperCase();
-const dayShort = new Intl.DateTimeFormat(h.locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(played);
+const dayShort = new Intl.DateTimeFormat(h.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(played);
+// a club's name as this language writes it (h.clubs, by the first word of its name), else as the source gives it
+const named = (name) => h.clubs?.[name.toLowerCase().replace(/^(fc|fk|pfc|pfk)\s+/, '').match(/[a-z']+/)?.[0]?.replace(/'/g, '') ?? ''] ?? name;
 ---
 
 <section class="page" id="top" data-nav="top">
@@ -27,14 +29,14 @@ const dayShort = new Intl.DateTimeFormat(h.locale, { day: '2-digit', month: '2-d
 		<div class="hero-shade" aria-hidden="true"></div>
 		<div class="hero-copy">
 			<div class="last">
-				<p class="m xs"><span class="lb">{h.last}</span><span class="dot"> · </span><span class="lg">{day}</span><span class="sm">{dayShort}</span></p>
+				<p class="m xs"><span class="lb">{h.last}</span> <span class="lg">{day}</span><span class="sm">{dayShort}</span></p>
 				{
 					[match.home, match.away].map((side, i) => {
 						const other = i ? match.home : match.away;
 						return (
 							<p class:list={['side', { us: side.club, lost: side.goals < other.goals }]}>
 								{side.crest ? <img src={side.crest} alt="" width="100" height="100" /> : <span class="nocrest" />}
-								<span class="t"><span class="lg">{side.name}</span><span class="sm" title={side.name}>{code(side.name)}</span></span>
+								<span class="t"><span class="lg">{named(side.name)}</span><span class="sm" title={named(side.name)}>{code(named(side.name))}</span></span>
 								<b>{side.goals}</b>
 							</p>
 						);
