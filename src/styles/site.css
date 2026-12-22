@@ -385,7 +385,7 @@ form .btn{align-self:flex-start}
   /* below 390px of width the Menu button, the languages, the card, the buttons and the up arrow are made smaller in
      step with the width: --z is one pixel from 390px up and less below, --fc the letter size of the Menu button and
      of the card (the body size, without its lower limit); from 390px up everything is as designed */
-  :root{--z:min(1px,.2564vw);--fc:min(var(--fs),4.2vw)}
+  :root{--z:min(1px,calc(100vw / 390));--fc:min(var(--fs),4.2vw)}
   .menu-btn{min-width:6.6em;justify-content:center;min-height:calc(44*var(--z));padding:0 calc(14*var(--z)) 0 calc(10*var(--z));gap:calc(10*var(--z));font-size:var(--fc)}
   .menu-btn svg,.home-btn svg{width:calc(20*var(--z));height:calc(20*var(--z))}
   .lang{padding:calc(3*var(--z));font-size:min(clamp(14px,calc(var(--u)*1.05),16px),3.59vw)}
