@@ -160,9 +160,8 @@ h1 span{display:block}
 .last b{font-family:var(--display);font-weight:800;font-size:1.25em;line-height:1}
 .last .us .t{color:var(--accent)}
 .last .lost b{color:var(--dusk)}
-/* where a short window leaves too little room over the text (src/scripts/site.js): on a phone first without the
-   date, then without the card; on a desktop the card at the right edge of the text column, beside the role line */
-.card-tight .last .xs{display:none}
+/* desktop, where a short window leaves too little room over the text (src/scripts/site.js): the card at the right
+   edge of the text column, beside the role line (a phone makes room for the card instead) */
 .card-aside .last{left:auto;right:calc(100% - var(--gut) - min(50vw,860px))}
 .card-off .last{display:none}
 /* the card is shown once the script has found its place, so that it never appears first in one place and then in
@@ -363,26 +362,40 @@ form .btn{align-self:flex-start}
      the photo's height and its chin 75% down. The photo is never so large that the face would leave the screen
      on the right. */
   .hero-main{flex-direction:column;align-items:stretch;justify-content:flex-end;padding-bottom:20px}
-  .hero-pic{position:relative;inset:auto;flex:1 1 0;min-height:96px;margin:calc(var(--hh)*-1) calc(var(--gut)*-1) 0;overflow:visible}
+  .hero-pic{position:relative;inset:auto;flex:1 1 0;min-height:max(96px,var(--card-foot,0px));margin:calc(var(--hh)*-1) calc(var(--gut)*-1) 0;overflow:visible}
   .hero-copy .role{font-size:var(--rf)}
   .hero-img{--O:calc(var(--rf)*1.5 + var(--u)*1.2 + var(--h1)*.86);--H:min(calc((100% + var(--O) - 84px)*1.5625),calc(104vw - 19px));
     right:auto;left:56%;height:var(--H);bottom:calc(24px - var(--O) - var(--H)*.25);transform:translateX(-46%);
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
   .hero-shade{display:none}
   .hero-copy{max-width:none;width:100%}
-  .hero-copy .btn{width:100%;margin-top:16px}
+  .hero-copy .btn{width:100%;margin-top:calc(16px - 6px*var(--squeeze,0))}
+  /* the photo reaches at least 8px under the match card (--card-foot, src/scripts/site.js), so the text never runs
+     under the card; a first page that then does not fit is squeezed: the name, the line under it and the facts
+     shrink a little, the gaps close */
+  #top{--h1:calc(clamp(60px,calc(var(--m)*23.5),120px)*(1 - .2*var(--squeeze,0)));--val:calc(clamp(19px,calc(var(--m)*5.5),28px)*(1 - .15*var(--squeeze,0)))}
+  .hero-main{padding-bottom:calc(20px - 8px*var(--squeeze,0))}
   /* the match card under the Menu button and as wide as it, below the header's shade so that its frame is the same
      all round: the short date over the clubs, each by three letters */
-  .menu-btn{min-width:6.6em;justify-content:center}
-  .last{top:calc(var(--hh) + 12px);display:block;width:calc(var(--fs)*6.6);padding:3px 9px 3px 8px}
-  .last .xs{display:block;padding:0;border:0;line-height:1.3}
+  /* below 390px of width the Menu button, the languages, the card, the buttons and the up arrow are made smaller in
+     step with the width: --z is one pixel from 390px up and less below, --fc the letter size of the Menu button and
+     of the card (the body size, without its lower limit); from 390px up everything is as designed */
+  :root{--z:min(1px,.2564vw);--fc:min(var(--fs),4.2vw)}
+  .menu-btn{min-width:6.6em;justify-content:center;min-height:calc(44*var(--z));padding:0 calc(14*var(--z)) 0 calc(10*var(--z));gap:calc(10*var(--z));font-size:var(--fc)}
+  .menu-btn svg,.home-btn svg{width:calc(20*var(--z));height:calc(20*var(--z))}
+  .lang{padding:calc(3*var(--z));font-size:min(clamp(14px,calc(var(--u)*1.05),16px),3.59vw)}
+  .lang a{padding:calc(6*var(--z)) calc(12*var(--z));min-height:calc(36*var(--z))}
+  .btn{min-height:calc(44*var(--z));padding-inline:calc(20*var(--z));font-size:var(--fc)}
+  .home-btn{bottom:calc(14*var(--z) + env(safe-area-inset-bottom,0px));width:calc(42*var(--z));height:calc(42*var(--z));margin-left:calc(-21*var(--z))}
+  .last{top:calc(var(--hh) + 12px);display:block;width:calc(var(--fc)*6.6);padding:calc(3*var(--z)) calc(9*var(--z)) calc(3*var(--z)) calc(8*var(--z))}
+  .last .xs{display:block;padding:0;border:0;line-height:1.3;font-size:min(var(--fs-xs),3.3vw)}
   .last .lb{display:none}
-  .last img,.last .nocrest{width:18px;height:18px}
-  .last .side{gap:7px;font-size:calc(var(--fs-s)*.94);letter-spacing:.03em}
-  .last .t{padding-right:6px}
-  .lede{margin-top:12px;font-size:calc(var(--fs)*1.06)}
+  .last img,.last .nocrest{width:calc(18*var(--z));height:calc(18*var(--z))}
+  .last .side{gap:calc(7*var(--z));font-size:min(calc(var(--fs-s)*.94),3.52vw);letter-spacing:.03em}
+  .last .t{padding-right:calc(6*var(--z))}
+  .lede{margin-top:calc(12px - 4px*var(--squeeze,0));font-size:calc(var(--fs)*1.06*(1 - .12*var(--squeeze,0)))}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .facts>div,.facts>div:first-child,.facts>div:last-child{padding:10px 12px 11px var(--gut);border-left:0;border-top:1px solid var(--line)}
+  .facts>div,.facts>div:first-child,.facts>div:last-child{padding:calc(10px - 4px*var(--squeeze,0)) 12px calc(11px - 4px*var(--squeeze,0)) var(--gut);border-left:0;border-top:1px solid var(--line)}
   .facts>div:nth-child(-n+2){border-top:0}
   .facts>div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
   .split{flex-direction:column;align-items:stretch;justify-content:center;gap:16px}
@@ -478,7 +491,7 @@ form .btn{align-self:flex-start}
 /* Russian sentences run longer: the intro lines are sized a little smaller so each still fits one line */
 html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38))}
 @media (max-width:860px){
-  html[lang="ru"] .lede{font-size:calc(var(--fs)*1.06)}
+  html[lang="ru"] .lede{font-size:calc(var(--fs)*1.06*(1 - .12*var(--squeeze,0)))}
   /* and the role line is longer too */
   html[lang="ru"]{--rf:clamp(11px,calc((56vw - 20px)/17.2),16px)}
   .doc h1{font-size:min(var(--h2),11vw)}
@@ -535,14 +548,14 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
 @media (max-width:860px) and (min-height:541px){
   /* every page but the first ends above the up arrow at the foot of the screen (14px under it, 42px high, a 10px gap);
      a page that no longer fits is squeezed as any other (src/scripts/site.js) */
-  .page:not(#top):not(.contact) .in,.contact .foot{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+  .page:not(#top):not(.contact) .in,.contact .foot{padding-bottom:calc(66*var(--z) + env(safe-area-inset-bottom,0px))}
   .menu-btn{transition:border-radius .2s,border-color .2s}
   .top::before{transition:bottom .2s}
   /* a little air between the button and the date; with the dividing line gone (the frame joined) one more pixel, so that
      the date does not move when the frame splits */
-  .last{top:calc((var(--hh) + 44px)/2);padding-top:6px}
-  html:not(.held) body:not(.menu-open) .last{border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:7px}
-  html:not(.away):not(.held):not(.card-off) body:not(.menu-open) .menu-btn{border-bottom-left-radius:0;border-bottom-right-radius:0}
-  html:not(.away):not(.held):not(.card-off) .top::before{bottom:10px}
+  .last{top:calc((var(--hh) + 44*var(--z))/2);padding-top:calc(6*var(--z))}
+  html:not(.held) body:not(.menu-open) .last{border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:calc(6*var(--z) + 1px)}
+  html:not(.away):not(.held) body:not(.menu-open) .menu-btn{border-bottom-left-radius:0;border-bottom-right-radius:0}
+  html:not(.away):not(.held) .top::before{bottom:calc((var(--hh) - 44*var(--z))/2)}
 }
 

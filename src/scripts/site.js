@@ -357,6 +357,19 @@ function squeeze(page) {
 	if (over(page) > 1) page.style.removeProperty('--squeeze');
 }
 
+// Phones: the match card always stands under the Menu button, it is never hidden. The photo of the first page
+// reaches at least 8px under the card (--card-foot in the styles), so the text below the photo never runs under the
+// card; a first page that then no longer fits the screen is squeezed as any other.
+function roomForCard() {
+	const last = document.querySelector('.last');
+	const first = document.getElementById('top');
+	if (!last || !first) return;
+	first.style.removeProperty('--card-foot');
+	if (!phone.matches || getComputedStyle(last).position !== 'absolute') return;
+	const foot = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top + 8;
+	first.style.setProperty('--card-foot', `${Math.ceil(foot)}px`);
+}
+
 // Lay the pages out. Everything is measured in the plain layout first (pages in a column at their natural
 // height). In the plain column the place the reader has reached is kept.
 let queued = false;
@@ -366,6 +379,7 @@ function layout() {
 	const into = root.classList.contains('plain') ? scroller.scrollTop - pages[current].offsetTop : 0;
 	root.classList.remove('paged');
 	justify();
+	roomForCard();
 	pages.forEach(squeeze);
 	paged = pages.length > 1 && !low.matches && (phone.matches || pages.every((p) => over(p) < 2));
 	root.classList.toggle('paged', paged);
@@ -431,9 +445,9 @@ if (form) {
 	});
 }
 
-// The last match card stands in the free space over the text of the first page. Where a short window leaves too
-// little of it, a phone first drops the card's date and then the card; a desktop moves the card to the right edge of
-// the text column, beside the role line, and drops it only if it is not clear there either.
+// The last match card stands in the free space over the text of the first page. A phone makes room for it
+// (roomForCard). Where a short window leaves too little of it, a desktop moves the card to the right edge of the
+// text column, beside the role line, and drops it only if it is not clear there either.
 const card = document.querySelector('.last');
 // clear of the text of the first page: of its letters and the button, not of the full width of their lines
 function cardClear() {
@@ -447,9 +461,9 @@ function cardClear() {
 	});
 }
 function fitCard() {
-	root.classList.remove('card-tight', 'card-aside', 'card-off');
-	if (getComputedStyle(card).position !== 'absolute') return;
-	for (const fit of phone.matches ? ['card-tight', 'card-off'] : ['card-aside', 'card-off']) {
+	root.classList.remove('card-aside', 'card-off');
+	if (phone.matches || getComputedStyle(card).position !== 'absolute') return; // a phone makes room for the card
+	for (const fit of ['card-aside', 'card-off']) {
 		if (cardClear()) return;
 		root.classList.add(fit);
 	}
