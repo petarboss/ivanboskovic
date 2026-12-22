@@ -152,7 +152,7 @@ h1 span{display:block}
    the text so that the text needs no position of its own) */
 .hero-main{isolation:isolate}
 .hero-pic,.hero-shade{z-index:-1}
-.last{position:absolute;top:var(--hh);left:var(--gut);display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:5px 16px 5px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(20,26,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:5px 16px 5px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(20,26,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .last .xs{grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:1px solid var(--line);line-height:1.35}
 .last .dot{display:none}
 .last .side{grid-column:2;display:flex;align-items:center;gap:8px;padding-block:1px;font-weight:600;font-size:var(--fs-s)}
