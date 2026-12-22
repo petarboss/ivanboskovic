@@ -39,8 +39,18 @@ function mark(i) {
 	});
 }
 
+// The height a page is fitted to. In a low window the pages are an ordinary column that the finger scrolls, and a phone
+// shows and hides its address bar while it is scrolled: there a page is fitted to the screen with the bars shown (svh,
+// read from an empty element of that height), which does not change, so that nothing is squeezed and let out again
+// while scrolling. Elsewhere it is the screen as it is.
+const small = document.createElement('div');
+Object.assign(small.style, { position: 'fixed', top: '0', width: '0', height: '100svh', visibility: 'hidden', pointerEvents: 'none' });
+small.setAttribute('aria-hidden', 'true');
+document.body.append(small);
+const screenHeight = () => (low.matches && small.offsetHeight) || scroller.clientHeight;
+
 // paged: a page taller than the screen is moved up inside the screen by --y pixels, never past its foot
-const over = (page) => Math.max(0, page.offsetHeight - scroller.clientHeight);
+const over = (page) => Math.max(0, page.offsetHeight - screenHeight());
 const lifted = (page) => parseFloat(page.style.getPropertyValue('--y')) || 0;
 function lift(page, y) {
 	y = Math.max(0, Math.min(over(page), y));

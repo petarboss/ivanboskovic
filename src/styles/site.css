@@ -337,6 +337,8 @@ form .btn{align-self:flex-start}
     --yr:clamp(22px,calc(var(--m)*7),34px);--club:clamp(16px,calc(var(--m)*4.4),19px);--num:clamp(46px,calc(var(--m)*16),80px);
     --award:clamp(110px,calc(var(--m)*40),200px);--award-t:clamp(36px,calc(var(--m)*12),60px)}
   .page{height:auto;min-height:100%}
+  /* held sideways (a low screen): as in any low window, at least as tall as the screen with the browser's bars shown */
+  @media (max-height:540px){.page{min-height:100svh}}
   #honours{height:100%}
   /* paged on phones: the pages move as one strip, each directly under the one before it, so nothing covers
      anything and nothing dims. A page may be taller than the screen: --y is how far it has been moved up
