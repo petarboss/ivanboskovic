@@ -135,7 +135,7 @@ html.plain .top::before{opacity:1}
 .hero-pic{position:absolute;inset:0;overflow:hidden}
 .hero-img{position:absolute;right:0;bottom:0;height:min(97%,50vw);width:auto;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) 17%,#000 37%),linear-gradient(180deg,transparent 0,#000 13%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) 17%,#000 37%),linear-gradient(180deg,transparent 0,#000 13%);-webkit-mask-composite:source-in;mask-composite:intersect}
 .hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(20,26,38,.75) 0%,rgba(20,26,38,0) 24%)}
-.hero-copy{position:relative;max-width:min(50vw,860px)}
+.hero-copy{max-width:min(50vw,860px)}
 /* the role line: the post and the club in one row, an upright line between them */
 .role{display:flex;align-items:center;gap:.6em;font-weight:500;font-size:clamp(16px,calc(var(--u)*1.4),23px);white-space:nowrap}
 .role span+span{padding-left:.6em;border-left:1px solid rgba(241,243,246,.45)}
@@ -146,10 +146,13 @@ h1 span{display:block}
 .hero-copy h1{margin-left:-.04em}
 .lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
 .hero-copy .btn{margin-top:calc(var(--u)*2.2)}
-/* the club's last match over the role line, its card on the text's left edge: the date over the two clubs, each with
-   its crest and goals; the club in the accent colour, the goals of the side that lost dimmed. Out of the flow, so the
-   text below stays where it was without it */
-.last{position:absolute;left:0;bottom:calc(100% + var(--u)*2.2);width:max-content;min-width:15.5em;padding:10px 16px 8px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(20,26,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* the club's last match at the top, under the menu, on the text's left edge: the date over the two clubs, each with
+   its crest and goals; the club in the accent colour, the goals of the side that lost dimmed. The card belongs to the
+   first page, not to the text, so the text stays where it was without it (the photo and its shade are put behind
+   the text so that the text needs no position of its own) */
+.hero-main{isolation:isolate}
+.hero-pic,.hero-shade{z-index:-1}
+.last{position:absolute;top:calc(var(--hh) + 6px);left:var(--gut);width:max-content;min-width:15.5em;padding:10px 16px 8px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(20,26,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .last .xs{margin-bottom:4px}
 .last .side{display:flex;align-items:center;gap:10px;padding-block:4px;font-weight:600;font-size:var(--fs-s)}
 .last .side+.side{border-top:1px solid var(--line)}
@@ -354,12 +357,8 @@ form .btn{align-self:flex-start}
   .hero-shade{display:none}
   .hero-copy{max-width:none;width:100%}
   .hero-copy .btn{width:100%;margin-top:16px}
-  /* the match at the top, under the menu: its card belongs to the first page, not to the text (the photo is put
-     behind the text so that the text needs no position of its own) */
-  .hero-main{isolation:isolate}
-  .hero-pic{z-index:-1}
-  .hero-copy{position:static}
-  .last{top:calc(var(--hh) + 2px);bottom:auto;left:var(--gut);min-width:0;padding:7px 12px 6px 10px}
+  /* the match card smaller, close under the menu */
+  .last{top:calc(var(--hh) + 2px);min-width:0;padding:7px 12px 6px 10px}
   .last .side{gap:8px;padding-block:3px;font-size:calc(var(--fs-s)*.94)}
   .last img,.last .nocrest{width:22px;height:22px}
   .last .t{padding-right:14px}
