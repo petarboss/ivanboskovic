@@ -1,17 +1,17 @@
 ---
 // Fixed header: sections on the left, languages on the right; on phones a Menu button and a full-screen menu.
-// Also the page dots on the right edge (desktop).
+// Also the page dots on the right edge (desktop), and the button back to the first page at the foot of the screen.
 import LangSwitch from './LangSwitch.astro';
 const { c, lang } = Astro.props;
 const n = c.nav;
 const links = [
+	['top', n.home],
 	['career', n.career],
 	['honours', n.honours],
 	['playing', n.playing],
 	['path', n.path],
 	['contact', n.contact],
 ];
-const dots = [['top', n.home], ['career', n.career], ['honours', n.honours], ['playing', n.playing], ['path', n.path], ['contact', n.contact]];
 ---
 
 <header class="top">
@@ -25,10 +25,13 @@ const dots = [['top', n.home], ['career', n.career], ['honours', n.honours], ['p
 </header>
 
 <nav class="menu" id="menu" aria-label={n.sections}>
-	<a href="#top" data-to="top">{n.home}</a>
 	{links.map(([id, text]) => <a href={`#${id}`} data-to={id}>{text}</a>)}
 </nav>
 
 <nav class="dots" aria-label={n.pages}>
-	{dots.map(([id, text]) => <a href={`#${id}`} data-dot={id} aria-label={text}></a>)}
+	{links.map(([id, text]) => <a href={`#${id}`} data-dot={id} aria-label={text}></a>)}
 </nav>
+
+<a class="home-btn" href="#top" aria-label={n.home}>
+	<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>
+</a>

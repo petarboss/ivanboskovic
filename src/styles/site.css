@@ -118,6 +118,10 @@ html.plain .top::before{opacity:1}
 .dots a{width:22px;height:22px;display:grid;place-items:center}
 .dots a::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(241,243,246,.4)}
 .dots a[aria-current]::before{background:var(--accent);width:9px;height:9px}
+/* back to the first page: a quiet round button at the foot of the screen, shown on every page but the first */
+.home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:rgba(20,26,38,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
+.away .home-btn{opacity:.75;visibility:visible}
+.home-btn:hover{opacity:1;border-color:var(--accent);color:var(--accent)}
 
 /* buttons, fields */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:8px;border:0;background:var(--accent);color:var(--night);font-weight:600;cursor:pointer}

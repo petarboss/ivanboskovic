@@ -22,10 +22,12 @@ const low = matchMedia('(max-height:540px)');
 let current = 0;
 let paged = false;
 
-// highlight the section link and the page dot of the page on screen; keep that page in the language links
+// highlight the section link and the page dot of the page on screen; keep that page in the language links; the
+// button back to the first page shows on every other page
 function mark(i) {
 	current = i;
 	const page = pages[i];
+	root.classList.toggle('away', i > 0);
 	marks.forEach((a) => {
 		const on = a.dataset.dot ? a.dataset.dot === page.id : a.dataset.to === page.dataset.nav;
 		if (on) a.setAttribute('aria-current', 'true');
