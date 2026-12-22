@@ -72,7 +72,7 @@ export const content = {
 				'From a player-coach role in Thailand to academy and first-team football in Uzbekistan, with a spell at home in Montenegro along [[the way]].',
 			more: 'Full record on Transfermarkt',
 			rows: [
-				{ years: '2026 – now', now: true, club: 'FC~Bunyodkor', role: 'Head~coach, Uzbekistan' },
+				{ years: '2026 – Now', now: true, club: 'FC~Bunyodkor', role: 'Head~coach, Uzbekistan' },
 				{ years: '2023 – 26', club: 'FC~Sogdiana', role: 'Head~coach, Uzbekistan' },
 				{
 					years: '2022',
@@ -223,7 +223,7 @@ export const content = {
 				'От играющего тренера в Таиланде до работы в академии и первой команде в Узбекистане, с периодом дома, [[в Черногории]].',
 			more: 'Полная статистика на Transfermarkt',
 			rows: [
-				{ years: '2026 – н. в.', now: true, club: 'ФК~«Бунёдкор»', role: 'Главный~тренер, Узбекистан' },
+				{ years: '2026 – Н. В.', now: true, club: 'ФК~«Бунёдкор»', role: 'Главный~тренер, Узбекистан' },
 				{ years: '2023 – 26', club: 'ФК~«Согдиана»', role: 'Главный~тренер, Узбекистан' },
 				{
 					years: '2022',
@@ -363,7 +363,7 @@ export const content = {
 				'Od uloge igrača-trenera na Tajlandu do rada u akademiji i prvom timu u Uzbekistanu, uz period kod kuće, [[u Crnoj Gori]].',
 			more: 'Kompletan pregled na Transfermarktu',
 			rows: [
-				{ years: 'od 2026.', now: true, club: 'FK~Bunyodkor', role: 'Glavni~trener, Uzbekistan' },
+				{ years: 'OD 2026.', now: true, club: 'FK~Bunyodkor', role: 'Glavni~trener, Uzbekistan' },
 				{ years: '2023 – 26', club: 'FK~Sogdiana', role: 'Glavni~trener, Uzbekistan' },
 				{
 					years: '2022',

@@ -191,7 +191,8 @@ h1 span{display:block}
 .tl>li{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:var(--yc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:calc(var(--u)*.78) 0 calc(var(--u)*.78) var(--yp)}
 .tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
 .tl>li.now::before{background:var(--accent);border-color:var(--accent)}
-.tl .yr{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:calc(var(--yr)*var(--now,1));line-height:1;white-space:nowrap}
+/* written as shown (src/content/site.js): "Now" with a capital N only */
+.tl .yr{font-family:var(--display);font-weight:700;font-size:calc(var(--yr)*var(--now,1));line-height:1;white-space:nowrap}
 /* the present post stands out: year and club in the accent colour, a step larger than the earlier ones */
 .tl .now{--now:1.14}
 .tl .now .yr,.tl .now .club{color:var(--accent)}
@@ -502,8 +503,7 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
    dividing line, and the header's shade ends at the button so that it does not darken the card. On the other pages, while a finger is moving
    the pages, and with the menu open, the button is as everywhere else. */
 @media (max-width:860px) and (min-height:541px){
-  /* the icon starts on the same line as the date and the crests under it */
-  .menu-btn{justify-content:flex-start;padding-left:6.5px;transition:border-radius .2s,border-color .2s}
+  .menu-btn{transition:border-radius .2s,border-color .2s}
   .top::before{transition:bottom .2s}
   .last{top:calc((var(--hh) + 44px)/2)}
   html:not(.held) body:not(.menu-open) .last{border-top:0;border-top-left-radius:0;border-top-right-radius:0}
