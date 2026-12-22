@@ -303,7 +303,9 @@ form .btn{align-self:flex-start}
 .powered a{padding-block:12px;color:var(--accent);font-weight:600}
 
 /* short desktop windows: let pages grow instead of clipping */
-@media (max-height:540px){#pages{scroll-snap-type:none}.page{height:auto;min-height:100%}.foot{position:static;padding:0 var(--gut) 16px}}
+@media (max-height:540px){#pages{scroll-snap-type:none}.page{height:auto;min-height:100%}.foot{position:static;padding:0 var(--gut) 16px}
+  /* a low screen has no free space over the text: the match takes its own line there */
+  .last{position:static;margin-bottom:14px}}
 
 /* phones */
 @media (max-width:860px){
