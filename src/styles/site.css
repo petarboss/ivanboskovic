@@ -104,12 +104,17 @@ html.plain .top::before{opacity:1}
 /* The frame of the switch, then a thin band of the page, then the chosen language as a white button inside it; as
    high as the Menu button. The languages that can be chosen answer the pointer the same way the section links do. */
 .lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:8px;font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
-.lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:5px;transition:color .16s}
+.lang a{position:relative;z-index:1;grid-row:1;display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:5px;transition:color .16s}
+.lang a:nth-of-type(1),.lang-mark.at1{grid-column:1}
+.lang a:nth-of-type(2),.lang-mark.at2{grid-column:2}
+.lang a:nth-of-type(3),.lang-mark.at3{grid-column:3}
+/* the white mark under the chosen language, in the same cell as its letters */
+.lang-mark{grid-row:1;border-radius:5px;background:var(--chalk)}
 /* yellow under a mouse only: a finger on a phone would leave the tapped language yellow while the page changes */
 @media (hover:hover){.lang a:not([aria-current]):hover{color:var(--accent)}}
 /* a finger on Menu or on a language: only the letters turn yellow, at once */
 .menu-btn:active,.lang a:not([aria-current]):active{color:var(--accent);transition-duration:0s}
-.lang a[aria-current]{background:var(--chalk);color:var(--night)}
+.lang a[aria-current]{color:var(--night)}
 .menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer}
 .menu{display:none}
 .dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
@@ -519,7 +524,7 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.55s}
 /* a text that changes, drawn at its own size while it glides, replaced the way iOS replaces text: the old one
    shrinks a little, rises and dissolves into a blur while the new one comes up from below out of the same blur,
-   both on the spring, the new a moment later. The blur and the rise follow the size of the letters, as on iOS
+   both on the spring, the old one quicker and the new a moment later. The blur and the rise follow the size of the letters, as on iOS
    (about a quarter of their height; classes t2 to t6 from the script), so that the old and the new letters are
    never seen sharp over each other, however large */
 ::view-transition-old(*.tx),::view-transition-new(*.tx){height:100%;object-fit:none;object-position:left top;--b:3px;--d:2px}
@@ -533,18 +538,20 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
 /* a photo whose place changes with the text: the new one at once, gliding there from the old place */
 ::view-transition-old(*.pic){animation:none;opacity:0}
 ::view-transition-new(*.pic){animation:none;height:100%}
-::view-transition-old(*.tx){animation:vt-out .7s var(--spring) both}
+::view-transition-old(*.tx){animation:vt-out .45s var(--spring) both}
 ::view-transition-new(*.tx){animation:vt-in .7s var(--spring) .06s both}
 @keyframes vt-out{to{opacity:0;filter:blur(var(--b));transform:translateY(calc(var(--d)*-1)) scale(.94)}}
 @keyframes vt-in{from{opacity:0;filter:blur(var(--b));transform:translateY(var(--d)) scale(.94)}}
 /* a text (or a frame, a dot) that stays the same is the new one at once, gliding if its place has changed */
 ::view-transition-old(*.same){animation:none;opacity:0}
 ::view-transition-new(*.same){animation:none}
-.lang a[aria-current]{view-transition-name:lang-on}
+.lang-mark{view-transition-name:lang-on}
 /* a spring that goes a hair (under 4%) past its place and settles back */
 ::view-transition-group(lang-on){animation-duration:.7s;animation-timing-function:linear(0,.022,.079,.160,.253,.353,.452,.548,.636,.715,.785,.844,.894,.935,.967,.992,1.010,1.023,1.032,1.036,1.038,1.038,1.036,1.033,1.030,1.026,1.022,1.019,1.015,1.012,1.009,1.007,1.005,1.003,1.002,1.001,1)}
-/* the mark carries the old name, changes it quickly on its way, and arrives with the new one */
-::view-transition-old(lang-on),::view-transition-new(lang-on){width:100%;height:100%;object-fit:none;animation-duration:.24s;animation-delay:.14s;animation-fill-mode:both}
+/* the mark is only the white shape (its letters stay in their places and change colour as it passes, crossfading
+   on the spring): nothing to fade on it */
+::view-transition-old(lang-on){animation:none;opacity:0}
+::view-transition-new(lang-on){animation:none;width:100%;height:100%}
 /* less motion asked for: nothing moves or blurs, a changed text only fades */
 @media (prefers-reduced-motion:reduce){
   ::view-transition-group(*){animation:none}

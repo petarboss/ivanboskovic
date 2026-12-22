@@ -528,6 +528,8 @@ function nameTexts(old) {
 	// what is drawn over the pages (the header with its shade, the dots, the up arrow) as a whole, so that it stays over
 	// them; it crossfades (its marks of the languages change)
 	const found = [...document.querySelectorAll('.top, .dots, .home-btn')].filter(shown).map((el, i) => [el, `vt-over-${i}`, '', 'box']);
+	// the letters of the languages stay in place over the sliding white mark and change colour as it passes
+	document.querySelectorAll('.lang a').forEach((el, i) => shown(el) && found.push([el, `vt-lang-${i}`, '', 'box']));
 	const pick = (el, name, box) => {
 		if (el.matches('.lang, svg, script, style') || !shown(el)) return;
 		if (el.localName === 'img') return cut(el, box) || found.push([el, name, '', 'pic']);
