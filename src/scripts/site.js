@@ -488,11 +488,16 @@ function nameTexts(old) {
 	// (a picture has no box of its own, so it does not count as shown; its photo is looked at instead)
 	const shown = (el) => el.localName === 'picture' || !el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 	const head = document.querySelector('.top')?.getBoundingClientRect().bottom || 0;
-	// a photo is named only where nothing between it and its page cuts it off (it is drawn whole)
+	// a photo is named only where nothing between it and its page cuts it off or masks it (it is drawn whole); a frame
+	// that hides what runs over its edges cuts nothing off a photo lying wholly inside it
 	const cut = (el, box) => {
+		const r = el.getBoundingClientRect();
 		for (let a = el.parentElement; a && a !== box; a = a.parentElement) {
 			const s = getComputedStyle(a);
-			if (s.overflowX !== 'visible' || s.overflowY !== 'visible' || s.clipPath !== 'none' || s.maskImage !== 'none') return true;
+			if (s.clipPath !== 'none' || s.maskImage !== 'none') return true;
+			if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+			const f = a.getBoundingClientRect();
+			if (r.left < f.left - 1 || r.top < f.top - 1 || r.right > f.right + 1 || r.bottom > f.bottom + 1) return true;
 		}
 		return false;
 	};
