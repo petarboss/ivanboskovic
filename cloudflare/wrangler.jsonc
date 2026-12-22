@@ -14,7 +14,18 @@
 	// reachable only at its own address
 	"workers_dev": false,
 	"preview_urls": false,
-	// For now only the copy at dev; ivanboskovic.com stays on the server. Messages from the form go to the Worker
-	// ivanboskovic-contact (worker/): its route on /api/contact runs before this Worker.
-	"routes": [{ "pattern": "dev.ivanboskovic.com", "custom_domain": true }]
+	// Two copies of the same site: this one at dev.ivanboskovic.com (the branch dev), and "prod" at ivanboskovic.com
+	// (the branch main, `npx wrangler deploy --env prod`). Messages from the form go to the Worker ivanboskovic-contact
+	// (worker/): its routes on /api/contact are more exact than these and run before them.
+	"routes": [{ "pattern": "dev.ivanboskovic.com", "custom_domain": true }],
+	"env": {
+		"prod": {
+			"name": "ivanboskovic-site-prod",
+			"assets": { "directory": "./dist", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+			"workers_dev": false,
+			"preview_urls": false,
+			// a route on the domain's existing record: it answers before the address the record points to
+			"routes": [{ "pattern": "ivanboskovic.com/*", "zone_name": "ivanboskovic.com" }]
+		}
+	}
 }

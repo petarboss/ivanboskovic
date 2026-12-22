@@ -1,0 +1,73 @@
+# Publishes the site on Cloudflare in two copies: dev.ivanboskovic.com from the branch dev (on every push to dev) and
+# ivanboskovic.com from the branch main (on every push to main, which happens only with the owner's word), and both
+# once a day, so that the club's last match on the first page stays current. The match is taken first
+# (match/sync.mjs; if TheSportsDB does not answer, the match last written in the repository stays, and the rest is
+# published all the same). Then the site is built the same way as on the server (deploy/Dockerfile), that build is
+# started and checked here (deploy/smoke-test.sh), and only if every check passes does Cloudflare get its files
+# (cloudflare/prepare.sh); at the end the site is checked again at its public address. Needs two repository
+# secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: ivanboskovic.com
+
+on:
+  push:
+    branches: [dev, main]
+  # every morning at 05:00 UTC (06:00 in Podgorica in winter, 07:00 in summer); GitHub runs this from the default
+  # branch, and it publishes both copies, each from its own branch
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # a push publishes the copy of its own branch; the daily run and a run by hand publish both
+        site: ${{ fromJSON(github.event_name != 'push' && '["dev","prod"]' || github.ref == 'refs/heads/main' && '["prod"]' || '["dev"]') }}
+    # one publication of each copy at a time; a push made while one is running waits for it, and of several waiting
+    # only the latest is published
+    concurrency:
+      group: ${{ matrix.site }}
+      cancel-in-progress: false
+    env:
+      BRANCH: ${{ matrix.site == 'prod' && 'main' || 'dev' }}
+      ADDRESS: ${{ matrix.site == 'prod' && 'https://ivanboskovic.com' || 'https://dev.ivanboskovic.com' }}
+    steps:
+      # pinned to the commit of v7.0.1, and without leaving GitHub's token in the copy
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || env.BRANCH }}
+          persist-credentials: false
+
+      - name: Take the club's last match
+        continue-on-error: true
+        run: node match/sync.mjs
+
+      - name: Build the site
+        run: docker build -q -f deploy/Dockerfile -t ivanboskovic-site:ci .
+
+      - name: Check the build before publishing it
+        run: |
+          docker run -d --rm --name site -p 127.0.0.1:8080:8080 ivanboskovic-site:ci
+          for i in $(seq 30); do curl -fs -o /dev/null http://127.0.0.1:8080/healthz && break; sleep 1; done
+          sh deploy/smoke-test.sh http://127.0.0.1:8080
+          docker stop site
+
+      - name: Take its files
+        run: sh cloudflare/prepare.sh ivanboskovic-site:ci
+
+      # an exact version of Cloudflare's tool, not whatever 4.x is newest on the day
+      - name: Publish on Cloudflare
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.171.1 deploy ${{ matrix.site == 'prod' && '--env prod' || '' }}
+
+      - name: Check the site
+        run: sleep 10 && sh deploy/smoke-test.sh "$ADDRESS"

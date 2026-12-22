@@ -182,16 +182,16 @@ npm run build    # gotovi fajlovi u dist/
 
 ## Cloudflare
 
-Isti sajt može da služi i Cloudflare, bez servera: Worker `ivanboskovic-site` samo sa statičkim fajlovima (takvi zahtjevi su besplatni i bez ograničenja). Za sada je na `dev.ivanboskovic.com`; `ivanboskovic.com` i dalje služi server.
+Sajt služi Cloudflare, bez servera, u dvije kopije, svaka kao Worker samo sa statičkim fajlovima (takvi zahtjevi su besplatni i bez ograničenja): `ivanboskovic-site` na `dev.ivanboskovic.com`, sa grane `dev`, i `ivanboskovic-site-prod` na `ivanboskovic.com`, sa grane `main` (od 22.12.2026; do tada je `ivanboskovic.com` služio server). Izmjene se rade i gledaju na dev-u; na `ivanboskovic.com` idu tek kad ih vlasnik odobri (spajanje `dev` u `main`).
 
 | Fajl | Šta je tu |
 |---|---|
-| `cloudflare/wrangler.jsonc` | Worker i adresa na kojoj radi |
+| `cloudflare/wrangler.jsonc` | oba Workera i adrese na kojima rade (`prod` je okruženje `--env prod`) |
 | `cloudflare/_headers` | ista zaglavlja kao iz nginx-a (CSP, keš, HSTS, `noindex` na dev-u); izmjenu unijeti i u `deploy/nginx/`, smoke-test provjerava oba mjesta |
 | `cloudflare/_redirects` | stare adrese GoDaddy sajta |
 | `cloudflare/prepare.sh` | stavlja u `cloudflare/dist/` fajlove iz slike koju server servira, pa Cloudflare dobija tačno iste fajlove |
 
-**Objava je automatska.** Kod je i na GitHub-u (`petarboss/ivanboskovic`, privatan). Svako guranje na granu `dev` pokreće `.github/workflows/dev.yml` na GitHub-ovim računarima: izgradi sliku istim Dockerfile-om kao server, pokrene je i provjeri (`deploy/smoke-test.sh`), pa tek ako sve provjere prođu uzme njene fajlove (`cloudflare/prepare.sh`), objavi ih komandom `wrangler deploy` (tačna verzija, zapisana u workflow-u) i još jednom provjeri sajt na javnoj adresi. Za to repo ima dvije tajne: `CLOUDFLARE_API_TOKEN` (token sa predloškom „Edit Cloudflare Workers“, samo za ovaj nalog i zonu) i `CLOUDFLARE_ACCOUNT_ID`. Server gura na GitHub ključem koji važi samo za ovaj repo (`~/.ssh/ivanboskovic_deploy`, ime `github-ivanboskovic` u `~/.ssh/config`). Grana `main` je odobreno stanje: na nju ide samo ono što je vlasnik odobrio.
+**Objava je automatska.** Kod je i na GitHub-u (`petarboss/ivanboskovic`, privatan). Svako guranje na granu `dev` objavljuje dev, svako guranje na `main` objavljuje `ivanboskovic.com`, a jednom dnevno (zbog posljednje utakmice) objavljuju se obje kopije, svaka sa svoje grane. Sve to radi `.github/workflows/publish.yml` na GitHub-ovim računarima: izgradi sliku istim Dockerfile-om kao server, pokrene je i provjeri (`deploy/smoke-test.sh`), pa tek ako sve provjere prođu uzme njene fajlove (`cloudflare/prepare.sh`), objavi ih komandom `wrangler deploy` (tačna verzija, zapisana u workflow-u) i još jednom provjeri sajt na javnoj adresi. Za to repo ima dvije tajne: `CLOUDFLARE_API_TOKEN` (token sa predloškom „Edit Cloudflare Workers“, samo za ovaj nalog i zonu) i `CLOUDFLARE_ACCOUNT_ID`. Server gura na GitHub ključem koji važi samo za ovaj repo (`~/.ssh/ivanboskovic_deploy`, ime `github-ivanboskovic` u `~/.ssh/config`). Grana `main` je odobreno stanje: na nju ide samo ono što je vlasnik odobrio.
 
 Ručna objava, ako GitHub nije dostupan (računar sa Node.js-om i nalogom na kojem je domen):
 
@@ -199,10 +199,10 @@ Ručna objava, ako GitHub nije dostupan (računar sa Node.js-om i nalogom na koj
 sh cloudflare/prepare.sh                                                          # na serveru
 rm -rf ~/Desktop/ivanboskovic-cloudflare      # stara kopija; inače scp nove fajlove stavi u podfolder
 scp -P 9229 -r oldguard@SERVER:/opt/ivanboskovic/cloudflare ~/Desktop/ivanboskovic-cloudflare
-cd ~/Desktop/ivanboskovic-cloudflare && npx wrangler deploy
+cd ~/Desktop/ivanboskovic-cloudflare && npx wrangler deploy                      # dev; za ivanboskovic.com: npx wrangler deploy --env prod
 ```
 
-Prvi `deploy` sam pravi DNS zapis i sertifikat za `dev.ivanboskovic.com`; zapis za to ime ne smije već postojati. Poruke iz forme i tu obrađuje Worker `ivanboskovic-contact`, jer njegova ruta na `/api/contact` ima prednost. Jedina razlika od nginx-a: `/ru` šalje na `/ru/` sa 307 umjesto 301.
+Prvi `deploy` sam pravi DNS zapis i sertifikat za `dev.ivanboskovic.com`; zapis za to ime ne smije već postojati. `ivanboskovic.com` ima rutu `ivanboskovic.com/*` na postojećem DNS zapisu domena: Worker odgovara prije adrese na koju zapis pokazuje, pa zapis mora ostati (proxied). `www.ivanboskovic.com` preusmjerava na `ivanboskovic.com` pravilo u Cloudflare-u (Rules → Redirect Rules); dok ga nema, to radi nginx na serveru kroz tunel, pa se kontejneri na serveru gase tek kad pravilo radi. Poruke iz forme na obje adrese obrađuje Worker `ivanboskovic-contact`, jer njegove rute na `/api/contact` imaju prednost. Jedina razlika od nginx-a: `/ru` šalje na `/ru/` sa 307 umjesto 301.
 
 ## Bezbjednost
 
