@@ -1,5 +1,8 @@
 ---
 // Shared page frame: <head> with titles, language alternates and fonts, then the page.
+// the site's script as a file of its own, marked render-blocking in <head> (below): the page is put on the screen only
+// once the script has laid it out (one page at a time), never first in the plain column
+import siteScript from '../scripts/site.js?url';
 import '../styles/site.css';
 import { getImage } from 'astro:assets';
 import { shared, languages } from '../content/site.js';
@@ -43,9 +46,9 @@ const preload = first.flatMap((set) => [`/fonts/sofia-sans-extra-condensed-${set
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta name="twitter:card" content="summary_large_image" />
+		<script type="module" src={siteScript} blocking="render" is:inline></script>
 	</head>
 	<body>
 		<slot />
-		<script src="../scripts/site.js"></script>
 	</body>
 </html>
