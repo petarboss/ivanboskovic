@@ -425,11 +425,15 @@ if (form) {
 // little of it, a phone first drops the card's date and then the card; a desktop moves the card to the right edge of
 // the text column, beside the role line, and drops it only if it is not clear there either.
 const card = document.querySelector('.last');
+// clear of the text of the first page: of its letters and the button, not of the full width of their lines
 function cardClear() {
 	const a = card.getBoundingClientRect();
+	const range = document.createRange();
 	return [...card.parentElement.children].every((el) => {
-		const b = el.getBoundingClientRect();
-		return el === card || !b.width || a.bottom + 8 <= b.top || a.top >= b.bottom + 8 || a.right + 16 <= b.left || a.left >= b.right + 16;
+		if (el === card) return true;
+		range.selectNodeContents(el);
+		const boxes = el.matches('.btn') ? [el.getBoundingClientRect()] : [...range.getClientRects()];
+		return boxes.every((b) => !b.width || a.bottom + 8 <= b.top || a.top >= b.bottom + 8 || a.right + 16 <= b.left || a.left >= b.right + 16);
 	});
 }
 function fitCard() {
