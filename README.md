@@ -33,7 +33,7 @@ Stare adrese GoDaddy sajta (`/about`, `/contact`, `/privacy-policy`) preusmjerav
 | `src/styles/site.css` | sav izgled |
 | `src/scripts/site.js` | ponašanje (označavanje aktivne sekcije, meni na telefonu, poravnanje teksta, uklapanje stranica na telefonu) |
 | `src/lib/typo.js` | obrada teksta: nazivi koji se ne lome, dijeljenje riječi na kraju reda |
-| `public/fonts/` | fontovi (Sofia Sans Extra Condensed, Golos Text), služe se sa samog sajta |
+| `public/fonts/` | fontovi (Sofia Sans Extra Condensed, Golos Text; promjenljive verzije sa Fontsource-a, licenca OFL 1.1: jedan fajl po pismu nosi sve debljine), služe se sa samog sajta |
 | `deploy/` | Dockerfile, nginx konfiguracija, skripta za provjeru |
 | `worker/` | slanje poruka iz kontakt forme (Cloudflare Worker; ne ulazi u sliku sajta) |
 | `match/` | posljednja utakmica kluba za prvu stranicu (vidi „Posljednja utakmica“) |

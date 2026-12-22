@@ -14,13 +14,8 @@ const share = await getImage({ src: heroPhoto, width: 1200, height: 630, fit: 'c
 
 // fonts needed for the first screen of each language, fetched early
 const first = lang === 'ru' ? ['cyrillic'] : ['latin', 'latin-ext'];
-const preload = first.flatMap((set) => [
-	`/fonts/sofia-sans-extra-condensed-${set}-800-normal.woff2`,
-	`/fonts/golos-text-${set}-400-normal.woff2`,
-]);
-// the 700 weight: the values of the first page's facts band and the section links of the desktop header, so that they do
-// not first appear in a wider face and move the page
-const preloadWide = first.map((set) => `/fonts/sofia-sans-extra-condensed-${set}-700-normal.woff2`);
+// (variable fonts: one file per script holds every weight of the font)
+const preload = first.flatMap((set) => [`/fonts/sofia-sans-extra-condensed-${set}-wght-normal.woff2`, `/fonts/golos-text-${set}-wght-normal.woff2`]);
 ---
 
 <!doctype html>
@@ -40,7 +35,6 @@ const preloadWide = first.map((set) => `/fonts/sofia-sans-extra-condensed-${set}
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		{preload.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
-		{preloadWide.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />

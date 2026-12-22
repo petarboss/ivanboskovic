@@ -71,14 +71,14 @@ js=$(body / | grep -o '/_astro/[^"]*\.js' | head -n 1);     js=${js:-/page-names
 avif=$(body / | grep -o '/_astro/[^" ]*\.avif' | head -n 1); avif=${avif:-/page-names-no-avif-photo}
 check "stylesheet is served"                  "200" "$(code "$css")"
 check "script is served"                      "200" "$(code "$js")"
-check "font is served"                        "200" "$(code /fonts/golos-text-latin-400-normal.woff2)"
+check "font is served"                        "200" "$(code /fonts/golos-text-latin-wght-normal.woff2)"
 check "photo in AVIF is served as an image"   "image/avif" "$(header "$avif" Content-Type)"
-check "font type"                             "font/woff2" "$(header /fonts/golos-text-latin-400-normal.woff2 Content-Type)"
+check "font type"                             "font/woff2" "$(header /fonts/golos-text-latin-wght-normal.woff2 Content-Type)"
 check "stylesheet type"                       "text/css" "$(header "$css" Content-Type | cut -d';' -f1)"
 check "script type"                           "javascript" "$(header "$js" Content-Type | grep -o javascript)"
 check "pages are always revalidated"          "no-cache" "$(header / Cache-Control)"
 check "build files are cached for a year"     "public, max-age=31536000, immutable" "$(header "$css" Cache-Control)"
-check "fonts are cached for a year"           "public, max-age=31536000, immutable" "$(header /fonts/golos-text-latin-400-normal.woff2 Cache-Control)"
+check "fonts are cached for a year"           "public, max-age=31536000, immutable" "$(header /fonts/golos-text-latin-wght-normal.woff2 Cache-Control)"
 check "club crests are cached for a week"      "public, max-age=604800" "$(header /crests/139386.png Cache-Control)"
 
 csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
