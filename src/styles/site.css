@@ -491,8 +491,6 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
    Browsers without page transitions switch at once, as before. */
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
-/* the fade lets a finger through to the new page under it, so that another language can be chosen at once */
-::view-transition{pointer-events:none}
 .lang a[aria-current]{view-transition-name:lang-on}
 ::view-transition-group(lang-on){animation-duration:.5s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
 /* the mark carries the old name, changes it quickly half way, and arrives with the new one */
@@ -505,7 +503,7 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
    the pages, and with the menu open, the button is as everywhere else. */
 @media (max-width:860px) and (min-height:541px){
   /* the icon starts on the same line as the date and the crests under it */
-  .menu-btn{justify-content:flex-start;padding-left:7px;transition:border-radius .2s,border-color .2s}
+  .menu-btn{justify-content:flex-start;padding-left:6.5px;transition:border-radius .2s,border-color .2s}
   .top::before{transition:bottom .2s}
   .last{top:calc((var(--hh) + 44px)/2)}
   html:not(.held) body:not(.menu-open) .last{border-top:0;border-top-left-radius:0;border-top-right-radius:0}

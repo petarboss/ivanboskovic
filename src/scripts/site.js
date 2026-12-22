@@ -455,3 +455,20 @@ if (card) {
 	document.fonts?.ready.then(refit);
 	addEventListener('resize', refit);
 }
+
+// The browser lays the fade into a new language over the whole page, so a tap during it (another language at once,
+// Menu) lands on the fade and would be lost: such a tap ends the fade and goes to what is under the finger.
+addEventListener('pagereveal', (e) => {
+	const fade = e.viewTransition;
+	if (!fade) return;
+	const tap = (ev) => {
+		if (ev.target !== root) return;
+		ev.preventDefault();
+		ev.stopPropagation();
+		const { clientX: x, clientY: y } = ev;
+		fade.skipTransition();
+		fade.finished.finally(() => document.elementFromPoint(x, y)?.closest('a[href],button')?.click());
+	};
+	addEventListener('click', tap, true);
+	fade.finished.finally(() => removeEventListener('click', tap, true));
+});
