@@ -338,23 +338,34 @@ scroller.addEventListener('focusout', () => {
 	if (paged) scroller.scrollTop = 0;
 });
 
+// A note on measuring: a measure taken after a change lays the whole page out again, which on a phone costs
+// tens of milliseconds. So everything is measured first and changed after, never one after the other.
+
 // text blocks are set justified once they run to three lines or more; shorter ones stay left-aligned
 const blocks = [...document.querySelectorAll('.tx')];
 function justify() {
-	blocks.forEach((el) => {
-		const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 24;
-		el.classList.toggle('j', el.getBoundingClientRect().height / lineHeight > 2.5);
-	});
+	const lines = blocks.map((el) => el.getBoundingClientRect().height / (parseFloat(getComputedStyle(el).lineHeight) || 24));
+	blocks.forEach((el, i) => el.classList.toggle('j', lines[i] > 2.5));
 }
 
-// Phones: a page that would be taller than the screen is squeezed in small steps (tighter rows, slightly
-// smaller type; see --squeeze in the styles). If even that does not make it fit, it is left as designed and
-// is moved inside the screen instead.
-function squeeze(page) {
-	page.style.removeProperty('--squeeze');
+// Phones: a page that would be taller than the screen is squeezed by the fewest of 20 small steps that make it
+// fit (tighter rows, slightly smaller type; see --squeeze in the styles). If even the last step does not, it is
+// left as designed and is moved inside the screen instead. The step is found for all pages together, by halving
+// the steps that are left (five measures of all pages, each page being of its own height).
+const STEPS = 20;
+function squeeze() {
+	const set = (page, n) =>
+		n > 0 && n <= STEPS ? page.style.setProperty('--squeeze', (n / STEPS).toFixed(2)) : page.style.removeProperty('--squeeze');
+	pages.forEach((page) => set(page, 0));
 	if (!phone.matches) return;
-	for (let n = 1; n <= 20 && over(page) > 1; n++) page.style.setProperty('--squeeze', (n / 20).toFixed(2));
-	if (over(page) > 1) page.style.removeProperty('--squeeze');
+	// for each page [the fewest steps that may make it fit, the fewest known to]; STEPS + 1: none does
+	const range = pages.map((page) => (over(page) > 1 ? [1, STEPS + 1] : [0, 0]));
+	while (range.some(([a, b]) => a < b)) {
+		const half = range.map(([a, b]) => Math.floor((a + b) / 2));
+		range.forEach(([a, b], i) => a < b && set(pages[i], half[i]));
+		range.forEach((r, i) => r[0] < r[1] && (over(pages[i]) > 1 ? (r[0] = half[i] + 1) : (r[1] = half[i])));
+	}
+	range.forEach(([n], i) => set(pages[i], n));
 }
 
 // Phones: the match card always stands under the Menu button, it is never hidden. The photo of the first page
@@ -380,7 +391,7 @@ function layout() {
 	root.classList.remove('paged');
 	justify();
 	roomForCard();
-	pages.forEach(squeeze);
+	squeeze();
 	paged = pages.length > 1 && !low.matches && (phone.matches || pages.every((p) => over(p) < 2));
 	root.classList.toggle('paged', paged);
 	root.classList.toggle('plain', !paged);
@@ -402,7 +413,6 @@ const first = indexOfHash(location.hash);
 if (first > 0) current = first;
 layout();
 addEventListener('resize', queue);
-addEventListener('load', queue);
 // Once the first page is up, fetch and decode the photos of the other pages, so that no photo has to be
 // decoded while its page is sliding in (that is what makes a first pass through the pages stutter).
 addEventListener('load', () => {
@@ -586,21 +596,30 @@ function nameTexts(old) {
 }
 addEventListener('pageswap', (e) => e.viewTransition && nameTexts(true));
 
-// The browser lays the fade into a new language over the whole page, so a tap during it (another language at once,
-// Menu) lands on the fade and would be lost: such a tap ends the fade and goes to what is under the finger.
+// While the change is under way the browser lays it over the whole page, and a tap lands on it instead of the page.
+// A tap on a link or a button (another language, Menu) ends the change at once and goes there: a page can only change
+// again once the change is over. Any other tap (the language just chosen, an empty spot) leaves the change alone.
+const tappable = (x, y) =>
+	[...document.querySelectorAll('a[href],button')].find((el) => {
+		const r = el.getBoundingClientRect();
+		return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && getComputedStyle(el).pointerEvents !== 'none' && el.checkVisibility();
+	});
 addEventListener('pagereveal', (e) => {
-	const fade = e.viewTransition;
-	if (!fade) return;
+	const change = e.viewTransition;
+	if (!change) return;
 	nameTexts(false);
-	fade.finished.finally(unname);
 	const tap = (ev) => {
 		if (ev.target !== root) return;
 		ev.preventDefault();
 		ev.stopPropagation();
-		const { clientX: x, clientY: y } = ev;
-		fade.skipTransition();
-		fade.finished.finally(() => document.elementFromPoint(x, y)?.closest('a[href],button')?.click());
+		const target = tappable(ev.clientX, ev.clientY);
+		if (!target) return;
+		change.skipTransition();
+		change.finished.finally(() => target.click());
 	};
 	addEventListener('click', tap, true);
-	fade.finished.finally(() => removeEventListener('click', tap, true));
+	change.finished.finally(() => {
+		removeEventListener('click', tap, true);
+		unname();
+	});
 });

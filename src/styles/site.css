@@ -358,6 +358,19 @@ form .btn{align-self:flex-start}
   body.menu-open .menu{display:flex}
   .menu a{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(40px,calc(var(--m)*13),64px);line-height:1.12;padding-block:4px}
   .menu a[aria-current]{color:var(--accent)}
+  /* the menu opens and closes the way a text changes language (see @view-transition below): the section names come up
+     out of a blur on the spring, blurred as much as their letters are large; closing, they soften away upwards. The
+     background is quicker than the names coming and slower than the names going, so that they never stand over the
+     text of the page. A closing menu lets taps through to the page. Browsers without these transitions open and close
+     the menu at once. */
+  .menu{opacity:0;pointer-events:none;transition:opacity .45s var(--spring),display .45s allow-discrete}
+  body.menu-open .menu{opacity:1;pointer-events:auto;transition-duration:.25s}
+  .menu a{opacity:0;filter:blur(.18em);transform:translateY(-.1em) scale(.94);transition:opacity .2s var(--spring),filter .2s var(--spring),transform .2s var(--spring)}
+  body.menu-open .menu a{opacity:1;filter:none;transform:none;transition-duration:.7s;transition-delay:.08s}
+  @starting-style{
+    body.menu-open .menu{opacity:0}
+    body.menu-open .menu a{opacity:0;filter:blur(.18em);transform:translateY(.1em) scale(.94)}
+  }
   .in{padding-bottom:22px}
   /* first page, as on desktop: text on the left, the face on the right. The role line is one row that ends where
      the face begins, at 56% of the width (--rf, its letter size, is worked out from that width and from the
@@ -517,6 +530,9 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
    on a soft spring. The script gives each text on the screen a name of its own for this
    (pageswap and pagereveal in src/scripts/site.js). Browsers without page transitions switch at once, as before. */
 @view-transition{navigation:auto}
+/* the language already chosen is no link to tap, as in an iPhone's switch (a second tap on it would only load the page
+   again and cut the change off) */
+.lang a[aria-current]{pointer-events:none}
 /* Apple's spring as a curve: SwiftUI's default animation, a spring without bounce (critically damped), here
    settling in .7s; whatever moves or changes uses it */
 :root{--spring:linear(0,.055,.175,.312,.445,.562,.660,.740,.803,.852,.890,.919,.940,.956,.968,.977,.983,.988,.991,.994,1)}
@@ -557,6 +573,9 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
   ::view-transition-group(*){animation:none}
   ::view-transition-old(*.tx),::view-transition-new(*.tx){animation:vt-fade .2s both}
   ::view-transition-old(*.tx){animation-direction:reverse}
+  .menu,.menu a,body.menu-open .menu,body.menu-open .menu a{transition-duration:.2s;transition-delay:0s}
+  .menu a,body.menu-open .menu a{filter:none;transform:none}
+  @starting-style{body.menu-open .menu a{filter:none;transform:none}}
 }
 @keyframes vt-fade{from{opacity:0}}
 
