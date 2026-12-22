@@ -2,7 +2,7 @@
 // Page 1: the club's last match over the role line, the role line over the name, two sentences, button; the four key
 // facts in a low strip under the photo. The match stands in the free space above the text, so that it moves nothing;
 // on phones it stands at the top, under the Menu button and as wide as it, clear of the face. Each club with its crest and its goals, one under
-// the other; the goals in the colour of their club (the club in the accent colour).
+// the other; the club in the accent colour, the goals of the side that lost dimmed.
 // The photo is placed so that no text ever lies over the face: on desktop it stands on the right, clear of
 // the text column; on phones it sits above the text, its chin ending just over the first line.
 import { Picture } from 'astro:assets';
@@ -31,9 +31,10 @@ const named = (name) => h.clubs?.[name.toLowerCase().replace(/^(fc|fk|pfc|pfk)\s
 			<div class="last" role="group" aria-labelledby="last-label">
 				<p class="m xs"><span class="lb" id="last-label">{h.last}</span> <span class="lg">{day}</span><span class="sm">{dayShort}</span></p>
 				{
-					[match.home, match.away].map((side) => {
+					[match.home, match.away].map((side, i) => {
+						const other = i ? match.home : match.away;
 						return (
-							<p class:list={['side', { us: side.club }]}>
+							<p class:list={['side', { us: side.club, lost: side.goals < other.goals }]}>
 								{side.crest ? <img src={side.crest} alt="" width="100" height="100" /> : <span class="nocrest" />}
 								<span class="t"><span class="lg">{named(side.name)}</span><span class="sm" title={named(side.name)}>{code(named(side.name))}</span></span>
 								<b>{side.goals}</b>
