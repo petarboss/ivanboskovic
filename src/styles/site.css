@@ -174,9 +174,9 @@ h1 span{display:block}
 .split>.lead{flex:0 1 36%}
 .split>.body{flex:1;min-width:0}
 .lead p{margin-top:calc(var(--u)*1.6);max-width:26em}
-.more{display:inline-flex;align-items:center;gap:10px;margin-top:calc(var(--u)*1.8);padding-block:8px;font-weight:500;transition:color .16s}
+/* the link to the full record, framed like the Menu button */
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(var(--u)*1.8);padding:0 16px;border:1px solid var(--edge);border-radius:8px;font-weight:500;transition:color .16s}
 .more:hover{color:var(--accent)}
-.more svg{color:var(--accent)}
 /* The years stand in one column for the whole list, which every row borrows (subgrid). The column is --yc wide,
    and wider where the longest year needs more: on a low screen (a phone held sideways) the letters stop
    shrinking before the column does, and the year would run over the club beside it. --yp is the space between
