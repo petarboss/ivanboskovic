@@ -499,6 +499,9 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
 ::view-transition-old(*.tx),::view-transition-new(*.tx){height:100%;object-fit:none;object-position:left top}
 /* a frame, a dot or an unchanged text of another size: stretched with its place as it grows or shrinks */
 ::view-transition-old(*.box),::view-transition-new(*.box){height:100%}
+/* a photo whose place changes with the text: the new one at once, gliding there from the old place */
+::view-transition-old(*.pic){animation:none;opacity:0}
+::view-transition-new(*.pic){animation:none;height:100%}
 ::view-transition-old(*.tx){animation:vt-out .2s cubic-bezier(.4,0,1,1) both}
 ::view-transition-new(*.tx){animation:vt-in .46s cubic-bezier(.2,.8,.2,1) .1s both}
 @keyframes vt-out{to{opacity:0;filter:blur(3px)}}

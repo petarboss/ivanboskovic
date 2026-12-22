@@ -459,11 +459,11 @@ if (card) {
 // Changing language the way an iPhone changes a screen (see @view-transition in the styles): each text on the screen,
 // and each thing drawn of its own (a frame, a background, a dot of the career line), gets a name from its place in the
 // page, which is the same in every language, so the browser pairs the old one with the new one and moves it to its
-// new place. The text of a frame or a button is wrapped in an element of its own once (vt-text), so that the frame
-// and the text change each in their own way. On the new page what has kept its text (a frame or a dot: its look) and
-// its size is marked "same" (it is simply there), what has kept them but not its size "box" (it grows or shrinks to
-// it), any other text "tx" (it softens away and the new one comes up). Only what is wholly on the screen is named (a
-// named thing is drawn over everything).
+// new place; a photo whose place depends on the text glides there whole ("pic"). The text of a frame or a button is
+// wrapped once in an element of its own (vt-text), so that the frame and the text change each in their own way. On
+// the new page what has kept its text (a frame or a dot: its look) and its size is marked "same" (it is simply
+// there), what has kept them but not its size "box" (it grows or shrinks to it), any other text "tx" (it softens away
+// and the new one comes up). Only what is wholly on the screen is named (a named thing is drawn over everything).
 const SAID = 'vt-texts';
 let named = [];
 const own = (s) => parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderBottomWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none';
@@ -485,10 +485,21 @@ function nameTexts(old) {
 			sessionStorage.removeItem(SAID);
 		} catch {}
 	}
+	const shown = (el) => !el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 	const head = document.querySelector('.top')?.getBoundingClientRect().bottom || 0;
-	const found = [];
-	const pick = (el, name) => {
-		if (el.matches('.lang, svg, img, picture, script, style') || (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) return;
+	// a photo is named only where nothing between it and its page cuts it off (it is drawn whole)
+	const cut = (el, box) => {
+		for (let a = el.parentElement; a && a !== box; a = a.parentElement) {
+			const s = getComputedStyle(a);
+			if (s.overflowX !== 'visible' || s.overflowY !== 'visible' || s.clipPath !== 'none' || s.maskImage !== 'none') return true;
+		}
+		return false;
+	};
+	// what is drawn over the pages (the header with its shade, the dots, the up arrow) as a whole, so that it stays over
+	const found = [...document.querySelectorAll('.top, .dots, .home-btn')].filter(shown).map((el, i) => [el, `vt-over-${i}`, '']);
+	const pick = (el, name, box) => {
+		if (el.matches('.lang, svg, script, style') || !shown(el)) return;
+		if (el.localName === 'img') return cut(el, box) || found.push([el, name, '', 'pic']);
 		const text = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
 		if (text.length && own(getComputedStyle(el))) {
 			text.forEach((n) => {
@@ -498,19 +509,22 @@ function nameTexts(old) {
 			});
 		} else if (text.length) return found.push([el, name, el.textContent.trim()]);
 		if (drawn(el)) found.push([el, name, '']);
-		[...el.children].forEach((child, i) => pick(child, `${name}-${i}`));
+		[...el.children].forEach((child, i) => pick(child, `${name}-${i}`, box));
 	};
 	document.querySelectorAll('.top, #pages > .page').forEach((box) => {
 		const from = found.length;
-		[...box.children].forEach((child, i) => pick(child, `vt-${box.id || 'head'}-${i}`));
+		[...box.children].forEach((child, i) => pick(child, `vt-${box.id || 'head'}-${i}`, box));
 		const top = box.style.getPropertyValue('--y') ? head : 0; // a page moved up runs under the header
-		found.splice(from, found.length - from, ...found.slice(from).filter(([el]) => {
+		found.splice(from, found.length - from, ...found.slice(from).filter(([el, , , pic]) => {
 			const r = el.getBoundingClientRect();
-			return r.width && r.height && r.top >= top && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+			if (!r.width || !r.height) return false;
+			// a photo may reach past the screen; anything else is named only when wholly on it
+			if (pic) return r.bottom > 0 && r.top < innerHeight && (!top || r.top >= top);
+			return r.top >= top && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
 		}));
 	});
 	const now = {};
-	found.forEach(([el, name, text]) => {
+	found.forEach(([el, name, text, pic]) => {
 		const r = el.getBoundingClientRect();
 		const was = before[name];
 		const kept = was && was[0] === text;
@@ -518,7 +532,7 @@ function nameTexts(old) {
 		el.style.setProperty('view-transition-name', name);
 		el.style.setProperty(
 			'view-transition-class',
-			kept && Math.abs(was[1] - r.width) < 0.5 && Math.abs(was[2] - r.height) < 0.5 ? 'same' : kept ? 'box' : 'tx',
+			pic || (kept && Math.abs(was[1] - r.width) < 0.5 && Math.abs(was[2] - r.height) < 0.5 ? 'same' : kept ? 'box' : 'tx'),
 		);
 		named.push(el);
 	});
