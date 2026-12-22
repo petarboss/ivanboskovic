@@ -25,7 +25,7 @@ const dayShort = new Intl.DateTimeFormat(h.locale, { day: '2-digit', month: '2-d
 		<div class="hero-shade" aria-hidden="true"></div>
 		<div class="hero-copy">
 			<div class="last">
-				<p class="m xs">{h.last} · <span class="lg">{day}</span><span class="sm">{dayShort}</span></p>
+				<p class="m xs"><span class="lb">{h.last}</span><span class="dot"> · </span><span class="lg">{day}</span><span class="sm">{dayShort}</span></p>
 				{
 					[match.home, match.away].map((side, i) => {
 						const other = i ? match.home : match.away;
