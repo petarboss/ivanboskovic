@@ -487,12 +487,3 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
 
 /* a low screen, where the card has its own line: its label shown again (a phone hides it, the card keeps it as its name) */
 @media (max-height:540px){.last .lb{display:inline}}
-
-/* moving to another page of the site (another language, the privacy page) keeps the old page on the screen until the
-   new one is drawn, holds it a moment while the new page's photos and fonts (already in the browser) are put on the
-   screen, then crossfades: photos do not blink out and back; browsers without page transitions switch as before */
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:page-out .3s ease both}
-::view-transition-new(root){animation:page-in .3s ease both}
-@keyframes page-out{0%,35%{opacity:1}to{opacity:0}}
-@keyframes page-in{0%,35%{opacity:0}to{opacity:1}}
