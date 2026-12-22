@@ -485,7 +485,8 @@ function nameTexts(old) {
 			sessionStorage.removeItem(SAID);
 		} catch {}
 	}
-	const shown = (el) => !el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+	// (a picture has no box of its own, so it does not count as shown; its photo is looked at instead)
+	const shown = (el) => el.localName === 'picture' || !el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 	const head = document.querySelector('.top')?.getBoundingClientRect().bottom || 0;
 	// a photo is named only where nothing between it and its page cuts it off (it is drawn whole)
 	const cut = (el, box) => {
@@ -496,7 +497,8 @@ function nameTexts(old) {
 		return false;
 	};
 	// what is drawn over the pages (the header with its shade, the dots, the up arrow) as a whole, so that it stays over
-	const found = [...document.querySelectorAll('.top, .dots, .home-btn')].filter(shown).map((el, i) => [el, `vt-over-${i}`, '']);
+	// them; it crossfades (its marks of the languages change)
+	const found = [...document.querySelectorAll('.top, .dots, .home-btn')].filter(shown).map((el, i) => [el, `vt-over-${i}`, '', 'box']);
 	const pick = (el, name, box) => {
 		if (el.matches('.lang, svg, script, style') || !shown(el)) return;
 		if (el.localName === 'img') return cut(el, box) || found.push([el, name, '', 'pic']);
@@ -519,7 +521,7 @@ function nameTexts(old) {
 			const r = el.getBoundingClientRect();
 			if (!r.width || !r.height) return false;
 			// a photo may reach past the screen; anything else is named only when wholly on it
-			if (pic) return r.bottom > 0 && r.top < innerHeight && (!top || r.top >= top);
+			if (pic === 'pic') return r.bottom > 0 && r.top < innerHeight && (!top || r.top >= top);
 			return r.top >= top && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
 		}));
 	});
