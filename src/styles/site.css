@@ -107,8 +107,8 @@ html.plain .top::before{opacity:1}
 .lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:5px;transition:color .16s}
 /* yellow under a mouse only: a finger on a phone would leave the tapped language yellow while the page changes */
 @media (hover:hover){.lang a:not([aria-current]):hover{color:var(--accent)}}
-/* a finger on Menu or on a language: only the letters turn yellow */
-.menu-btn:active,.lang a:not([aria-current]):active{color:var(--accent)}
+/* a finger on Menu or on a language: only the letters turn yellow, at once */
+.menu-btn:active,.lang a:not([aria-current]):active{color:var(--accent);transition-duration:0s}
 .lang a[aria-current]{background:var(--chalk);color:var(--night)}
 .menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer}
 .menu{display:none}
