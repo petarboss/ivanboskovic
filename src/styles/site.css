@@ -30,6 +30,8 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;height:100dvh;margin:0;overscroll-behavior:none auto}
+/* no blue or grey box of the browser's own around a link or button under a finger; the controls show a tap themselves */
+html{-webkit-tap-highlight-color:transparent}
 body{background:var(--night);color:var(--chalk);font-family:var(--body);font-size:var(--fs);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 picture{display:contents}
@@ -105,6 +107,8 @@ html.plain .top::before{opacity:1}
 .lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:5px;transition:color .16s}
 /* yellow under a mouse only: a finger on a phone would leave the tapped language yellow while the page changes */
 @media (hover:hover){.lang a:not([aria-current]):hover{color:var(--accent)}}
+/* a finger on Menu or on a language: only the letters turn yellow */
+.menu-btn:active,.lang a:not([aria-current]):active{color:var(--accent)}
 .lang a[aria-current]{background:var(--chalk);color:var(--night)}
 .menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer}
 .menu{display:none}
@@ -115,9 +119,8 @@ html.plain .top::before{opacity:1}
 /* back to the first page: a quiet round button at the foot of the screen, shown on every page but the first */
 .home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:rgba(20,26,38,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
 .away .home-btn{opacity:.75;visibility:visible}
-/* a finger on the button turns it yellow at once, without the browser's own (blue) tap box */
-.home-btn{-webkit-tap-highlight-color:transparent}
 @media (hover:hover){.home-btn:hover{opacity:1;border-color:var(--accent);color:var(--accent)}}
+/* a finger on the button turns it yellow at once */
 .away .home-btn:active{opacity:1;border-color:var(--accent);color:var(--accent)}
 .home-btn:focus-visible{border-radius:50%}
 
@@ -488,6 +491,8 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
    Browsers without page transitions switch at once, as before. */
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+/* the fade lets a finger through to the new page under it, so that another language can be chosen at once */
+::view-transition{pointer-events:none}
 .lang a[aria-current]{view-transition-name:lang-on}
 ::view-transition-group(lang-on){animation-duration:.5s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
 /* the mark carries the old name, changes it quickly half way, and arrives with the new one */
@@ -499,7 +504,8 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
    dividing line, and the header's shade ends at the button so that it does not darken the card. On the other pages, while a finger is moving
    the pages, and with the menu open, the button is as everywhere else. */
 @media (max-width:860px) and (min-height:541px){
-  .menu-btn{transition:border-radius .2s,border-color .2s}
+  /* the icon starts on the same line as the date and the crests under it */
+  .menu-btn{justify-content:flex-start;padding-left:7px;transition:border-radius .2s,border-color .2s}
   .top::before{transition:bottom .2s}
   .last{top:calc((var(--hh) + 44px)/2)}
   html:not(.held) body:not(.menu-open) .last{border-top:0;border-top-left-radius:0;border-top-right-radius:0}

@@ -56,7 +56,8 @@ export const content = {
 			cta: 'Contact',
 			// the club's last match at the top of the first page (src/content/match.json, written by match/sync.mjs)
 			last: 'Last match',
-			locale: 'en-GB',
+			// American order in English (Dec 9; December 9, 2026)
+			locale: 'en-US',
 			alt: 'Ivan Bošković speaking at a press conference',
 		},
 		facts: [
