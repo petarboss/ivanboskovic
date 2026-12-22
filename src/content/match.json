@@ -1,0 +1,13 @@
+{
+	"date": "2026-12-09",
+	"home": {
+		"name": "Surkhon Termez",
+		"goals": 0,
+		"club": false
+	},
+	"away": {
+		"name": "Bunyodkor",
+		"goals": 2,
+		"club": true
+	}
+}

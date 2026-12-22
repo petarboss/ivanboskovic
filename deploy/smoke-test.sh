@@ -37,6 +37,7 @@ done
 check "English page is marked as English"     "1" "$(body / | grep -c '<html lang="en"')"
 check "Russian page is marked as Russian"     "1" "$(body /ru/ | grep -c '<html lang="ru"')"
 check "Montenegrin page is marked as such"    "1" "$(body /mne/ | grep -c '<html lang="cnr"')"
+check "last match is on the first page"      "1" "$(body / | grep -c '<div class="last"')"
 
 # the Content-Security-Policy forbids inline styles and scripts, so the pages must not contain any
 inline=0

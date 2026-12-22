@@ -145,7 +145,11 @@ h1 span{display:block}
    button under it */
 .hero-copy h1{margin-left:-.04em}
 .lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
-.hero-copy .btn{margin-top:calc(var(--u)*2.2)}
+/* the button, and beside it the club's last match: the date over the two clubs and the score; the club in the accent colour */
+.cta{display:flex;align-items:center;gap:calc(var(--u)*2.4);margin-top:calc(var(--u)*2.2)}
+.last .score{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.5em;font-weight:600;font-size:var(--fs-s)}
+.last .score b{font-family:var(--display);font-weight:800;font-size:1.5em;line-height:1}
+.last .us{color:var(--accent)}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
 .facts>div{padding:calc(var(--u)*1.5) calc(var(--u)*1.2) calc(var(--u)*1.7) calc(var(--u)*2.2);border-left:1px solid var(--line)}
 .facts>div:first-child{padding-left:var(--gut);border-left:0}
@@ -339,7 +343,8 @@ form .btn{align-self:flex-start}
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
   .hero-shade{display:none}
   .hero-copy{max-width:none;width:100%}
-  .hero-copy .btn{width:100%;margin-top:16px}
+  .cta{flex-direction:column;align-items:stretch;gap:10px;margin-top:16px}
+  .hero-copy .btn{width:100%}
   .lede{margin-top:12px;font-size:calc(var(--fs)*1.06)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .facts>div,.facts>div:first-child,.facts>div:last-child{padding:10px 12px 11px var(--gut);border-left:0;border-top:1px solid var(--line)}

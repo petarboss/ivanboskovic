@@ -1,13 +1,16 @@
 ---
-// Page 1: the role line over the name, two sentences, button; the four key facts in a low strip under the photo.
+// Page 1: the role line over the name, two sentences, the button with the club's last match beside it (under it
+// on phones); the four key facts in a low strip under the photo.
 // The photo is placed so that no text ever lies over the face: on desktop it stands on the right, clear of
 // the text column; on phones it sits above the text, its chin ending just over the first line.
 import { Picture } from 'astro:assets';
 import { t, plain } from '../lib/typo.js';
 import photo from '../assets/img/hero.jpg';
 import Role from './Role.astro';
+import match from '../content/match.json';
 const { c, lang } = Astro.props;
 const h = c.hero;
+const day = new Intl.DateTimeFormat(h.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${match.date}T00:00:00Z`));
 ---
 
 <section class="page" id="top" data-nav="top">
@@ -20,7 +23,17 @@ const h = c.hero;
 			<Role c={c} lang={lang} />
 			<h1 class="d">{h.name.map((part) => <span>{part}</span>)}</h1>
 			<p class="lede tx"><span class="ln" set:html={t(h.lede[0], lang)} /><span class="ln lg" set:html={t(h.lede[1], lang)} /></p>
-			<a class="btn" href="#contact">{h.cta}</a>
+			<div class="cta">
+				<a class="btn" href="#contact">{h.cta}</a>
+				<div class="last">
+					<p class="m xs">{h.last} · {day}</p>
+					<p class="score">
+						<span class:list={{ us: match.home.club }}>{match.home.name}</span>
+						<b>{match.home.goals}:{match.away.goals}</b>
+						<span class:list={{ us: match.away.club }}>{match.away.name}</span>
+					</p>
+				</div>
+			</div>
 		</div>
 	</div>
 	<div class="facts">

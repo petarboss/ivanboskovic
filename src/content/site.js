@@ -54,6 +54,9 @@ export const content = {
 				'Eight years on the touchline in Uzbekistan, Thailand and~Montenegro.',
 			],
 			cta: 'Contact',
+			// the club's last match under the button (src/content/match.json, refreshed once a day by match/sync.mjs)
+			last: 'Last match',
+			locale: 'en-GB',
 			alt: 'Ivan Bošković speaking at a press conference',
 		},
 		facts: [
@@ -194,6 +197,8 @@ export const content = {
 				'Восемь лет на тренерском мостике в Узбекистане, Таиланде и~Черногории.',
 			],
 			cta: 'Контакты',
+			last: 'Последний матч',
+			locale: 'ru',
 			alt: 'Иван Бошкович на пресс-конференции',
 		},
 		facts: [
@@ -331,6 +336,8 @@ export const content = {
 				'Osam godina na klupi u Uzbekistanu, na Tajlandu i~u~Crnoj~Gori.',
 			],
 			cta: 'Kontakt',
+			last: 'Posljednja utakmica',
+			locale: 'sr-Latn-ME',
 			alt: 'Ivan Bošković na konferenciji za medije',
 		},
 		facts: [

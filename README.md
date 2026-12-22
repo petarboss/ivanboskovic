@@ -36,6 +36,7 @@ Stare adrese GoDaddy sajta (`/about`, `/contact`, `/privacy-policy`) preusmjerav
 | `public/fonts/` | fontovi (Sofia Sans Extra Condensed, Golos Text), služe se sa samog sajta |
 | `deploy/` | Dockerfile, nginx konfiguracija, skripta za provjeru |
 | `worker/` | slanje poruka iz kontakt forme (Cloudflare Worker; ne ulazi u sliku sajta) |
+| `match/` | posljednja utakmica kluba za prvu stranicu (vidi „Posljednja utakmica“) |
 | `cloudflare/` | isti sajt kako ga servira Cloudflare (Worker sa statičkim fajlovima), vidi „Cloudflare“ |
 | `docker-compose.yml` | oba kontejnera i njihove mreže |
 | `.env` | token tunela (pravi se na serveru, nije u gitu ni u slici); uzorak je `.env.example` |
@@ -73,6 +74,10 @@ Fotografije sa terena nemaju okvir: osoba ostaje osvijetljena, a sve oko nje pre
 **Kako su sadašnje fotografije obrađene** (izvornici nijesu u projektu): sve su uvećane dva puta i izoštrene. Na `hero.jpg` je zid sa logotipima iza Ivana potamnjen i približen boji sajta, a on sam nije diran. Na `portrait.jpg` je crveni dres prebojen u plavo, a bijela pozadina zamijenjena tamnom. `contact.jpg` i `honours-1.jpg` su produženi preko ivice izvornog kadra (trava dolje, tama gore), da kadar ne završava uz samu osobu. Na `contact.jpg` su popravljeni kontrast i boje. `honours-1.jpg` nosi oznaku championat.asia u donjem desnom uglu; oznaka nije uklanjana. Na računaru se vidi, a na telefonu je kadar uži pa ostaje van njega.
 
 **Znakovi profila** na posljednjem ekranu su u `src/assets/icons/`: `transfermarkt.svg` je zvanični logo Transfermarkta sveden na jednu boju (natpis bez okvira), a `instagram.svg` je znak Instagrama iz zbirke Simple Icons. Oba su zaštićeni znakovi svojih vlasnika i ovdje služe samo kao veze ka profilima. Boju uzimaju od teksta (`fill:currentColor`).
+
+## Posljednja utakmica
+
+Na prvoj stranici, pored dugmeta (na telefonu ispod njega), stoji posljednja odigrana utakmica Bunyodkora: datum, oba kluba i rezultat, Bunyodkor u žutoj boji. Podatak se uzima sa TheSportsDB-a (besplatni javni ključ) skriptom `match/sync.mjs`, koja ga upisuje u `src/content/match.json`; izgradnja ga stavlja u samu stranicu, pa ga svi posjetioci vide isto i niko od njih ništa ne pokreće. Na GitHub-u se to radi pri svakoj objavi i jednom dnevno, u 6 ujutru po podgoričkom vremenu (raspored GitHub pokreće sa podrazumijevane grane, `main`). Ako TheSportsDB tog dana ne odgovori, ništa se ne objavljuje i ostaje prethodno stanje. Za drugi klub mijenjaju se brojevi kluba i lige na vrhu skripte.
 
 ## Ikonica sajta
 

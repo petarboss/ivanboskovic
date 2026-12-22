@@ -1,12 +1,16 @@
-# Publishes the site at dev.ivanboskovic.com on every push to the branch dev. The site is built the same way as on
-# the server (deploy/Dockerfile) and Cloudflare gets the files of that image (cloudflare/prepare.sh); then the
-# site is checked at its public address (deploy/smoke-test.sh).
-# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# Publishes the site at dev.ivanboskovic.com on every push to the branch dev, and once a day, so that the club's last
+# match on the first page stays current. The match is taken first (match/sync.mjs); then the site is built the same
+# way as on the server (deploy/Dockerfile), Cloudflare gets the files of that image (cloudflare/prepare.sh), and
+# the site is checked at its public address (deploy/smoke-test.sh). If the match cannot be taken, nothing is
+# published. Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 name: dev.ivanboskovic.com
 
 on:
   push:
     branches: [dev]
+  # every morning at 06:00 in Podgorica (05:00 UTC); GitHub runs this from the default branch, and it publishes dev
+  schedule:
+    - cron: '0 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +27,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+
+      - name: Take the club's last match
+        run: node match/sync.mjs
 
       - name: Build the site
         run: docker build -q -f deploy/Dockerfile -t ivanboskovic-site:ci .
