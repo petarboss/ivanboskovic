@@ -499,9 +499,9 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
 ::view-transition-old(*.tx),::view-transition-new(*.tx){height:100%;object-fit:none;object-position:left top}
 ::view-transition-old(*.tx){animation:vt-out .2s cubic-bezier(.4,0,1,1) both}
 ::view-transition-new(*.tx){animation:vt-in .46s cubic-bezier(.2,.8,.2,1) .1s both}
-@keyframes vt-out{to{opacity:0;filter:blur(4px)}}
-@keyframes vt-in{from{opacity:0;filter:blur(4px);transform:translateY(4px)}}
-/* a text that stays the same is the new one at once */
+@keyframes vt-out{to{opacity:0;filter:blur(3px)}}
+@keyframes vt-in{0%{opacity:0;filter:blur(3px);transform:translateY(4px)}55%{filter:blur(0)}100%{opacity:1;filter:none;transform:none}}
+/* a text (or a frame, a dot) that stays the same is the new one at once, gliding if its place has changed */
 ::view-transition-old(*.same){animation:none;opacity:0}
 ::view-transition-new(*.same){animation:none}
 .lang a[aria-current]{view-transition-name:lang-on}

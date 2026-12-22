@@ -456,17 +456,18 @@ if (card) {
 	addEventListener('resize', refit);
 }
 
-// Changing language the way an iPhone changes a screen (see @view-transition in the styles): each text on the screen
-// gets a name of its own from its place in the page, which is the same in every language, so the browser pairs the
-// old text with the new one. On the new page a text that has not changed is marked "same" (it stays still), one with a
-// frame or a background of its own "box" (it changes together with its frame), any other "tx" (it softens away and
-// the new one comes up). Only texts wholly on the screen are named (a named text is drawn over everything).
+// Changing language the way an iPhone changes a screen (see @view-transition in the styles): each text on the screen,
+// and each thing drawn of its own (a frame, a background, a dot of the career line), gets a name from its place in the
+// page, which is the same in every language, so the browser pairs the old one with the new one and moves it to its
+// new place. On the new page what has kept its text and size is marked "same" (it is simply there), what has kept its
+// text but not its size, or has a frame or background of its own, "box" (it changes size together with its frame),
+// any other text "tx" (it softens away and the new one comes up). Only what is wholly on the screen is named (a named
+// thing is drawn over everything).
 const SAID = 'vt-texts';
 let named = [];
-const own = (el) => {
-	const s = getComputedStyle(el);
-	return parseFloat(s.borderTopWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none';
-};
+const own = (s) => parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderBottomWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none';
+const drawn = (el) =>
+	own(getComputedStyle(el)) || ['::before', '::after'].some((p) => !['none', 'normal'].includes(getComputedStyle(el, p).content));
 function unname() {
 	named.forEach((el) => {
 		el.style.removeProperty('view-transition-name');
@@ -488,11 +489,12 @@ function nameTexts(old) {
 	const pick = (el, name) => {
 		if (el.matches('.lang, svg, img, picture, script, style') || (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) return;
 		if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return found.push([el, name]);
+		if (drawn(el)) found.push([el, name]);
 		[...el.children].forEach((child, i) => pick(child, `${name}-${i}`));
 	};
 	document.querySelectorAll('.top, #pages > .page').forEach((box) => {
 		const from = found.length;
-		pick(box, `vt-${box.id || 'head'}`);
+		[...box.children].forEach((child, i) => pick(child, `vt-${box.id || 'head'}-${i}`));
 		const top = box.style.getPropertyValue('--y') ? head : 0; // a page moved up runs under the header
 		found.splice(from, found.length - from, ...found.slice(from).filter(([el]) => {
 			const r = el.getBoundingClientRect();
@@ -501,10 +503,16 @@ function nameTexts(old) {
 	});
 	const now = {};
 	found.forEach(([el, name]) => {
+		const r = el.getBoundingClientRect();
+		const was = before[name];
 		const text = el.textContent.trim();
-		now[name] = text;
+		const kept = was && was[0] === text;
+		now[name] = [text, r.width, r.height];
 		el.style.setProperty('view-transition-name', name);
-		el.style.setProperty('view-transition-class', before[name] === text ? 'same' : own(el) ? 'box' : 'tx');
+		el.style.setProperty(
+			'view-transition-class',
+			kept && Math.abs(was[1] - r.width) < 0.5 && Math.abs(was[2] - r.height) < 0.5 ? 'same' : kept || own(getComputedStyle(el)) ? 'box' : 'tx',
+		);
 		named.push(el);
 	});
 	if (old) {
