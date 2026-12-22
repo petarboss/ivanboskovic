@@ -375,7 +375,7 @@ form .btn{align-self:flex-start}
   .menu-btn{min-width:6.6em;justify-content:center}
   .last{top:calc(var(--hh) + 12px);display:block;width:calc(var(--fs)*6.6);padding:3px 9px 3px 8px}
   .last .xs{display:block;padding:0;border:0;line-height:1.3}
-  .last .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .last .lb{display:none}
   .last img,.last .nocrest{width:18px;height:18px}
   .last .side{gap:7px;font-size:calc(var(--fs-s)*.94);letter-spacing:.03em}
   .last .t{padding-right:6px}
@@ -485,5 +485,5 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
   .doc .in{padding-top:calc(var(--hh) + 16px)}
 }
 
-/* a low screen, where the card has its own line: its label shown in full */
-@media (max-height:540px){.last .lb{position:static;width:auto;height:auto;overflow:visible;clip-path:none}}
+/* a low screen, where the card has its own line: its label shown again (a phone hides it, the card keeps it as its name) */
+@media (max-height:540px){.last .lb{display:inline}}
