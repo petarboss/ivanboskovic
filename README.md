@@ -77,7 +77,7 @@ Fotografije sa terena nemaju okvir: osoba ostaje osvijetljena, a sve oko nje pre
 
 ## Posljednja utakmica
 
-Na prvoj stranici, pored dugmeta (na telefonu ispod njega), stoji posljednja odigrana utakmica Bunyodkora: datum, oba kluba i rezultat, Bunyodkor u žutoj boji. Podatak se uzima sa TheSportsDB-a (besplatni javni ključ) skriptom `match/sync.mjs`, koja ga upisuje u `src/content/match.json`; izgradnja ga stavlja u samu stranicu, pa ga svi posjetioci vide isto i niko od njih ništa ne pokreće. Na GitHub-u se to radi pri svakoj objavi i jednom dnevno, u 6 ujutru po podgoričkom vremenu (raspored GitHub pokreće sa podrazumijevane grane, `main`). Ako TheSportsDB tog dana ne odgovori, ništa se ne objavljuje i ostaje prethodno stanje. Za drugi klub mijenjaju se brojevi kluba i lige na vrhu skripte.
+Na prvoj stranici, iznad reda „Head coach | FC Bunyodkor“ i poravnata sa njim po lijevoj ivici, stoji posljednja odigrana utakmica Bunyodkora: datum, oba kluba i rezultat, Bunyodkor u žutoj boji. Podatak se uzima sa TheSportsDB-a (besplatni javni ključ) skriptom `match/sync.mjs`, koja ga upisuje u `src/content/match.json`; izgradnja ga stavlja u samu stranicu, pa ga svi posjetioci vide isto i niko od njih ništa ne pokreće. Na GitHub-u se to radi pri svakoj objavi i jednom dnevno, u 6 ujutru po podgoričkom vremenu (raspored GitHub pokreće sa podrazumijevane grane, `main`). Ako TheSportsDB tog dana ne odgovori, ništa se ne objavljuje i ostaje prethodno stanje. Za drugi klub mijenjaju se brojevi kluba i lige na vrhu skripte.
 
 ## Ikonica sajta
 
