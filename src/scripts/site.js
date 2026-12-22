@@ -450,7 +450,8 @@ if (card) {
 		cancelAnimationFrame(frame);
 		frame = requestAnimationFrame(fitCard);
 	};
-	refit();
+	fitCard();
+	root.classList.add('card-ready');
 	document.fonts?.ready.then(refit);
 	addEventListener('resize', refit);
 }

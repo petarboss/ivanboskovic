@@ -78,6 +78,7 @@ check "script type"                           "javascript" "$(header "$js" Conte
 check "pages are always revalidated"          "no-cache" "$(header / Cache-Control)"
 check "build files are cached for a year"     "public, max-age=31536000, immutable" "$(header "$css" Cache-Control)"
 check "fonts are cached for a year"           "public, max-age=31536000, immutable" "$(header /fonts/golos-text-latin-400-normal.woff2 Cache-Control)"
+check "club crests are cached for a week"      "public, max-age=604800" "$(header /crests/139386.png Cache-Control)"
 
 csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 check "Content-Security-Policy on pages"      "$csp" "$(header / Content-Security-Policy)"
