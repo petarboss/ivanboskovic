@@ -41,7 +41,7 @@ const shots = [
 		{
 			shots.map((s) => (
 				<figure class:list={['shot', s.area]}>
-					<Picture src={s.src} alt={s.alt} formats={['avif', 'webp']} widths={[480, 800, 1200, s.src.width]} sizes={s.sizes} loading="lazy" />
+					<Picture src={s.src} alt={s.alt} formats={['avif', 'webp']} widths={[480, 800, 1200, s.src.width]} sizes={s.sizes} loading="eager" decoding="auto" />
 				</figure>
 			))
 		}

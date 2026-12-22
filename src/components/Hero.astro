@@ -24,7 +24,7 @@ const named = (name) => h.clubs?.[name.toLowerCase().replace(/^(fc|fk|pfc|pfk)\s
 <section class="page" id="top" data-nav="top">
 	<div class="hero-main">
 		<div class="hero-pic">
-			<Picture src={photo} alt={h.alt} class="hero-img" formats={['avif', 'webp']} widths={[640, 960, 1280, 1920, photo.width]} sizes="(max-width: 860px) 130vw, 75vw" loading="eager" fetchpriority="high" />
+			<Picture src={photo} alt={h.alt} class="hero-img" formats={['avif', 'webp']} widths={[640, 960, 1280, 1920, photo.width]} sizes="(max-width: 860px) 130vw, 75vw" loading="eager" fetchpriority="high" decoding="sync" />
 		</div>
 		<div class="hero-shade" aria-hidden="true"></div>
 		<div class="hero-copy">
