@@ -103,11 +103,9 @@ h2{font-size:var(--h2);text-wrap:balance}
    moved up), the header gets a shade of the page colour that thins out downwards */
 .top::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(20,26,38,.95) 0,rgba(20,26,38,.88) calc(100% - 24px),rgba(20,26,38,0) 100%)}
 html.plain .top::before{opacity:1}
-/* the section links in capitals, a little smaller and spaced, so that they take about the room they took before */
-.links{display:flex;gap:clamp(16px,calc(var(--u)*2.3),40px);font-size:clamp(13px,calc(var(--u)*1),16px);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+/* the section links in capitals, in the tall face of the headings */
+.links{display:flex;gap:clamp(16px,calc(var(--u)*2.3),40px);font-family:var(--display);font-size:clamp(17px,calc(var(--u)*1.4),22px);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .links a{padding-block:10px;transition:color .16s}
-/* on a narrow desktop screen the capitals smaller and closer, so that the links stay on one line */
-@media (max-width:1199px){.links{gap:14px;font-size:12px;letter-spacing:.03em}}
 .links a:hover,.links a[aria-current]{color:var(--accent)}
 /* The frame of the switch, then a thin band of the page, then the chosen language as a white button inside it; as
    high as the Menu button. The languages that can be chosen answer the pointer the same way the section links do. */
