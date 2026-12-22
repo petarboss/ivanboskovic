@@ -106,6 +106,8 @@ html.plain .top::before{opacity:1}
 /* the section links in capitals, a little smaller and spaced, so that they take about the room they took before */
 .links{display:flex;gap:clamp(16px,calc(var(--u)*2.3),40px);font-size:clamp(13px,calc(var(--u)*1),16px);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
 .links a{padding-block:10px;transition:color .16s}
+/* on a narrow desktop screen the capitals smaller and closer, so that the links stay on one line */
+@media (max-width:1199px){.links{gap:14px;font-size:12px;letter-spacing:.03em}}
 .links a:hover,.links a[aria-current]{color:var(--accent)}
 /* The frame of the switch, then a thin band of the page, then the chosen language as a white button inside it; as
    high as the Menu button. The languages that can be chosen answer the pointer the same way the section links do. */
