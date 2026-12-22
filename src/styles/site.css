@@ -146,12 +146,18 @@ h1 span{display:block}
 .hero-copy h1{margin-left:-.04em}
 .lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
 .hero-copy .btn{margin-top:calc(var(--u)*2.2)}
-/* the club's last match over the role line, on its left edge: the date over the two clubs and the score, the club in
-   the accent colour; out of the flow, so the text below stays where it was without it */
-.last{position:absolute;left:0;bottom:calc(100% + var(--u)*2.2);width:max-content}
-.last .score{display:flex;align-items:baseline;column-gap:.5em;margin-top:2px;font-weight:600;font-size:var(--fs-s)}
-.last .score b{font-family:var(--display);font-weight:800;font-size:1.5em;line-height:1}
-.last .us{color:var(--accent)}
+/* the club's last match over the role line, its card on the text's left edge: the date over the two clubs, each with
+   its crest and goals; the club in the accent colour, the goals of the side that lost dimmed. Out of the flow, so the
+   text below stays where it was without it */
+.last{position:absolute;left:0;bottom:calc(100% + var(--u)*2.2);width:max-content;min-width:15.5em;padding:10px 16px 8px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(20,26,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.last .xs{margin-bottom:4px}
+.last .side{display:flex;align-items:center;gap:10px;padding-block:4px;font-weight:600;font-size:var(--fs-s)}
+.last .side+.side{border-top:1px solid var(--line)}
+.last img,.last .nocrest{flex:none;width:26px;height:26px;object-fit:contain}
+.last .t{flex:1;padding-right:18px;white-space:nowrap}
+.last b{font-family:var(--display);font-weight:800;font-size:1.4em;line-height:1}
+.last .us .t{color:var(--accent)}
+.last .lost b{color:var(--dusk)}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
 .facts>div{padding:calc(var(--u)*1.5) calc(var(--u)*1.2) calc(var(--u)*1.7) calc(var(--u)*2.2);border-left:1px solid var(--line)}
 .facts>div:first-child{padding-left:var(--gut);border-left:0}
@@ -348,12 +354,16 @@ form .btn{align-self:flex-start}
   .hero-shade{display:none}
   .hero-copy{max-width:none;width:100%}
   .hero-copy .btn{width:100%;margin-top:16px}
-  .last{bottom:calc(100% + 12px)}
-  .last .score{display:grid;grid-template-columns:max-content max-content;column-gap:14px;row-gap:1px}
-  .last .sc{display:contents}
-  .last .c{display:none}
-  .last .t1{grid-area:1/1}.last .g1{grid-area:1/2}.last .t2{grid-area:2/1}.last .g2{grid-area:2/2}
-  .last .score b{font-size:1.3em;line-height:1.05}
+  /* the match at the top, under the menu: its card belongs to the first page, not to the text (the photo is put
+     behind the text so that the text needs no position of its own) */
+  .hero-main{isolation:isolate}
+  .hero-pic{z-index:-1}
+  .hero-copy{position:static}
+  .last{top:calc(var(--hh) + 2px);bottom:auto;left:var(--gut);min-width:0;padding:7px 12px 6px 10px}
+  .last .side{gap:8px;padding-block:3px;font-size:calc(var(--fs-s)*.94)}
+  .last img,.last .nocrest{width:22px;height:22px}
+  .last .t{padding-right:14px}
+  .last b{font-size:1.3em}
   .lede{margin-top:12px;font-size:calc(var(--fs)*1.06)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .facts>div,.facts>div:first-child,.facts>div:last-child{padding:10px 12px 11px var(--gut);border-left:0;border-top:1px solid var(--line)}

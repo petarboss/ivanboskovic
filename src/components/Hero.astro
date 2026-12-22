@@ -1,8 +1,8 @@
 ---
 // Page 1: the club's last match over the role line, the role line over the name, two sentences, button; the four key
 // facts in a low strip under the photo. The match stands in the free space above the text, so that it moves nothing;
-// on phones, where that space is the photo, it is narrower (the two clubs one under the other, the date short), so
-// that it stays clear of the face.
+// on phones it stands at the top, under the menu, clear of the face. Each club with its crest and its goals, one under
+// the other; the club in the accent colour, the goals of the side that lost dimmed.
 // The photo is placed so that no text ever lies over the face: on desktop it stands on the right, clear of
 // the text column; on phones it sits above the text, its chin ending just over the first line.
 import { Picture } from 'astro:assets';
@@ -26,11 +26,18 @@ const dayShort = new Intl.DateTimeFormat(h.locale, { day: '2-digit', month: '2-d
 		<div class="hero-copy">
 			<div class="last">
 				<p class="m xs">{h.last} · <span class="lg">{day}</span><span class="sm">{dayShort}</span></p>
-				<p class="score">
-					<span class:list={['t1', { us: match.home.club }]}>{match.home.name}</span>
-					<b class="sc"><span class="g1">{match.home.goals}</span><span class="c">:</span><span class="g2">{match.away.goals}</span></b>
-					<span class:list={['t2', { us: match.away.club }]}>{match.away.name}</span>
-				</p>
+				{
+					[match.home, match.away].map((side, i) => {
+						const other = i ? match.home : match.away;
+						return (
+							<p class:list={['side', { us: side.club, lost: side.goals < other.goals }]}>
+								{side.crest ? <img src={side.crest} alt="" width="100" height="100" /> : <span class="nocrest" />}
+								<span class="t">{side.name}</span>
+								<b>{side.goals}</b>
+							</p>
+						);
+					})
+				}
 			</div>
 			<Role c={c} lang={lang} />
 			<h1 class="d">{h.name.map((part) => <span>{part}</span>)}</h1>

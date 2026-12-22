@@ -3,11 +3,13 @@
 	"home": {
 		"name": "Surkhon Termez",
 		"goals": 0,
-		"club": false
+		"club": false,
+		"crest": "/crests/139381.png"
 	},
 	"away": {
 		"name": "Bunyodkor",
 		"goals": 2,
-		"club": true
+		"club": true,
+		"crest": "/crests/139386.png"
 	}
 }
