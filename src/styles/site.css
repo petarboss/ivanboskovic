@@ -348,7 +348,12 @@ form .btn{align-self:flex-start}
   .hero-shade{display:none}
   .hero-copy{max-width:none;width:100%}
   .hero-copy .btn{width:100%;margin-top:16px}
-  .last{bottom:calc(100% + 14px)}
+  .last{bottom:calc(100% + 12px)}
+  .last .score{display:grid;grid-template-columns:max-content max-content;column-gap:14px;row-gap:1px}
+  .last .sc{display:contents}
+  .last .c{display:none}
+  .last .t1{grid-area:1/1}.last .g1{grid-area:1/2}.last .t2{grid-area:2/1}.last .g2{grid-area:2/2}
+  .last .score b,.last .sc span{font-family:var(--display);font-weight:800;font-size:1.3em;line-height:1.05}
   .lede{margin-top:12px;font-size:calc(var(--fs)*1.06)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .facts>div,.facts>div:first-child,.facts>div:last-child{padding:10px 12px 11px var(--gut);border-left:0;border-top:1px solid var(--line)}

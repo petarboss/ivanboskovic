@@ -1,6 +1,8 @@
 ---
 // Page 1: the club's last match over the role line, the role line over the name, two sentences, button; the four key
-// facts in a low strip under the photo. The match stands in the free space above the text, so that it moves nothing.
+// facts in a low strip under the photo. The match stands in the free space above the text, so that it moves nothing;
+// on phones, where that space is the photo, it is narrower (the two clubs one under the other, the date short), so
+// that it stays clear of the face.
 // The photo is placed so that no text ever lies over the face: on desktop it stands on the right, clear of
 // the text column; on phones it sits above the text, its chin ending just over the first line.
 import { Picture } from 'astro:assets';
@@ -10,7 +12,9 @@ import Role from './Role.astro';
 import match from '../content/match.json';
 const { c, lang } = Astro.props;
 const h = c.hero;
-const day = new Intl.DateTimeFormat(h.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${match.date}T00:00:00Z`));
+const played = new Date(`${match.date}T00:00:00Z`);
+const day = new Intl.DateTimeFormat(h.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(played);
+const dayShort = new Intl.DateTimeFormat(h.locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(played);
 ---
 
 <section class="page" id="top" data-nav="top">
@@ -21,11 +25,11 @@ const day = new Intl.DateTimeFormat(h.locale, { day: 'numeric', month: 'long', y
 		<div class="hero-shade" aria-hidden="true"></div>
 		<div class="hero-copy">
 			<div class="last">
-				<p class="m xs">{h.last} · {day}</p>
+				<p class="m xs">{h.last} · <span class="lg">{day}</span><span class="sm">{dayShort}</span></p>
 				<p class="score">
-					<span class:list={{ us: match.home.club }}>{match.home.name}</span>
-					<b>{match.home.goals}:{match.away.goals}</b>
-					<span class:list={{ us: match.away.club }}>{match.away.name}</span>
+					<span class:list={['t1', { us: match.home.club }]}>{match.home.name}</span>
+					<b class="sc"><span class="g1">{match.home.goals}</span><span class="c">:</span><span class="g2">{match.away.goals}</span></b>
+					<span class:list={['t2', { us: match.away.club }]}>{match.away.name}</span>
 				</p>
 			</div>
 			<Role c={c} lang={lang} />
