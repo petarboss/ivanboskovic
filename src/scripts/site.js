@@ -402,8 +402,8 @@ function fitCard() {
 
 // Phones: the boxes of the text on the first page are of the same size in every language (data-fit and --fit in the
 // styles), so that the photo and the facts under it stand where they stand in any language. The letters of a box they
-// would run out of are made smaller, those of all boxes of the same name alike: a row too long by its width, a text
-// that would take more lines than its box holds by a few hundredths at a time.
+// would run out of are made smaller, those of all boxes of the same name alike: a row (white-space:nowrap) too long
+// by its width, a text that would take more lines than its box holds by a few hundredths at a time.
 const fitted = [...document.querySelectorAll('[data-fit]')];
 function fit() {
 	const scale = {};
@@ -412,7 +412,8 @@ function fit() {
 	for (let round = 0; round < 12; round++) {
 		const need = {};
 		fitted.forEach((el) => {
-			const r = el.scrollHeight > el.clientHeight + 1 ? 0.96 : el.clientWidth / el.scrollWidth;
+			const wraps = getComputedStyle(el).whiteSpace !== 'nowrap';
+			const r = wraps ? (el.scrollHeight > el.clientHeight + 1 ? 0.96 : 1) : el.clientWidth / el.scrollWidth;
 			need[el.dataset.fit] = Math.min(need[el.dataset.fit] ?? 1, r);
 		});
 		const short = Object.keys(need).filter((k) => need[k] < 1);
