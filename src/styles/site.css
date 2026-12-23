@@ -422,14 +422,13 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .last img,.last .nocrest{width:calc(18*var(--z));height:calc(18*var(--z))}
   .last .side{gap:calc(7*var(--z));font-size:min(calc(var(--fs-s)*.94),3.52vw);letter-spacing:.03em}
   .last .t{padding-right:calc(6*var(--z))}
-  .hero-copy h1{font-size:calc(var(--h1)*var(--fit,1));line-height:calc(var(--h1)*.86)}
-  .hero-copy h1 span{white-space:nowrap}
+  .hero-copy h1{font-size:calc(var(--h1)*var(--fit,1));line-height:calc(var(--h1)*.86);white-space:nowrap}
   .lede{--lf:calc(var(--fs)*1.06*(1 - .12*var(--squeeze,0)));margin-top:calc(12px - 4px*var(--squeeze,0));font-size:calc(var(--lf)*var(--fit,1));line-height:calc(var(--lf)*1.5);height:calc(var(--lf)*3)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .facts>div,.facts>div:first-child,.facts>div:last-child{padding:calc(10px - 4px*var(--squeeze,0)) 12px calc(11px - 4px*var(--squeeze,0)) var(--gut);border-left:0;border-top:1px solid var(--line)}
   .facts>div:nth-child(-n+2){border-top:0}
   .facts>div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
-  .facts p{white-space:nowrap}
+  .facts p,.facts .v{white-space:nowrap}
   .facts .xs{font-size:calc(var(--fs-xs)*var(--fit,1));line-height:calc(var(--fs-xs)*1.5)}
   .facts .v{font-size:calc(var(--val)*var(--fit,1));line-height:var(--val)}
   .facts .s{font-size:calc(var(--fs-s)*var(--fit,1));line-height:calc(var(--fs-s)*1.5)}
