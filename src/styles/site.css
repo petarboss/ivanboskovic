@@ -249,6 +249,9 @@ h1 span{display:block}
   --my:linear-gradient(180deg,transparent 0,rgba(0,0,0,.1) calc(var(--t)*.22),rgba(0,0,0,.45) calc(var(--t)*.52),rgba(0,0,0,.86) calc(var(--t)*.82),#000 var(--t),#000 calc(100% - var(--b)),rgba(0,0,0,.86) calc(100% - var(--b)*.82),rgba(0,0,0,.45) calc(100% - var(--b)*.52),rgba(0,0,0,.1) calc(100% - var(--b)*.22),transparent 100%);
   -webkit-mask-image:var(--mx),var(--my);mask-image:var(--mx),var(--my);-webkit-mask-composite:source-in;mask-composite:intersect}
 .shot img,.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* the photos a little quieter in colour, so that grass and shirts do not outshine the accent */
+.shot img{filter:saturate(.8)}
+.portrait img{filter:saturate(.86)}
 .shot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),rgba(var(--shade),0) 30%,rgba(var(--shade),.2) 46%,rgba(var(--shade),.5) 64%,rgba(var(--shade),.76) 82%,rgba(var(--shade),.9) 100%)}
 /* The portrait keeps its studio backdrop: no frame, only slightly rounded corners. */
 .portrait{position:relative;overflow:hidden;border-radius:6px}
