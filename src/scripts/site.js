@@ -21,6 +21,10 @@ const phone = matchMedia('(max-width:860px)');
 const low = matchMedia('(max-height:540px)');
 let current = 0;
 let paged = false;
+let change = null; // a change of language under way (see pagereveal below)
+// Work that can wait (laying out again for letters that arrived, fetching the photos of the other pages) waits for a
+// change of language to end: done in the middle of it, it would hold up its frames, and the change would stop and jump.
+const unhurried = (work) => () => requestAnimationFrame(() => (change ? change.finished.finally(work) : work()));
 
 // highlight the section link and the page dot of the page on screen; keep that page in the language links; the
 // button back to the first page shows on every other page
@@ -408,10 +412,11 @@ function layout() {
 		scroller.style.removeProperty('scroll-behavior');
 	}
 }
+const later = unhurried(layout);
 function queue() {
 	if (queued) return;
 	queued = true;
-	requestAnimationFrame(layout);
+	later();
 }
 const first = indexOfHash(location.hash);
 if (first > 0) current = first;
@@ -419,12 +424,15 @@ layout();
 addEventListener('resize', queue);
 // Once the first page is up, fetch and decode the photos of the other pages, so that no photo has to be
 // decoded while its page is sliding in (that is what makes a first pass through the pages stutter).
-addEventListener('load', () => {
-	document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
-		img.loading = 'eager';
-		if (img.decode) img.decode().catch(() => {});
-	});
-});
+addEventListener(
+	'load',
+	unhurried(() =>
+		document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+			img.loading = 'eager';
+			if (img.decode) img.decode().catch(() => {});
+		}),
+	),
+);
 // letters that arrive later (a font still on its way when the page was laid out) change the size of the text
 document.fonts?.addEventListener('loadingdone', queue);
 
@@ -486,11 +494,12 @@ function fitCard() {
 	}
 }
 if (card) {
-	let frame = 0;
-	const refit = () => {
-		cancelAnimationFrame(frame);
-		frame = requestAnimationFrame(fitCard);
-	};
+	let waiting = false;
+	const fit = unhurried(() => {
+		waiting = false;
+		fitCard();
+	});
+	const refit = () => waiting || ((waiting = true), fit());
 	fitCard();
 	root.classList.add('card-ready');
 	document.fonts?.addEventListener('loadingdone', refit);
@@ -608,7 +617,6 @@ addEventListener('pageswap', (e) => e.viewTransition && nameTexts(true));
 // on the same link or button (another language, Menu) ends the change at once and goes there (a page can change again
 // only once its change is over), and the browser's own click of that tap, where it makes one, is let go. Any other
 // tap (the language just chosen, an empty spot) leaves the change alone.
-let change = null; // the change under way
 let pressed = null; // the link or button a finger went down on while it was under way
 let taken = false; // that tap has been acted on
 const under = (x, y) =>
