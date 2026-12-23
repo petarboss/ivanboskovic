@@ -29,7 +29,7 @@ const links = [
 </nav>
 
 <nav class="dots" aria-label={n.pages}>
-	{links.map(([id, text]) => <a href={`#${id}`} data-dot={id} aria-label={text}></a>)}
+	{links.map(([id, text]) => <a href={`#${id}`} data-to={id} aria-label={text}></a>)}
 </nav>
 
 <a class="home-btn" href="#top" aria-label={n.home}>

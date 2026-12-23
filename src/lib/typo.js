@@ -63,8 +63,7 @@ export function t(source, lang) {
 				return `<span class="nb">${name}${after}</span>`;
 			}
 			// only the very last plain piece of the block ends the block
-			const plain = i === lastPlain ? softHyphens(piece, lang) : softHyphens(piece + ' x', lang).slice(0, -2);
-			return plain;
+			return i === lastPlain ? softHyphens(piece, lang) : softHyphens(piece + ' x', lang).slice(0, -2);
 		})
 		.join('')
 		.replace(/\(\((.+?)\)\)/gu, '<span class="nbw">$1</span>')

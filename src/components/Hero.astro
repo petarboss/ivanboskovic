@@ -14,14 +14,16 @@ const { c, lang } = Astro.props;
 const h = c.hero;
 const played = new Date(`${match.date}T00:00:00Z`);
 const day = new Intl.DateTimeFormat(h.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(played);
+// a club's name without the FC or FK in front of it
+const bare = (name) => name.replace(/^(FC|FK|PFC|PFK)\s+/i, '');
 // on phones a club is shown by the first three letters of its name (SUR, BUN), so that the card is as wide as the Menu button
-const code = (name) => (name.replace(/^(FC|FK|PFC|PFK)\s+/i, '').match(/\p{L}/gu) ?? []).slice(0, 3).join('').toUpperCase();
+const code = (name) => (bare(name).match(/\p{L}/gu) ?? []).slice(0, 3).join('').toUpperCase();
 const dayShort = new Intl.DateTimeFormat(h.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(played);
 // a club's name as this language writes it (h.clubs, by the first word of its name), else as the source gives it
-const named = (name) => h.clubs?.[name.toLowerCase().replace(/^(fc|fk|pfc|pfk)\s+/, '').match(/[a-z']+/)?.[0]?.replace(/'/g, '') ?? ''] ?? name;
+const named = (name) => h.clubs?.[bare(name).toLowerCase().match(/[a-z']+/)?.[0]?.replace(/'/g, '') ?? ''] ?? name;
 ---
 
-<section class="page" id="top" data-nav="top">
+<section class="page" id="top">
 	<div class="hero-main">
 		<div class="hero-pic">
 			<Picture src={photo} alt={h.alt} class="hero-img" formats={['avif', 'webp']} widths={[640, 960, 1280, 1920, photo.width]} sizes="(max-width: 860px) 130vw, 75vw" loading="eager" fetchpriority="high" decoding="sync" />

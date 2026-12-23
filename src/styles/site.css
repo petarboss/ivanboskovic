@@ -39,7 +39,7 @@ img{max-width:100%;display:block}
 picture{display:contents}
 source{display:none}
 a{color:inherit;text-decoration:none}
-p,h1,h2,h3,dl,dd,ol,ul,figure{margin:0}
+p,h1,h2,dl,dd,ol,ul,figure{margin:0}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 a:focus-visible{border-radius:6px}
@@ -61,6 +61,8 @@ a:focus-visible{border-radius:6px}
 #pages::-webkit-scrollbar{display:none}
 .page{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden}
 .panel{background:var(--panel)}
+.in{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:var(--hh) var(--gut) calc(var(--u)*3.2)}
+h2{font-size:var(--h2)}
 
 /* Paged: the pages lie on top of each other and one is shown at a time. The next page slides up over the
    current one, which sinks back a little and dims; going back, the page slides down off the one underneath.
@@ -75,9 +77,9 @@ html.paged .page:not(.panel){background:var(--night)}
 html.paged .page.is-current{transform:none;translate:none;opacity:1;transition-delay:0s}
 html.paged .page.is-before{transform:translate3d(0,-18%,0);translate:0 -82%;opacity:.3}
 html.held .page{transition:none}
-/* plain (a very low window, or a window in which some page does not fit): an ordinary column that the
-   browser scrolls. */
+/* plain (a very low window): an ordinary column that the browser scrolls */
 html.plain #pages{scroll-snap-type:none}
+@media (prefers-reduced-motion:no-preference){html:not(.paged) #pages{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){html.paged .page{transition:none}}
 
 /* Pull to reload (touch): a ring comes down from the top edge with the finger and turns as it comes; --pull
@@ -90,8 +92,6 @@ html.held .pull{transition:none}
 .pull.is-ready::before{opacity:1}
 .pull.is-loading::before{animation:turn .7s linear infinite}
 @keyframes turn{to{transform:rotate(630deg)}}
-.in{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:var(--hh) var(--gut) calc(var(--u)*3.2)}
-h2{font-size:var(--h2);text-wrap:balance}
 
 /* header: sections left, languages right */
 .top{position:fixed;inset:0 0 auto 0;height:var(--hh);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:var(--gut)}
@@ -112,7 +112,7 @@ html.plain .top::before{opacity:1}
 /* a finger on Menu or on a language: only the letters turn yellow, at once */
 .menu-btn:active,.lang a:not([aria-current]):active{color:var(--accent);transition-duration:0s}
 .lang a[aria-current]{background:var(--chalk);color:var(--night)}
-.menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer}
+.menu-btn{display:none;align-items:center;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer}
 .menu{display:none}
 .dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
 .dots a{width:22px;height:22px;display:grid;place-items:center}
@@ -148,6 +148,8 @@ h1 span{display:block}
    button under it */
 .hero-copy h1{margin-left:-.04em}
 .lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
+/* Russian sentences run longer: on wide screens the intro line is a little smaller, so that it still fits one line */
+@media not all and (max-width:860px){html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38))}}
 .hero-copy .btn{margin-top:calc(var(--u)*2.2)}
 /* the club's last match at the top, under the menu, on the text's left edge, framed like the Menu button and as
    see-through as it: the date over the two clubs, each with its crest and goals; the club in the accent colour, the goals of the side that lost dimmed. The card belongs to the
@@ -160,11 +162,12 @@ h1 span{display:block}
 .last .side+.side{border-top:1px solid var(--line)}
 .last img,.last .nocrest{flex:none;width:20px;height:20px;object-fit:contain}
 .last .t{flex:1;padding-right:16px;white-space:nowrap}
-.last b{font-family:var(--display);font-weight:800;font-size:1.25em;line-height:1}
+/* the goals in digits of equal width, so that the two stand exactly one above the other */
+.last b{font-family:var(--display);font-weight:800;font-size:1.25em;line-height:1;font-variant-numeric:tabular-nums}
 .last .us .t{color:var(--accent)}
 .last .lost b{color:var(--dusk)}
 /* desktop, where a short window leaves too little room over the text (src/scripts/site.js): the card at the right
-   edge of the text column, beside the role line (a phone makes room for the card instead) */
+   edge of the text column, beside the role line (a phone makes room for the card or leaves it out) */
 .card-aside .last{left:auto;right:calc(100% - var(--gut) - min(50vw,860px))}
 .card-off .last{display:none}
 /* the card is shown once the script has found its place, so that it never appears first in one place and then in
@@ -177,6 +180,8 @@ h1 span{display:block}
 .facts>div:first-child{padding-left:var(--gut);border-left:0}
 .facts>div:last-child{padding-right:var(--gut)}
 .facts .v{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:var(--val);line-height:1;margin-block:calc(var(--u)*.35) calc(var(--u)*.3)}
+/* the fact that stands out (the award), in the accent colour */
+.facts .acc{color:var(--accent)}
 
 /* 2 coaching career */
 .split{flex-direction:row;align-items:center;justify-content:space-between;gap:calc(var(--u)*6)}
@@ -194,14 +199,14 @@ h1 span{display:block}
 .tl>li{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:var(--yc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:calc(var(--u)*.78) 0 calc(var(--u)*.78) var(--yp)}
 .tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
 .tl>li.now::before{background:var(--accent);border-color:var(--accent)}
-/* written as shown (src/content/site.js): "Now" with a capital N only */
+/* the years as written in src/content/site.js, not in capitals ("Now") */
 .tl .yr{font-family:var(--display);font-weight:700;font-size:calc(var(--yr)*var(--now,1));line-height:1;white-space:nowrap}
 /* the present post stands out: year and club in the accent colour, a step larger than the earlier ones */
 .tl .now{--now:1.14}
 .tl .now .yr,.tl .now .club{color:var(--accent)}
 .tl .club{font-weight:600;font-size:calc(var(--club)*var(--now,1));line-height:1.3}
 /* wide screens: the timeline is the centre of the site and is set large */
-@media (min-width:861px){
+@media not all and (max-width:860px){
   .tl{--yr:clamp(28px,calc(var(--u)*3.5),68px);--club:clamp(19px,calc(var(--u)*1.95),34px);--yc:calc(var(--u)*15.6)}
   .tl>li{padding-block:calc(var(--u)*.6)}
   .tl .m{font-size:clamp(15px,calc(var(--u)*1.26),21px)}
@@ -218,12 +223,11 @@ h1 span{display:block}
    - The shade (::after) is the page colour laid over a photo taken on the pitch. It is clear around the point
      --cx --cy, as far as --rx and --ry reach, and grows denser away from it.
    Text always stands on the plain page colour, never on a photo. */
-.shot{position:relative;overflow:hidden;pointer-events:none;--l:0%;--r:0%;--t:0%;--b:0%;
+.shot{position:relative;overflow:hidden;pointer-events:none;--l:0%;--r:0%;--t:0%;--b:0%;--shade:20,26,38;--cx:50%;--cy:50%;--rx:60%;--ry:60%;
   --mx:linear-gradient(90deg,transparent 0,rgba(0,0,0,.1) calc(var(--l)*.22),rgba(0,0,0,.45) calc(var(--l)*.52),rgba(0,0,0,.86) calc(var(--l)*.82),#000 var(--l),#000 calc(100% - var(--r)),rgba(0,0,0,.86) calc(100% - var(--r)*.82),rgba(0,0,0,.45) calc(100% - var(--r)*.52),rgba(0,0,0,.1) calc(100% - var(--r)*.22),transparent 100%);
   --my:linear-gradient(180deg,transparent 0,rgba(0,0,0,.1) calc(var(--t)*.22),rgba(0,0,0,.45) calc(var(--t)*.52),rgba(0,0,0,.86) calc(var(--t)*.82),#000 var(--t),#000 calc(100% - var(--b)),rgba(0,0,0,.86) calc(100% - var(--b)*.82),rgba(0,0,0,.45) calc(100% - var(--b)*.52),rgba(0,0,0,.1) calc(100% - var(--b)*.22),transparent 100%);
   -webkit-mask-image:var(--mx),var(--my);mask-image:var(--mx),var(--my);-webkit-mask-composite:source-in;mask-composite:intersect}
 .shot img,.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shot{--shade:20,26,38;--cx:50%;--cy:50%;--rx:60%;--ry:60%}
 .shot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),rgba(var(--shade),0) 30%,rgba(var(--shade),.2) 46%,rgba(var(--shade),.5) 64%,rgba(var(--shade),.76) 82%,rgba(var(--shade),.9) 100%)}
 /* The portrait keeps its studio backdrop: no frame, only slightly rounded corners. */
 .portrait{position:relative;overflow:hidden;border-radius:6px}
@@ -237,7 +241,7 @@ h1 span{display:block}
 .box svg *{vector-effect:non-scaling-stroke;stroke:currentColor;stroke-width:1.5px}
 .hon{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center}
 .hon-text{position:relative;z-index:1;container-type:inline-size}
-@media (min-width:861px){
+@media not all and (max-width:860px){
   .hon-text{width:26vw;text-align:center}
   /* 38% of the width each; the height follows the width on tall windows so the crop stays the same */
   .hon .shot{position:absolute;top:50%;width:38vw;height:min(90%,56vw);transform:translateY(-50%);--t:24%;--b:24%}
@@ -251,12 +255,13 @@ h1 span{display:block}
   .hon h2{font-size:min(var(--h2),21cqi)}
   .hon .award .y{font-size:min(var(--award),64cqi)}
   .hon .award .t{font-size:min(calc(var(--award-t)*.8),13.6cqi)}
+  /* Russian sentences run longer: the line under the title a little smaller */
+  html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))}
 }
 .award{margin-top:calc(var(--u)*2.6)}
 .award .y{font-size:var(--award);line-height:.78;color:var(--accent)}
 .award .t{font-size:calc(var(--award-t)*.8);margin-top:calc(var(--u)*1.6)}
 .award .m{margin-top:calc(var(--u)*1.2);font-size:calc(var(--fs)*1.04);font-size:max(14.5px,min(calc(var(--fs)*1.04),4.3cqi))}
-html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))}
 
 /* 4 playing career */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin-top:calc(var(--u)*2.4)}
@@ -276,7 +281,7 @@ html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))
 
 /* 5 career path. Wide screens: the portrait stands left of the text and takes its height from it, so it runs
    from the top of the heading to the foot of the last line. */
-@media (min-width:861px){
+@media not all and (max-width:860px){
   #path .split{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:stretch;align-content:center;column-gap:calc(var(--u)*4.4)}
 }
 .story p{max-width:42em;margin-top:calc(var(--u)*1.2)}
@@ -304,20 +309,20 @@ html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))
 .plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:8px;color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s}
 .plate:hover{color:var(--accent)}
 .contact .foot{z-index:1}
-/* with the form shown: name and e-mail share a row and the button is the one filled element */
-.has-form form{margin-top:calc(var(--u)*1.8);max-width:none;gap:calc(var(--u)*1.1)}
+/* the form (shown only with a mail service connected): name and e-mail share a row and the button is the one filled
+   element; a note under it reports the sending */
+form{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);margin-top:calc(var(--u)*1.8)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
-.has-form input,.has-form textarea{background:rgba(27,35,51,.82)}
-.has-form input:focus-visible,.has-form textarea:focus-visible{outline-offset:0;border-color:var(--accent)}
-.has-form textarea{height:clamp(76px,calc(var(--u)*8),170px)}
-.has-form form .btn{margin-top:calc(var(--u)*.3)}
-.has-form #form-note:empty{display:none}
-form{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);max-width:620px}
 label{display:flex;flex-direction:column;gap:5px;font-size:var(--fs-s)}
-input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:var(--panel);border:1px solid var(--edge);font-size:var(--fs)}
-textarea{padding-block:10px;height:clamp(84px,calc(var(--u)*9),170px);resize:none}
-form .btn{align-self:flex-start}
-#form-note{min-height:1.4em;color:var(--accent)}
+input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs)}
+input:focus-visible,textarea:focus-visible{outline-offset:0;border-color:var(--accent)}
+textarea{padding-block:10px;height:clamp(76px,calc(var(--u)*8),170px);resize:none}
+form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
+#form-note{color:var(--accent)}
+#form-note:empty{display:none}
+#form-note[data-state="failed"]{color:#FF9B8A}
+/* a field for automated submissions only: people never see it */
+.trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 /* foot of the last page: copyright left, credit right */
 .foot{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--u)*1.5);display:flex;align-items:baseline;justify-content:space-between;gap:16px;color:var(--dusk);font-size:var(--fs-xs)}
 /* the name in the credit opens a letter to its maker; the padding only makes it easier to hit with a finger */
@@ -331,16 +336,27 @@ form .btn{align-self:flex-start}
   /* a low screen has no free space over the text: the match takes its own line there */
   .last{position:static;margin-bottom:14px}}
 
+/* privacy and not-found pages: one plain page in the same frame */
+.back{font-weight:500;font-size:clamp(15px,calc(var(--u)*1.14),18px);padding-block:10px;transition:color .16s}
+.back:hover{color:var(--accent)}
+.doc{height:auto;min-height:100%}
+.doc h1{font-size:var(--h2);line-height:.9;margin:0 0 calc(var(--u)*2)}
+.doc p{max-width:42em}
+.doc p+p{margin-top:calc(var(--u)*1.2)}
+
 /* phones */
 @media (max-width:860px){
   :root{--m:min(1vw,.52vh);--u:calc(var(--m)*2.6);--gut:20px;--hh:64px;--rf:clamp(11px,calc((56vw - 20px)/14.5),16px);
     --fs:clamp(15.5px,calc(var(--m)*4.2),18px);--fs-s:clamp(14px,calc(var(--m)*3.75),16.5px);--fs-xs:clamp(12.5px,calc(var(--m)*3.3),14.5px);
-    --h1:clamp(60px,calc(var(--m)*23.5),120px);--h2:clamp(42px,calc(var(--m)*14.5),76px);--val:clamp(19px,calc(var(--m)*5.5),28px);
-    --yr:clamp(22px,calc(var(--m)*7),34px);--club:clamp(16px,calc(var(--m)*4.4),19px);--num:clamp(46px,calc(var(--m)*16),80px);
-    --award:clamp(110px,calc(var(--m)*40),200px);--award-t:clamp(36px,calc(var(--m)*12),60px)}
-  .page{height:auto;min-height:100%}
-  /* held sideways (a low screen): as in any low window, at least as tall as the screen with the browser's bars shown */
-  @media (max-height:540px){.page{min-height:100svh}}
+    --h2:clamp(42px,calc(var(--m)*14.5),76px);--yr:clamp(22px,calc(var(--m)*7),34px);--club:clamp(16px,calc(var(--m)*4.4),19px);
+    --num:clamp(46px,calc(var(--m)*16),80px);--award:clamp(110px,calc(var(--m)*40),200px);--award-t:clamp(36px,calc(var(--m)*12),60px);
+    --h-end:clamp(52px,calc(var(--m)*19),104px);
+    /* below 390px of width the Menu button, the languages, the card, the buttons and the up arrow are made smaller in
+       step with the width: --z is one pixel from 390px up and less below, --fc the letter size of the Menu button and
+       of the card (the body size, without its lower limit); from 390px up everything is as designed */
+    --z:min(1px,calc(100vw / 390));--fc:min(var(--fs),4.2vw)}
+  /* Russian: the role line is longer */
+  html[lang="ru"]{--rf:clamp(11px,calc((56vw - 20px)/17.2),16px)}
   #honours{height:100%}
   /* paged on phones: the pages move as one strip, each directly under the one before it, so nothing covers
      anything and nothing dims. A page may be taller than the screen: --y is how far it has been moved up
@@ -352,22 +368,26 @@ form .btn{align-self:flex-start}
   .links,.dots,.lg{display:none}
   .sm{display:inline}
   .menu-btn{display:inline-flex}
-  .menu{position:fixed;inset:0;z-index:28;background:var(--night);flex-direction:column;justify-content:center;gap:4px;padding:var(--hh) var(--gut) 32px}
-  body.menu-open .menu{display:flex}
-  .menu a{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(40px,calc(var(--m)*13),64px);line-height:1.12;padding-block:4px}
+  /* the menu opens and closes the way iOS changes a text: the section names come up out of a blur on the spring,
+     blurred as much as their letters are large; closing, they soften away upwards. The background is quicker than the
+     names coming and slower than the names going, so that they never stand over the text of the page. A closing menu
+     lets taps through to the page. Browsers without these transitions open and close the menu at once. */
+  .menu{position:fixed;inset:0;z-index:28;background:var(--night);flex-direction:column;justify-content:center;gap:4px;padding:var(--hh) var(--gut) 32px;
+    opacity:0;pointer-events:none;transition:opacity .45s var(--spring),display .45s allow-discrete}
+  body.menu-open .menu{display:flex;opacity:1;pointer-events:auto;transition-duration:.25s}
+  .menu a{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(40px,calc(var(--m)*13),64px);line-height:1.12;padding-block:4px;
+    opacity:0;filter:blur(.18em);transform:translateY(-.1em) scale(.94);transition:opacity .2s var(--spring),filter .2s var(--spring),transform .2s var(--spring)}
   .menu a[aria-current]{color:var(--accent)}
-  /* the menu opens and closes the way iOS changes a text: the section names come up
-     out of a blur on the spring, blurred as much as their letters are large; closing, they soften away upwards. The
-     background is quicker than the names coming and slower than the names going, so that they never stand over the
-     text of the page. A closing menu lets taps through to the page. Browsers without these transitions open and close
-     the menu at once. */
-  .menu{opacity:0;pointer-events:none;transition:opacity .45s var(--spring),display .45s allow-discrete}
-  body.menu-open .menu{opacity:1;pointer-events:auto;transition-duration:.25s}
-  .menu a{opacity:0;filter:blur(.18em);transform:translateY(-.1em) scale(.94);transition:opacity .2s var(--spring),filter .2s var(--spring),transform .2s var(--spring)}
   body.menu-open .menu a{opacity:1;filter:none;transform:none;transition-duration:.7s;transition-delay:.08s}
   @starting-style{
     body.menu-open .menu{opacity:0}
     body.menu-open .menu a{opacity:0;filter:blur(.18em);transform:translateY(.1em) scale(.94)}
+  }
+  /* less motion asked for: the menu only fades */
+  @media (prefers-reduced-motion:reduce){
+    .menu,.menu a,body.menu-open .menu,body.menu-open .menu a{transition-duration:.2s;transition-delay:0s}
+    .menu a,body.menu-open .menu a{filter:none;transform:none}
+    @starting-style{body.menu-open .menu a{filter:none;transform:none}}
   }
   .in{padding-bottom:22px}
   /* first page, as on desktop: text on the left, the face on the right. The role line is one row that ends where
@@ -377,7 +397,7 @@ form .btn{align-self:flex-start}
      how far that foot lies below the photo's own box (role line, gap, one line of the name); the face is 64% of
      the photo's height and its chin 75% down. The photo is never so large that the face would leave the screen
      on the right. */
-  .hero-main{flex-direction:column;align-items:stretch;justify-content:flex-end;padding-bottom:20px}
+  .hero-main{flex-direction:column;align-items:stretch;justify-content:flex-end;padding-bottom:calc(20px - 8px*var(--squeeze,0))}
   .hero-pic{position:relative;inset:auto;flex:1 1 0;min-height:max(96px,var(--card-foot,0px));margin:calc(var(--hh)*-1) calc(var(--gut)*-1) 0;overflow:visible}
   .hero-copy .role{font-size:var(--rf)}
   .hero-img{--O:calc(var(--rf)*1.5 + var(--u)*1.2 + var(--h1)*.86);--H:min(calc((100% + var(--O) - 84px)*1.5625),calc(104vw - 19px));
@@ -387,25 +407,19 @@ form .btn{align-self:flex-start}
   .hero-copy{max-width:none;width:100%}
   .hero-copy .btn{width:100%;margin-top:calc(16px - 6px*var(--squeeze,0))}
   /* the photo reaches at least 8px under the match card (--card-foot, src/scripts/site.js), so the text never runs
-     under the card; a first page that then does not fit is squeezed: the name, the line under it and the facts
-     shrink a little, the gaps close */
+     under the card. A first page taller than the screen is squeezed: the name, the line under it and the facts shrink
+     a little, the gaps close */
   #top{--h1:calc(clamp(60px,calc(var(--m)*23.5),120px)*(1 - .2*var(--squeeze,0)));--val:calc(clamp(19px,calc(var(--m)*5.5),28px)*(1 - .15*var(--squeeze,0)))}
-  .hero-main{padding-bottom:calc(20px - 8px*var(--squeeze,0))}
-  /* the match card under the Menu button and as wide as it, below the header's shade so that its frame is the same
-     all round: the short date over the clubs, each by three letters */
-  /* below 390px of width the Menu button, the languages, the card, the buttons and the up arrow are made smaller in
-     step with the width: --z is one pixel from 390px up and less below, --fc the letter size of the Menu button and
-     of the card (the body size, without its lower limit); from 390px up everything is as designed */
-  :root{--z:min(1px,calc(100vw / 390));--fc:min(var(--fs),4.2vw)}
   .menu-btn{min-width:6.6em;justify-content:center;min-height:calc(44*var(--z));padding:0 calc(14*var(--z)) 0 calc(10*var(--z));gap:calc(10*var(--z));font-size:var(--fc)}
   .menu-btn svg,.home-btn svg{width:calc(20*var(--z));height:calc(20*var(--z))}
   .lang{padding:calc(3*var(--z));font-size:min(clamp(14px,calc(var(--u)*1.05),16px),3.59vw)}
   .lang a{padding:calc(6*var(--z)) calc(12*var(--z));min-height:calc(36*var(--z))}
   .btn{min-height:calc(44*var(--z));padding-inline:calc(20*var(--z));font-size:var(--fc)}
   .home-btn{bottom:calc(14*var(--z) + env(safe-area-inset-bottom,0px));width:calc(42*var(--z));height:calc(42*var(--z));margin-left:calc(-21*var(--z))}
-  .last{top:calc(var(--hh) + 12px);display:block;width:calc(var(--fc)*6.6);padding:calc(3*var(--z)) calc(9*var(--z)) calc(3*var(--z)) calc(8*var(--z))}
+  /* the match card under the Menu button and as wide as it, below the header's shade so that its frame is the same
+     all round: the short date over the clubs, each by three letters */
+  .last{display:block;width:calc(var(--fc)*6.6);padding:calc(3*var(--z)) calc(9*var(--z)) calc(3*var(--z)) calc(8*var(--z))}
   .last .xs{display:block;padding:0;border:0;line-height:1.3;font-size:min(var(--fs-xs),3.3vw)}
-  .last .lb{display:none}
   .last img,.last .nocrest{width:calc(18*var(--z));height:calc(18*var(--z))}
   .last .side{gap:calc(7*var(--z));font-size:min(calc(var(--fs-s)*.94),3.52vw);letter-spacing:.03em}
   .last .t{padding-right:calc(6*var(--z))}
@@ -443,7 +457,7 @@ form .btn{align-self:flex-start}
   .award{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;margin-top:10px}
   .award .y{font-size:calc(var(--award)*.76)}
   .award .t{margin-top:0;font-size:calc(var(--award-t)*.74)}
-  .award .m,html[lang="ru"] .award .m{grid-column:1 / -1;margin-top:10px;font-size:var(--fs-s)}
+  .award .m{grid-column:1 / -1;margin-top:10px;font-size:var(--fs-s)}
   /* the three numbers stand in one column, which every row borrows (subgrid, as in the timeline): it is --nc
      wide, and wider where the longest number needs more (a phone held sideways), so that a number never runs
      into the words beside it */
@@ -467,82 +481,46 @@ form .btn{align-self:flex-start}
   .story p{margin-top:0;max-width:none}
   .story h2+figure+p{margin-top:4px}
   .nbw{white-space:normal}
-  form{max-width:none;gap:10px}
-  form .btn{align-self:stretch}
+  form{margin-top:12px;gap:9px}
+  form .btn{align-self:stretch;margin-top:2px}
   /* contact: the photo stands above the text, never lower than three tenths of the screen, and takes whatever
      more the text leaves; the text and buttons stand below it on the plain colour */
   .end-pic{position:relative;top:auto;right:auto;flex:1 1 auto;min-height:calc(30vh - 12vh*var(--squeeze,0));width:auto;height:auto;--l:0%;--t:26%;--b:36%;--cx:48%;--cy:46%;--rx:80%;--ry:74%}
   .end-pic img{object-position:50% 0}
-  .contact .in{flex:0 0 auto;padding-top:2px}
+  .contact .in{flex:0 0 auto;padding-top:2px;padding-bottom:16px}
   .end{justify-content:flex-end;align-items:stretch}
   .end-copy{width:100%}
   .end h2{font-size:min(var(--h-end),calc((100vw - 40px)/4.45));margin-top:8px}
   .reach{margin-top:14px}
-  .foot{position:static;padding:0 var(--gut) 14px}
-  .contact .in{padding-bottom:16px}
-  .contact .foot{position:relative;inset:auto}
+  .foot{position:relative;inset:auto;padding:0 var(--gut) 14px}
   .has-form .end h2{font-size:min(var(--h2),calc((100vw - 40px)/4.45))}
-  .has-form form{margin-top:12px;gap:9px}
   .pair{gap:10px}
-  .has-form textarea{height:88px}
-  .has-form form .btn{margin-top:2px}
-}
-/* phones held sideways: the honours page takes its natural height */
-@media (max-width:860px) and (max-height:480px){#honours{height:auto}.hon{grid-template-rows:auto}.hon figure{height:46vw}}
-@media (prefers-reduced-motion:no-preference){html:not(.paged) #pages{scroll-behavior:smooth}}
-
-/* small helpers that were inline in the prototype */
-.acc{color:var(--accent)}
-.trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-#form-note[data-state="failed"]{color:#FF9B8A}
-
-/* privacy and not-found pages: one plain page in the same frame */
-.back{font-weight:500;font-size:clamp(15px,calc(var(--u)*1.14),18px);padding-block:10px;transition:color .16s}
-.back:hover{color:var(--accent)}
-.doc{height:auto;min-height:100%}
-.doc h1{font-size:var(--h2);line-height:.9;margin:0 0 calc(var(--u)*2)}
-.doc p{max-width:42em}
-.doc p+p{margin-top:calc(var(--u)*1.2)}
-
-/* Russian sentences run longer: the intro lines are sized a little smaller so each still fits one line */
-html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38))}
-@media (max-width:860px){
-  html[lang="ru"] .lede{font-size:calc(var(--fs)*1.06*(1 - .12*var(--squeeze,0)))}
-  /* and the role line is longer too */
-  html[lang="ru"]{--rf:clamp(11px,calc((56vw - 20px)/17.2),16px)}
+  textarea{height:88px}
+  /* privacy and not-found pages */
   .doc h1{font-size:min(var(--h2),11vw)}
-  :root{--h-end:clamp(52px,calc(var(--m)*19),104px)}
   .doc .in{padding-top:calc(var(--hh) + 16px)}
+  /* held sideways: the honours page takes its natural height */
+  @media (max-height:480px){#honours{height:auto}.hon{grid-template-rows:auto}.hon figure{height:46vw}}
+  /* phones not held sideways: Menu and the last match in one frame, divided by a line. The card stands right under the
+     button; on the first page, while the card is shown, the button's lower corners are square and its lower edge (the
+     frame's colour) is the dividing line, and the header's shade ends at the button so that it does not darken the card.
+     On the other pages, while a finger is moving the pages, and with the menu open, the button is as everywhere else. */
+  @media not all and (max-height:540px){
+    .page{height:auto;min-height:100%}
+    /* every page but the first ends above the up arrow at the foot of the screen (14px under it, 42px high, a 10px gap);
+       a page that no longer fits is squeezed as any other (src/scripts/site.js) */
+    .page:not(#top):not(.contact) .in,.contact .foot{padding-bottom:calc(66*var(--z) + env(safe-area-inset-bottom,0px))}
+    .menu-btn{transition:border-radius .2s,border-color .2s}
+    .top::before{transition:bottom .2s}
+    /* a little air between the button and the date; with the dividing line gone (the frame joined) one more pixel, so that
+       the date does not move when the frame splits */
+    .last{top:calc((var(--hh) + 44*var(--z))/2);padding-top:calc(6*var(--z))}
+    html:not(.held) body:not(.menu-open) .last{border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:calc(6*var(--z) + 1px)}
+    html:not(.away):not(.held):not(.card-off) body:not(.menu-open) .menu-btn{border-bottom-left-radius:0;border-bottom-right-radius:0}
+    html:not(.away):not(.held):not(.card-off) .top::before{bottom:calc((var(--hh) - 44*var(--z))/2)}
+    /* the card's label is left out (on a low screen, where the card has its own line, the card keeps it as its name) */
+    .last .lb{display:none}
+  }
 }
 
-/* a low screen, where the card has its own line: its label shown again (a phone hides it, the card keeps it as its name) */
-@media (max-height:540px){.last .lb{display:inline}}
-
-/* digits of equal width in the score of the last match, so that the two goals stand exactly one above the other */
-.last b{font-variant-numeric:tabular-nums}
-
-/* less motion asked for: the menu only fades */
-@media (prefers-reduced-motion:reduce){
-  .menu,.menu a,body.menu-open .menu,body.menu-open .menu a{transition-duration:.2s;transition-delay:0s}
-  .menu a,body.menu-open .menu a{filter:none;transform:none}
-  @starting-style{body.menu-open .menu a{filter:none;transform:none}}
-}
-
-/* phones: Menu and the last match in one frame, divided by a line. The card stands right under the button; on the first
-   page, while the card is shown, the button's lower corners are square and its lower edge (the frame's colour) is the
-   dividing line, and the header's shade ends at the button so that it does not darken the card. On the other pages, while a finger is moving
-   the pages, and with the menu open, the button is as everywhere else. */
-@media (max-width:860px) and (min-height:541px){
-  /* every page but the first ends above the up arrow at the foot of the screen (14px under it, 42px high, a 10px gap);
-     a page that no longer fits is squeezed as any other (src/scripts/site.js) */
-  .page:not(#top):not(.contact) .in,.contact .foot{padding-bottom:calc(66*var(--z) + env(safe-area-inset-bottom,0px))}
-  .menu-btn{transition:border-radius .2s,border-color .2s}
-  .top::before{transition:bottom .2s}
-  /* a little air between the button and the date; with the dividing line gone (the frame joined) one more pixel, so that
-     the date does not move when the frame splits */
-  .last{top:calc((var(--hh) + 44*var(--z))/2);padding-top:calc(6*var(--z))}
-  html:not(.held) body:not(.menu-open) .last{border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:calc(6*var(--z) + 1px)}
-  html:not(.away):not(.held):not(.card-off) body:not(.menu-open) .menu-btn{border-bottom-left-radius:0;border-bottom-right-radius:0}
-  html:not(.away):not(.held):not(.card-off) .top::before{bottom:calc((var(--hh) - 44*var(--z))/2)}
-}
 

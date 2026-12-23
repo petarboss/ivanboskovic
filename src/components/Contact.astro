@@ -18,7 +18,7 @@ const k = c.contact;
 const formOn = Boolean(shared.contactEndpoint);
 ---
 
-<section class:list={['page', 'contact', { 'has-form': formOn }]} id="contact" data-nav="contact">
+<section class:list={['page', 'contact', { 'has-form': formOn }]} id="contact">
 	<figure class="shot end-pic">
 		<Picture src={photo} alt={c.photos.alt[2]} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920, photo.width]} sizes="(max-width: 860px) 100vw, 80vw" loading="eager" decoding="auto" />
 	</figure>
@@ -43,8 +43,8 @@ const formOn = Boolean(shared.contactEndpoint);
 			}
 			<div class="reach">
 				<ul class="social">
-					<li class="wide"><a href={shared.transfermarkt} rel="noopener" aria-label={k.transfermarkt} title={k.transfermarkt} set:html={transfermarkt} /></li>
-					<li><a href={shared.instagram} rel="noopener" aria-label={k.instagram} title={k.instagram} set:html={instagram} /></li>
+					<li class="wide"><a href={shared.transfermarkt} aria-label={k.transfermarkt} title={k.transfermarkt} set:html={transfermarkt} /></li>
+					<li><a href={shared.instagram} aria-label={k.instagram} title={k.instagram} set:html={instagram} /></li>
 				</ul>
 				<a class="plate" href={privacyOf(lang)}>{c.footer.privacy}</a>
 			</div>

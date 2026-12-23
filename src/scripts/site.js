@@ -3,20 +3,18 @@
 // Two ways of moving between the pages:
 // - paged: one page is shown at a time. Wheel, trackpad, keys, the menu and the dots move one step at a
 //   time; under a finger the pages follow it and settle on a page when it is lifted.
-//   Wide screens are paged when every page fits the window: the next page slides up over the current one,
-//   which sinks back a little and dims. Phones are always paged, and there the pages move as one strip, the
-//   next page directly under the current one. A page taller than the phone screen is first squeezed
-//   (--squeeze in the styles), and what still does not fit is reached by moving the page itself up (--y)
-//   before the next page comes.
-// - plain: in a very low window, and on a wide screen when some page does not fit, the pages are an ordinary
-//   column that the browser scrolls.
+//   On wide screens the next page slides up over the current one, which sinks back a little and dims. On phones
+//   the pages move as one strip, the next page directly under the current one; a page taller than the phone
+//   screen is first squeezed (--squeeze in the styles), and what still does not fit is reached by moving the page
+//   itself up (--y) before the next page comes.
+// - plain: in a very low window the pages are an ordinary column that the browser scrolls.
 
 const root = document.documentElement;
 const scroller = document.getElementById('pages');
 const pages = [...document.querySelectorAll('.page')];
-const marks = [...document.querySelectorAll('[data-to],[data-dot]')];
+const marks = [...document.querySelectorAll('[data-to]')];
 const langLinks = [...document.querySelectorAll('[data-lang]')];
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const card = document.querySelector('.last');
 const phone = matchMedia('(max-width:860px)');
 const low = matchMedia('(max-height:540px)');
 let current = 0;
@@ -29,8 +27,7 @@ function mark(i) {
 	const page = pages[i];
 	root.classList.toggle('away', i > 0);
 	marks.forEach((a) => {
-		const on = a.dataset.dot ? a.dataset.dot === page.id : a.dataset.to === page.dataset.nav;
-		if (on) a.setAttribute('aria-current', 'true');
+		if (a.dataset.to === page.id) a.setAttribute('aria-current', 'true');
 		else a.removeAttribute('aria-current');
 	});
 	langLinks.forEach((a) => {
@@ -90,7 +87,7 @@ function go(i, { instant = false, top = false, ms = 0 } = {}) {
 		if (top) lift(pages[i], 0);
 		return;
 	}
-	show(i, instant || calm.matches, top);
+	show(i, instant, top);
 	const id = pages[i].id;
 	history.replaceState(null, '', id && id !== 'top' ? `#${id}` : location.pathname + location.search);
 }
@@ -104,15 +101,14 @@ function step(dir) {
 	lift(page, lifted(page) + dir * Math.min(room, scroller.clientHeight * 0.8));
 }
 
-// plain mode: follow the page on screen
-if ('IntersectionObserver' in window && pages.length > 1) {
-	const io = new IntersectionObserver(
-		(entries) => entries.forEach((e) => !paged && e.isIntersecting && mark(pages.indexOf(e.target))),
-		{ root: scroller, threshold: 0.55 },
-	);
+// plain: the page across the middle of the screen is the page on screen (a page taller than the screen too)
+if (pages.length > 1) {
+	const io = new IntersectionObserver((entries) => entries.forEach((e) => !paged && e.isIntersecting && mark(pages.indexOf(e.target))), {
+		root: scroller,
+		rootMargin: '-50% 0px',
+	});
 	pages.forEach((p) => io.observe(p));
 }
-if (pages.length) mark(0);
 
 // phone menu
 const menuButton = document.getElementById('menu-btn');
@@ -144,14 +140,15 @@ addEventListener('hashchange', () => {
 	if (paged && i >= 0 && i !== current) go(i, { top: true });
 });
 
-// keyboard: arrows and Page Up/Down move one step, Home/End go to the first/last page
+// keyboard: arrows and Page Up/Down move one step, Home/End go to the first/last page; with the menu open, Escape
+// closes it and the pages behind it stay where they are
 document.addEventListener('keydown', (e) => {
-	if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
+	if (document.body.classList.contains('menu-open')) {
+		if (e.key !== 'Escape') return;
 		menu(false);
 		return menuButton.focus();
 	}
-	if (e.target.closest('input,textarea,select') || e.altKey || e.ctrlKey || e.metaKey) return;
-	if (pages.length < 2) return;
+	if (e.target.closest('input,textarea') || e.altKey || e.ctrlKey || e.metaKey || pages.length < 2) return;
 	if (e.key === 'ArrowDown' || e.key === 'PageDown') step(1);
 	else if (e.key === 'ArrowUp' || e.key === 'PageUp') step(-1);
 	else if (e.key === 'Home') go(0, { top: true });
@@ -170,7 +167,7 @@ addEventListener(
 	'wheel',
 	(e) => {
 		if (!paged || e.ctrlKey || document.body.classList.contains('menu-open')) return;
-		const area = e.target.closest && e.target.closest('textarea');
+		const area = e.target.closest('textarea');
 		if (area && area.scrollHeight > area.clientHeight + 1) return;
 		e.preventDefault();
 		const now = performance.now();
@@ -199,8 +196,8 @@ addEventListener(
 // previous one back, exactly as far as the finger has gone, so a page can be held half way. When the finger is lifted the pages settle on the page that was flicked towards, or on the
 // nearer one. A page taller than the screen moves inside the screen first. Sideways moves are left to the
 // browser. A pull down at the very top of the site reloads it (see pull() below).
-const typing = () => Boolean(document.activeElement && document.activeElement.matches('input,textarea,select'));
-const zoomed = () => Boolean(window.visualViewport && window.visualViewport.scale > 1.01);
+const typing = () => Boolean(document.activeElement?.matches('input,textarea'));
+const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
 const placed = new Set();
 let touch = null;
 
@@ -257,8 +254,8 @@ function release(e) {
 	const { mine, turn, side, track, down } = touch;
 	touch = null;
 	if (!mine) return;
+	root.classList.remove('held');
 	if (down !== null) {
-		root.classList.remove('held');
 		if (down < far || e.type === 'touchcancel') return pull(0);
 		ring.classList.add('is-loading');
 		return location.reload();
@@ -266,7 +263,6 @@ function release(e) {
 	// speed of the finger over its last moves, in pixels per millisecond, up is positive; a finger that has stopped has none
 	const [a, b] = [track[0], track[track.length - 1]];
 	const speed = track.length > 1 && performance.now() - b.at < 80 ? (a.y - b.y) / Math.max(1, b.at - a.at) : 0;
-	root.classList.remove('held');
 	unplace(); // the pages move on from where the finger left them
 	if (!turn) {
 		if (Math.abs(speed) < 0.3) return;
@@ -284,6 +280,7 @@ function release(e) {
 scroller.addEventListener(
 	'touchstart',
 	(e) => {
+		if (touch?.mine) release({ type: 'touchcancel' }); // a second finger: the pages settle as if the first had been lifted
 		const t = e.touches[0];
 		// in the plain column the browser scrolls, and only a pull at the top is this script's
 		const ours = e.touches.length === 1 && !typing() && !zoomed() && (paged || atTop());
@@ -330,12 +327,11 @@ scroller.addEventListener('focusin', (e) => {
 	if (paged && i >= 0 && i !== current) go(i, { instant: true });
 });
 scroller.addEventListener('scroll', () => {
-	if (!paged || !scroller.scrollTop) return;
-	if (typing()) return;
-	scroller.scrollTop = 0;
+	if (paged && scroller.scrollTop && !typing()) scroller.scrollTop = 0;
 });
 scroller.addEventListener('focusout', () => {
 	if (paged) scroller.scrollTop = 0;
+	if (waiting) queue();
 });
 
 // A note on measuring: a measure taken after a change lays the whole page out again, which on a phone costs
@@ -367,36 +363,59 @@ function squeeze() {
 	range.forEach(([n], i) => set(pages[i], n));
 }
 
-// Phones: the match card stands under the Menu button, and the photo of the first page reaches at least 8px under it
+// The last match card stands in the free space over the text of the first page.
+// Phones: the card stands under the Menu button, and the photo of the first page reaches at least 8px under it
 // (--card-foot in the styles), so that the text below the photo never runs under the card. Where the first page would
 // then no longer fit the screen, the card is left out: the text of the page comes first and is never squeezed for it.
 function roomForCard() {
-	const last = document.querySelector('.last');
-	const first = document.getElementById('top');
-	if (!last || !first) return;
-	first.style.removeProperty('--card-foot');
-	root.classList.remove('card-off');
-	if (!phone.matches || getComputedStyle(last).position !== 'absolute') return;
-	const foot = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top + 8;
-	first.style.setProperty('--card-foot', `${Math.ceil(foot)}px`);
-	if (over(first) <= 1) return;
-	first.style.removeProperty('--card-foot');
+	if (!card) return;
+	const page = pages[0];
+	page.style.removeProperty('--card-foot');
+	root.classList.remove('card-off', 'card-aside');
+	if (!phone.matches || getComputedStyle(card).position !== 'absolute') return;
+	const foot = card.getBoundingClientRect().bottom - page.getBoundingClientRect().top + 8;
+	page.style.setProperty('--card-foot', `${Math.ceil(foot)}px`);
+	if (over(page) <= 1) return;
+	page.style.removeProperty('--card-foot');
 	root.classList.add('card-off');
+}
+// Wide screens, once the pages are laid out: where a short window leaves too little of the card clear of the text, the
+// card moves to the right edge of the text column, beside the role line, and is dropped only if it is not clear there
+// either. Clear of the text: of its letters and the button, not of the full width of their lines.
+function cardClear() {
+	const a = card.getBoundingClientRect();
+	const range = document.createRange();
+	return [...card.parentElement.children].every((el) => {
+		if (el === card) return true;
+		range.selectNodeContents(el);
+		const boxes = el.matches('.btn') ? [el.getBoundingClientRect()] : [...range.getClientRects()];
+		return boxes.every((b) => !b.width || a.bottom + 8 <= b.top || a.top >= b.bottom + 8 || a.right + 16 <= b.left || a.left >= b.right + 16);
+	});
+}
+function fitCard() {
+	if (!card || phone.matches || getComputedStyle(card).position !== 'absolute') return;
+	for (const fit of ['card-aside', 'card-off']) {
+		if (cardClear()) return;
+		root.classList.add(fit);
+	}
 }
 
 // Lay the pages out. Everything is measured in the plain layout first (pages in a column at their natural
-// height). In the plain column the place the reader has reached is kept.
+// height). In the plain column the place the reader has reached is kept. While a form field is being typed in, the
+// on-screen keyboard changes the window: the layout waits until the field is left.
 let queued = false;
+let waiting = false;
 function layout() {
 	queued = false;
-	if (typing()) return; // the on-screen keyboard changes the window: leave things as they are
+	waiting = typing();
+	if (waiting) return;
 	const into = root.classList.contains('plain') ? scroller.scrollTop - pages[current].offsetTop : 0;
 	root.classList.remove('paged');
 	pages.forEach((page) => page.style.removeProperty('--squeeze')); // at their natural height, whatever an earlier layout did
 	roomForCard();
 	squeeze();
 	justify(); // the lines as they are shown, squeezed or not (justifying does not change them)
-	paged = pages.length > 1 && !low.matches && (phone.matches || pages.every((p) => over(p) < 2));
+	paged = pages.length > 1 && !low.matches;
 	root.classList.toggle('paged', paged);
 	root.classList.toggle('plain', !paged);
 	if (paged) {
@@ -406,25 +425,20 @@ function layout() {
 		scroller.style.scrollBehavior = 'auto'; // at once: a smooth movement would still be under way at the next layout
 		scroller.scrollTop = pages[current].offsetTop + into;
 		scroller.style.removeProperty('scroll-behavior');
+		mark(current);
 	}
+	fitCard();
 }
 function queue() {
 	if (queued) return;
 	queued = true;
 	requestAnimationFrame(layout);
 }
-const first = indexOfHash(location.hash);
-if (first > 0) current = first;
+const opened = indexOfHash(location.hash);
+if (opened > 0) current = opened;
 layout();
+if (card) root.classList.add('card-ready');
 addEventListener('resize', queue);
-// Once the first page is up, fetch and decode the photos of the other pages, so that no photo has to be
-// decoded while its page is sliding in (that is what makes a first pass through the pages stutter).
-addEventListener('load', () => {
-	document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
-		img.loading = 'eager';
-		if (img.decode) img.decode().catch(() => {});
-	});
-});
 // letters that arrive later (a font still on its way when the page was laid out) change the size of the text
 document.fonts?.addEventListener('loadingdone', queue);
 
@@ -437,7 +451,7 @@ if (form) {
 	form.addEventListener('submit', async (e) => {
 		e.preventDefault();
 		const data = Object.fromEntries(new FormData(form));
-		data.lang = document.documentElement.lang;
+		data.lang = root.lang;
 		button.disabled = true;
 		note.dataset.state = 'sending';
 		note.textContent = form.dataset.sending;
@@ -458,41 +472,4 @@ if (form) {
 			button.disabled = false;
 		}
 	});
-}
-
-// The last match card stands in the free space over the text of the first page. A phone makes room for it or leaves
-// it out (roomForCard). Where a short window leaves too little of it, a desktop moves the card to the right edge of the
-// text column, beside the role line, and drops it only if it is not clear there either.
-const card = document.querySelector('.last');
-// clear of the text of the first page: of its letters and the button, not of the full width of their lines
-function cardClear() {
-	const a = card.getBoundingClientRect();
-	const range = document.createRange();
-	return [...card.parentElement.children].every((el) => {
-		if (el === card) return true;
-		range.selectNodeContents(el);
-		const boxes = el.matches('.btn') ? [el.getBoundingClientRect()] : [...range.getClientRects()];
-		return boxes.every((b) => !b.width || a.bottom + 8 <= b.top || a.top >= b.bottom + 8 || a.right + 16 <= b.left || a.left >= b.right + 16);
-	});
-}
-function fitCard() {
-	root.classList.remove('card-aside');
-	if (phone.matches) return; // a phone makes room for the card or leaves it out
-	root.classList.remove('card-off');
-	if (getComputedStyle(card).position !== 'absolute') return;
-	for (const fit of ['card-aside', 'card-off']) {
-		if (cardClear()) return;
-		root.classList.add(fit);
-	}
-}
-if (card) {
-	let frame = 0;
-	const refit = () => {
-		cancelAnimationFrame(frame);
-		frame = requestAnimationFrame(fitCard);
-	};
-	fitCard();
-	root.classList.add('card-ready');
-	document.fonts?.addEventListener('loadingdone', refit);
-	addEventListener('resize', refit);
 }
