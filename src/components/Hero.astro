@@ -47,7 +47,7 @@ const named = (name) => h.clubs?.[bare(name).toLowerCase().match(/[a-z']+/)?.[0]
 			</div>
 			<Role c={c} lang={lang} fit="role" />
 			<h1 class="d" data-fit="name">{h.name.map((part) => <span>{part}</span>)}</h1>
-			<p class="lede tx" data-fit="lede"><span class="ln" set:html={t(h.lede[0], lang)} /><span class="ln lg" set:html={t(h.lede[1], lang)} /></p>
+			<p class="lede tx" data-fit="lede" data-fit-lines><span class="ln" set:html={t(h.lede[0], lang)} /><span class="ln lg" set:html={t(h.lede[1], lang)} /></p>
 			<a class="btn" href="#contact">{h.cta}</a>
 		</div>
 	</div>

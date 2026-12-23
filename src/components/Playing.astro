@@ -24,7 +24,7 @@ const p = c.playing;
 			{
 				p.clubs.map((k) => (
 					<div>
-						<dt set:html={t(k.country, lang)} />
+						<dt data-fit="country" set:html={t(k.country, lang)} />
 						<dd>
 							<ul class="names">{k.list.map((name) => <li set:html={t(name, lang)} />)}</ul>
 						</dd>

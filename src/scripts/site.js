@@ -414,18 +414,19 @@ function fitCard() {
 
 // Phones: the boxes of the text on the first page are of the same size in every language (data-fit and --fit in the
 // styles), so that the photo and the facts under it stand where they stand in any language. The letters of a box they
-// would run out of are made smaller, those of all boxes of the same name alike: a row (white-space:nowrap) too long
-// by its width, a text that would take more lines than its box holds by a few hundredths at a time.
+// would run out of are made smaller, those of all boxes of the same name alike: a row (white-space:nowrap), or a
+// name that is never split, too long by its width, a text that would take more lines than its box of a set height
+// (data-fit-lines) holds by a few hundredths at a time. The same on the other pages for what must stay whole on the
+// narrowest phones: a club, a country, a word of a heading, the plate beside the profiles.
 const fitted = [...document.querySelectorAll('[data-fit]')];
 function fit() {
 	const scale = {};
-	fitted.forEach((el) => el.style.removeProperty('--fit'));
 	if (!phone.matches) return;
 	for (let round = 0; round < 12; round++) {
 		const need = {};
 		fitted.forEach((el) => {
-			const wraps = getComputedStyle(el).whiteSpace !== 'nowrap';
-			const r = wraps ? (el.scrollHeight > el.clientHeight + 1 ? 0.96 : 1) : el.clientWidth / el.scrollWidth;
+			const tall = 'fitLines' in el.dataset && el.scrollHeight > el.clientHeight + 1;
+			const r = Math.min(el.clientWidth / el.scrollWidth, tall ? 0.96 : 1);
 			need[el.dataset.fit] = Math.min(need[el.dataset.fit] ?? 1, r);
 		});
 		const short = Object.keys(need).filter((k) => need[k] < 1);
@@ -450,6 +451,7 @@ function layout() {
 	root.classList.remove('paged');
 	root.classList.add('plain');
 	pages.forEach((page) => page.style.removeProperty('--squeeze')); // at their natural height, whatever an earlier layout did
+	fitted.forEach((el) => el.style.removeProperty('--fit')); // and their letters at their full size
 	roomForCard();
 	squeeze();
 	paged = pages.length > 1 && !low.matches && (phone.matches || pages.every((page) => over(page) <= 1));

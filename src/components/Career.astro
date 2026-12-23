@@ -19,7 +19,7 @@ const k = c.career;
 					<li class:list={{ now: row.now }}>
 						<p class="yr">{row.years}</p>
 						<div>
-							<p class="club" set:html={t(row.club, lang)} />
+							<p class="club" data-fit="club" set:html={t(row.club, lang)} />
 							{row.role && <p class="m s" set:html={t(row.role, lang)} />}
 							{row.roles && <ul class="m s roles">{row.roles.map((role) => <li set:html={t(role, lang)} />)}</ul>}
 						</div>

@@ -16,6 +16,8 @@ import hyphenRu from 'hyphen/ru/index.js';
 import hyphenHr from 'hyphen/hr/index.js';
 
 const SHY = '\u00AD';
+// word joiner: no line break at this point (after the hyphen of U-19)
+const WJ = '\u2060';
 // Montenegrin uses the Croatian patterns: the same Latin script and ijekavian word forms
 const HYPHENATE = { en: hyphenEn.hyphenateSync, ru: hyphenRu.hyphenateSync, cnr: hyphenHr.hyphenateSync };
 
@@ -67,5 +69,6 @@ export function t(source, lang) {
 		})
 		.join('')
 		.replace(/\(\((.+?)\)\)/gu, '<span class="nbw">$1</span>')
+		.replace(/(\p{L})-(\d)/gu, `$1-${WJ}$2`)
 		.replace(/~/g, '&nbsp;');
 }

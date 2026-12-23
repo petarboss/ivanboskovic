@@ -16,7 +16,7 @@ const widths = [320, 640, 960, portrait.width];
 			<Picture src={portrait} alt={p.alt} formats={['avif', 'webp']} widths={widths} sizes="(max-width: 860px) 1px, 40vw" loading="eager" decoding="auto" />
 		</figure>
 		<div class="body story">
-			<h2 class="d">{p.heading}</h2>
+			<h2 class="d" data-fit="path">{p.heading}</h2>
 			<figure class="portrait thumb">
 				<Picture src={portrait} alt={p.alt} formats={['avif', 'webp']} widths={widths} sizes="(max-width: 860px) 40vw, 1px" loading="eager" decoding="auto" />
 			</figure>
