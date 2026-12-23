@@ -593,7 +593,7 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
      the date does not move when the frame splits */
   .last{top:calc((var(--hh) + 44*var(--z))/2);padding-top:calc(6*var(--z))}
   html:not(.held) body:not(.menu-open) .last{border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:calc(6*var(--z) + 1px)}
-  html:not(.away):not(.held) body:not(.menu-open) .menu-btn{border-bottom-left-radius:0;border-bottom-right-radius:0}
-  html:not(.away):not(.held) .top::before{bottom:calc((var(--hh) - 44*var(--z))/2)}
+  html:not(.away):not(.held):not(.card-off) body:not(.menu-open) .menu-btn{border-bottom-left-radius:0;border-bottom-right-radius:0}
+  html:not(.away):not(.held):not(.card-off) .top::before{bottom:calc((var(--hh) - 44*var(--z))/2)}
 }
 

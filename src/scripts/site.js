@@ -367,17 +367,21 @@ function squeeze() {
 	range.forEach(([n], i) => set(pages[i], n));
 }
 
-// Phones: the match card always stands under the Menu button, it is never hidden. The photo of the first page
-// reaches at least 8px under the card (--card-foot in the styles), so the text below the photo never runs under the
-// card; a first page that then no longer fits the screen is squeezed as any other.
+// Phones: the match card stands under the Menu button, and the photo of the first page reaches at least 8px under it
+// (--card-foot in the styles), so that the text below the photo never runs under the card. Where the first page would
+// then no longer fit the screen, the card is left out: the text of the page comes first and is never squeezed for it.
 function roomForCard() {
 	const last = document.querySelector('.last');
 	const first = document.getElementById('top');
 	if (!last || !first) return;
 	first.style.removeProperty('--card-foot');
+	root.classList.remove('card-off');
 	if (!phone.matches || getComputedStyle(last).position !== 'absolute') return;
 	const foot = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top + 8;
 	first.style.setProperty('--card-foot', `${Math.ceil(foot)}px`);
+	if (over(first) <= 1) return;
+	first.style.removeProperty('--card-foot');
+	root.classList.add('card-off');
 }
 
 // Lay the pages out. Everything is measured in the plain layout first (pages in a column at their natural
@@ -456,8 +460,8 @@ if (form) {
 	});
 }
 
-// The last match card stands in the free space over the text of the first page. A phone makes room for it
-// (roomForCard). Where a short window leaves too little of it, a desktop moves the card to the right edge of the
+// The last match card stands in the free space over the text of the first page. A phone makes room for it or leaves
+// it out (roomForCard). Where a short window leaves too little of it, a desktop moves the card to the right edge of the
 // text column, beside the role line, and drops it only if it is not clear there either.
 const card = document.querySelector('.last');
 // clear of the text of the first page: of its letters and the button, not of the full width of their lines
@@ -472,8 +476,10 @@ function cardClear() {
 	});
 }
 function fitCard() {
-	root.classList.remove('card-aside', 'card-off');
-	if (phone.matches || getComputedStyle(card).position !== 'absolute') return; // a phone makes room for the card
+	root.classList.remove('card-aside');
+	if (phone.matches) return; // a phone makes room for the card or leaves it out
+	root.classList.remove('card-off');
+	if (getComputedStyle(card).position !== 'absolute') return;
 	for (const fit of ['card-aside', 'card-off']) {
 		if (cardClear()) return;
 		root.classList.add(fit);
