@@ -597,30 +597,49 @@ function nameTexts(old) {
 }
 addEventListener('pageswap', (e) => e.viewTransition && nameTexts(true));
 
-// While the change is under way the browser lays it over the whole page, and a tap lands on it instead of the page.
-// A tap on a link or a button (another language, Menu) ends the change at once and goes there: a page can only change
-// again once the change is over. Any other tap (the language just chosen, an empty spot) leaves the change alone.
-const tappable = (x, y) =>
+// While a change is under way the browser lays it over the whole page: a finger lands on it, not on what is under it,
+// and Safari makes no click of such a tap at all. So the tap is read from the finger itself: one that goes down and up
+// on the same link or button (another language, Menu) ends the change at once and goes there (a page can change again
+// only once its change is over), and the browser's own click of that tap, where it makes one, is let go. Any other
+// tap (the language just chosen, an empty spot) leaves the change alone.
+let change = null; // the change under way
+let pressed = null; // the link or button a finger went down on while it was under way
+let taken = false; // that tap has been acted on
+const under = (x, y) =>
 	[...document.querySelectorAll('a[href],button')].find((el) => {
 		const r = el.getBoundingClientRect();
 		return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && getComputedStyle(el).pointerEvents !== 'none' && el.checkVisibility();
 	});
+addEventListener(
+	'pointerdown',
+	(e) => {
+		taken = false;
+		pressed = change && under(e.clientX, e.clientY);
+	},
+	true,
+);
+addEventListener(
+	'pointerup',
+	(e) => {
+		const target = pressed;
+		pressed = null;
+		if (!target || under(e.clientX, e.clientY) !== target) return;
+		taken = true;
+		if (!change) return target.click(); // the change ended while the finger was down
+		change.skipTransition();
+		// the browser takes the change down only at its next frame, and a page left before that comes up without a change
+		change.finished.finally(() => requestAnimationFrame(() => requestAnimationFrame(() => target.click())));
+	},
+	true,
+);
+// (a click from the keyboard has no count of presses: it is never the click of a tap)
+addEventListener('click', (e) => taken && e.isTrusted && e.detail && (e.preventDefault(), e.stopPropagation()), true);
 addEventListener('pagereveal', (e) => {
-	const change = e.viewTransition;
+	change = e.viewTransition;
 	if (!change) return;
 	nameTexts(false);
-	const tap = (ev) => {
-		if (ev.target !== root) return;
-		ev.preventDefault();
-		ev.stopPropagation();
-		const target = tappable(ev.clientX, ev.clientY);
-		if (!target) return;
-		change.skipTransition();
-		change.finished.finally(() => target.click());
-	};
-	addEventListener('click', tap, true);
 	change.finished.finally(() => {
-		removeEventListener('click', tap, true);
+		change = null;
 		unname();
 	});
 });
