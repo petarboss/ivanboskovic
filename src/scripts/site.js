@@ -442,9 +442,9 @@ addEventListener('resize', queue);
 // letters that arrive later (a font still on its way when the page was laid out) change the size of the text
 document.fonts?.addEventListener('loadingdone', queue);
 
-// Changing language: the page fades into the background while the new one is on its way, and the new one comes up out
-// of it (.leaving and .arriving in the styles). The new page fades in only if it is not on the screen yet: a browser
-// that has shown it before this script ran keeps it as it is. A page the browser kept is shown again at once on Back.
+// Changing language: the letters of the page fade out while the new page is on its way, and those of the new page fade
+// in (.leaving and .arriving in the styles). They fade in only if the new page is not on the screen yet: a browser that
+// has shown it before this script ran keeps it as it is. A page the browser kept is shown again at once on Back.
 const CHANGE = 'lang-change';
 try {
 	if (sessionStorage.getItem(CHANGE)) {

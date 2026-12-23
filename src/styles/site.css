@@ -82,14 +82,15 @@ html.plain #pages{scroll-snap-type:none}
 @media (prefers-reduced-motion:no-preference){html:not(.paged) #pages{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){html.paged .page{transition:none}}
 
-/* Changing language: the page fades into the background while the new one is on its way, and the new one comes up
-   out of it (the script sets .leaving and .arriving). Only the opacity of the page itself changes, never a picture of
-   it, so nothing moves or changes when it ends. Less motion asked for: the page simply changes. */
+/* Changing language: only the letters change, so only they fade: out on the old page while the new one is on its way,
+   in on the new one (the script sets .leaving and .arriving). Photos, frames, the lines of the penalty area and the
+   background stay as they are. Less motion asked for: the page simply changes. */
 @media (prefers-reduced-motion:no-preference){
-  html.leaving body{opacity:0;transition:opacity .3s ease-in}
-  html.arriving body{animation:appear .8s ease}
+  html.leaving body *:not(.box,.box *){animation:ink-out .3s ease-in forwards}
+  html.arriving body *:not(.box,.box *){animation:ink-in .8s ease}
 }
-@keyframes appear{from{opacity:0}}
+@keyframes ink-out{to{color:transparent}}
+@keyframes ink-in{from{color:transparent}}
 
 /* Pull to reload (touch): a ring comes down from the top edge with the finger and turns as it comes; --pull
    goes from 0 to 1 and is set by the script. The ring is drawn in full once the finger has gone far enough to
