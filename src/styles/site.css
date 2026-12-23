@@ -32,6 +32,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+/* marked text in the colours of the site */
+::selection{background:var(--accent);color:var(--night)}
 html,body{height:100%;height:100dvh;margin:0;overscroll-behavior:none auto}
 /* no blue or grey box of the browser's own around a link or button under a finger; the controls show a tap themselves.
    A phone held sideways does not enlarge some of the text on its own (Safari): every size is the one set here */
@@ -129,7 +131,7 @@ html.plain .top::before{opacity:1}
 .menu{display:none}
 .dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
 .dots a{width:22px;height:22px;display:grid;place-items:center}
-.dots a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--edge)}
+.dots a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--edge);transition:width .3s var(--ease),height .3s var(--ease),background-color .3s}
 .dots a[aria-current]::before{background:var(--accent);width:9px;height:9px}
 /* back to the first page: a quiet round button at the foot of the screen, shown on every page but the first */
 .home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:rgba(20,26,38,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
@@ -140,7 +142,7 @@ html.plain .top::before{opacity:1}
 .home-btn:focus-visible{border-radius:50%}
 
 /* buttons, fields */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:8px;border:0;background:var(--accent);color:var(--night);font-weight:600;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:8px;border:0;background:var(--accent);color:var(--night);font-weight:600;cursor:pointer;transition:filter .2s}
 .btn:hover{filter:brightness(1.08)}
 
 /* 1 intro */
@@ -355,6 +357,7 @@ form{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);margin-top:calc(v
 label{display:flex;flex-direction:column;gap:7px;color:var(--dusk)}
 input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs);font-weight:400;text-transform:none;letter-spacing:normal;color:var(--chalk)}
 input:focus-visible,textarea:focus-visible{outline-offset:0;border-color:var(--accent)}
+input,textarea{caret-color:var(--accent)}
 textarea{padding-block:10px;height:clamp(76px,calc(var(--u)*8),170px);resize:none}
 form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
 #form-note{color:var(--accent)}
