@@ -45,9 +45,9 @@ const named = (name) => h.clubs?.[bare(name).toLowerCase().match(/[a-z']+/)?.[0]
 					})
 				}
 			</div>
-			<Role c={c} lang={lang} />
-			<h1 class="d">{h.name.map((part) => <span>{part}</span>)}</h1>
-			<p class="lede tx"><span class="ln" set:html={t(h.lede[0], lang)} /><span class="ln lg" set:html={t(h.lede[1], lang)} /></p>
+			<Role c={c} lang={lang} fit="role" />
+			<h1 class="d" data-fit="name">{h.name.map((part) => <span>{part}</span>)}</h1>
+			<p class="lede tx" data-fit="lede"><span class="ln" set:html={t(h.lede[0], lang)} /><span class="ln lg" set:html={t(h.lede[1], lang)} /></p>
 			<a class="btn" href="#contact">{h.cta}</a>
 		</div>
 	</div>
@@ -55,9 +55,9 @@ const named = (name) => h.clubs?.[bare(name).toLowerCase().match(/[a-z']+/)?.[0]
 		{
 			c.facts.map((f) => (
 				<div>
-					<p class="m xs">{f.label}</p>
-					<p class:list={['v', { acc: f.accent }]}>{plain(f.value)}</p>
-					<p class="m s">
+					<p class="m xs" data-fit="label">{f.label}</p>
+					<p class:list={['v', { acc: f.accent }]} data-fit="value">{plain(f.value)}</p>
+					<p class="m s" data-fit="note">
 						{f.short ? (
 							<Fragment>
 								<span class="lg" set:html={t(f.note, lang)} />
