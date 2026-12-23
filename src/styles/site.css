@@ -17,6 +17,7 @@
   --fs:clamp(16px,calc(var(--u)*1.32),23px);
   --fs-s:clamp(15px,calc(var(--u)*1.16),19px);
   --fs-xs:clamp(13.5px,calc(var(--u)*1),16px);
+  --lb:max(11px,calc(var(--fs-xs)*.82));
   --h1:clamp(60px,calc(var(--u)*10.4),220px);
   --h2:clamp(40px,calc(var(--u)*5.6),120px);
   --val:clamp(24px,calc(var(--u)*2.9),56px);
@@ -55,6 +56,10 @@ a:focus-visible{border-radius:6px}
 .d,.facts .v,.tl .club,.stats .l{text-wrap:balance}
 .s{font-size:var(--fs-s)}
 .xs{font-size:var(--fs-xs)}
+/* labels, the small words that name a value (a fact, the last match, a field of the form): spaced capitals a step
+   under the small text; Cyrillic capitals are wider and stand a little closer */
+.facts .xs,.last .lb,label{font-size:var(--lb);font-weight:500;text-transform:uppercase;letter-spacing:.12em}
+html[lang="ru"] :is(.facts .xs,.last .lb,label){letter-spacing:.09em}
 .sm{display:none}
 
 /* pages */
@@ -286,6 +291,9 @@ h1 span{display:block}
 .clubs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.8) calc(var(--u)*4.2);margin-top:calc(var(--u)*3.2)}
 .clubs>div{max-width:100%}
 .clubs dt{color:var(--dusk);font-size:var(--fs-xs)}
+/* the countries over the clubs are labels too, on wide screens; on a phone the column of a long name (North
+   Macedonia) is too narrow for capitals */
+@media not all and (max-width:860px){.clubs dt{font-size:var(--lb);font-weight:500;text-transform:uppercase;letter-spacing:.12em}html[lang="ru"] .clubs dt{letter-spacing:.09em}}
 /* Club names with a small, quiet rounded diamond between them. Every name carries its diamond in front; the list is
    pulled left by the width of one diamond and clipped by its box, so a diamond never opens a line. */
 .clubs dd{overflow:hidden}
@@ -344,8 +352,8 @@ h1 span{display:block}
    element; a note under it reports the sending */
 form{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);margin-top:calc(var(--u)*1.8)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
-label{display:flex;flex-direction:column;gap:5px;font-size:var(--fs-s)}
-input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs)}
+label{display:flex;flex-direction:column;gap:7px;color:var(--dusk)}
+input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs);font-weight:400;text-transform:none;letter-spacing:normal;color:var(--chalk)}
 input:focus-visible,textarea:focus-visible{outline-offset:0;border-color:var(--accent)}
 textarea{padding-block:10px;height:clamp(76px,calc(var(--u)*8),170px);resize:none}
 form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
@@ -459,7 +467,7 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .facts>div:nth-child(-n+2){border-top:0}
   .facts>div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
   .facts p,.facts .v{white-space:nowrap}
-  .facts .xs{font-size:calc(var(--fs-xs)*var(--fit,1));line-height:calc(var(--fs-xs)*1.5)}
+  .facts .xs{font-size:calc(var(--lb)*var(--fit,1));line-height:calc(var(--fs-xs)*1.5)}
   .facts .v{font-size:calc(var(--val)*var(--fit,1));line-height:var(--val)}
   .facts .s{font-size:calc(var(--fs-s)*var(--fit,1));line-height:calc(var(--fs-s)*1.5)}
   .split{flex-direction:column;align-items:stretch;justify-content:center;gap:16px}
