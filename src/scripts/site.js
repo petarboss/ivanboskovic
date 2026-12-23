@@ -400,6 +400,28 @@ function fitCard() {
 	}
 }
 
+// Phones: the boxes of the text on the first page are of the same size in every language (data-fit and --fit in the
+// styles), so that the photo and the facts under it stand where they stand in any language. The letters of a box they
+// would run out of are made smaller, those of all boxes of the same name alike: a row too long by its width, a text
+// that would take more lines than its box holds by a few hundredths at a time.
+const fitted = [...document.querySelectorAll('[data-fit]')];
+function fit() {
+	const scale = {};
+	fitted.forEach((el) => el.style.removeProperty('--fit'));
+	if (!phone.matches) return;
+	for (let round = 0; round < 12; round++) {
+		const need = {};
+		fitted.forEach((el) => {
+			const r = el.scrollHeight > el.clientHeight + 1 ? 0.96 : el.clientWidth / el.scrollWidth;
+			need[el.dataset.fit] = Math.min(need[el.dataset.fit] ?? 1, r);
+		});
+		const short = Object.keys(need).filter((k) => need[k] < 1);
+		if (!short.length) return;
+		short.forEach((k) => (scale[k] = (scale[k] ?? 1) * need[k] - 0.003));
+		fitted.forEach((el) => el.dataset.fit in scale && el.style.setProperty('--fit', scale[el.dataset.fit].toFixed(3)));
+	}
+}
+
 // Lay the pages out. Everything is measured in the plain layout first (pages in a column at their natural
 // height). In the plain column the place the reader has reached is kept. While a form field is being typed in, the
 // on-screen keyboard changes the window: the layout waits until the field is left.
@@ -414,6 +436,7 @@ function layout() {
 	pages.forEach((page) => page.style.removeProperty('--squeeze')); // at their natural height, whatever an earlier layout did
 	roomForCard();
 	squeeze();
+	fit();
 	justify(); // the lines as they are shown, squeezed or not (justifying does not change them)
 	paged = pages.length > 1 && !low.matches;
 	root.classList.toggle('paged', paged);
@@ -442,14 +465,29 @@ addEventListener('resize', queue);
 // letters that arrive later (a font still on its way when the page was laid out) change the size of the text
 document.fonts?.addEventListener('loadingdone', queue);
 
-// Changing language: the letters of the page fade out while the new page is on its way, and those of the new page fade
-// in (.leaving and .arriving in the styles). They fade in only if the new page is not on the screen yet: a browser that
-// has shown it before this script ran keeps it as it is. A page the browser kept is shown again at once on Back.
+// Changing language: only the letters change, so only they fade, all of them at the same pace: out on the old page
+// while the new one is on its way, in on the new one. Each element fades from or to its own colour (one fading towards
+// the colour of an element round it that is fading too would come out later than the rest); the icons keep theirs, and
+// the photos, frames, lines and the background stay as they are. The letters fade in only if the new page is not on the
+// screen yet: a browser that has shown it before this script ran keeps it as it is. A page the browser kept is shown
+// again at once on Back. Less motion asked for: the page simply changes.
 const CHANGE = 'lang-change';
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let fading = [];
+function ink(out) {
+	if (still.matches) return;
+	const els = [...document.body.querySelectorAll('*:not(.box, .box *, svg *)'), document.body];
+	const colours = els.map((el) => getComputedStyle(el).color);
+	const timing = out ? { duration: 300, easing: 'ease-in', fill: 'forwards' } : { duration: 800, easing: 'ease' };
+	fading = els.map((el, i) => {
+		const steps = el instanceof SVGElement ? [colours[i], colours[i]] : out ? [colours[i], 'transparent'] : ['transparent', colours[i]];
+		return el.animate({ color: steps }, timing);
+	});
+}
 try {
 	if (sessionStorage.getItem(CHANGE)) {
 		sessionStorage.removeItem(CHANGE);
-		if (!performance.getEntriesByType('paint').length) root.classList.add('arriving');
+		if (!performance.getEntriesByType('paint').length) ink(false);
 	}
 } catch {}
 langLinks.forEach((a) =>
@@ -458,10 +496,10 @@ langLinks.forEach((a) =>
 		try {
 			sessionStorage.setItem(CHANGE, '1');
 		} catch {}
-		root.classList.add('leaving');
+		ink(true);
 	}),
 );
-addEventListener('pageshow', (e) => e.persisted && root.classList.remove('leaving'));
+addEventListener('pageshow', (e) => e.persisted && fading.forEach((a) => a.cancel()));
 
 // Contact form (present only when shared.contactEndpoint is set):
 // sends the fields as JSON to the form's address and reports the result in the visitor's language.

@@ -13,7 +13,7 @@ const paragraphs = formOn ? [p.text[0], p.form[0], p.text[1], p.form[1]] : p.tex
 
 <Base lang={lang} title={`${p.title} | ${c.footer.copyright}`} description={p.description} route="privacy/">
 	<header class="top">
-		<a class="back" href={homeOf(lang)}>{p.back}</a>
+		<a class="back" href={`${homeOf(lang)}#contact`}>{p.back}</a>
 		<LangSwitch lang={lang} route="privacy/" label={c.nav.language} />
 	</header>
 	<main id="pages" tabindex="-1">

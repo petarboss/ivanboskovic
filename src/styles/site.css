@@ -82,15 +82,6 @@ html.plain #pages{scroll-snap-type:none}
 @media (prefers-reduced-motion:no-preference){html:not(.paged) #pages{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){html.paged .page{transition:none}}
 
-/* Changing language: only the letters change, so only they fade: out on the old page while the new one is on its way,
-   in on the new one (the script sets .leaving and .arriving). Photos, frames, the lines of the penalty area and the
-   background stay as they are. Less motion asked for: the page simply changes. */
-@media (prefers-reduced-motion:no-preference){
-  html.leaving body *:not(.box,.box *){animation:ink-out .3s ease-in forwards}
-  html.arriving body *:not(.box,.box *){animation:ink-in .8s ease}
-}
-@keyframes ink-out{to{color:transparent}}
-@keyframes ink-in{from{color:transparent}}
 
 /* Pull to reload (touch): a ring comes down from the top edge with the finger and turns as it comes; --pull
    goes from 0 to 1 and is set by the script. The ring is drawn in full once the finger has gone far enough to
@@ -365,8 +356,6 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
        step with the width: --z is one pixel from 390px up and less below, --fc the letter size of the Menu button and
        of the card (the body size, without its lower limit); from 390px up everything is as designed */
     --z:min(1px,calc(100vw / 390));--fc:min(var(--fs),4.2vw)}
-  /* Russian: the role line is longer */
-  html[lang="ru"]{--rf:clamp(11px,calc((56vw - 20px)/17.2),16px)}
   #honours{height:100%}
   /* paged on phones: the pages move as one strip, each directly under the one before it, so nothing covers
      anything and nothing dims. A page may be taller than the screen: --y is how far it has been moved up
@@ -409,7 +398,7 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
      on the right. */
   .hero-main{flex-direction:column;align-items:stretch;justify-content:flex-end;padding-bottom:calc(20px - 8px*var(--squeeze,0))}
   .hero-pic{position:relative;inset:auto;flex:1 1 0;min-height:max(96px,var(--card-foot,0px));margin:calc(var(--hh)*-1) calc(var(--gut)*-1) 0;overflow:visible}
-  .hero-copy .role{font-size:var(--rf)}
+  .hero-copy .role{max-width:calc(56vw - var(--gut));height:calc(var(--rf)*1.5);font-size:calc(var(--rf)*var(--fit,1))}
   .hero-img{--O:calc(var(--rf)*1.5 + var(--u)*1.2 + var(--h1)*.86);--H:min(calc((100% + var(--O) - 84px)*1.5625),calc(104vw - 19px));
     right:auto;left:56%;height:var(--H);bottom:calc(24px - var(--O) - var(--H)*.25);transform:translateX(-46%);
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
@@ -419,7 +408,7 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   /* the photo reaches at least 8px under the match card (--card-foot, src/scripts/site.js), so the text never runs
      under the card. A first page taller than the screen is squeezed: the name, the line under it and the facts shrink
      a little, the gaps close */
-  #top{--h1:calc(clamp(60px,calc(var(--m)*23.5),120px)*(1 - .2*var(--squeeze,0)));--val:calc(clamp(19px,calc(var(--m)*5.5),28px)*(1 - .15*var(--squeeze,0)))}
+  #top{--h1:calc(clamp(52px,calc(var(--m)*20.5),104px)*(1 - .2*var(--squeeze,0)));--val:calc(clamp(19px,calc(var(--m)*5.5),28px)*(1 - .15*var(--squeeze,0)))}
   .menu-btn{min-width:6.6em;justify-content:center;min-height:calc(44*var(--z));padding:0 calc(14*var(--z)) 0 calc(10*var(--z));gap:calc(10*var(--z));font-size:var(--fc)}
   .menu-btn svg,.home-btn svg{width:calc(20*var(--z));height:calc(20*var(--z))}
   .lang{padding:calc(3*var(--z));font-size:min(clamp(14px,calc(var(--u)*1.05),16px),3.59vw)}
@@ -433,11 +422,17 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .last img,.last .nocrest{width:calc(18*var(--z));height:calc(18*var(--z))}
   .last .side{gap:calc(7*var(--z));font-size:min(calc(var(--fs-s)*.94),3.52vw);letter-spacing:.03em}
   .last .t{padding-right:calc(6*var(--z))}
-  .lede{margin-top:calc(12px - 4px*var(--squeeze,0));font-size:calc(var(--fs)*1.06*(1 - .12*var(--squeeze,0)))}
+  .hero-copy h1{font-size:calc(var(--h1)*var(--fit,1));line-height:calc(var(--h1)*.86)}
+  .hero-copy h1 span{white-space:nowrap}
+  .lede{--lf:calc(var(--fs)*1.06*(1 - .12*var(--squeeze,0)));margin-top:calc(12px - 4px*var(--squeeze,0));font-size:calc(var(--lf)*var(--fit,1));line-height:calc(var(--lf)*1.5);height:calc(var(--lf)*3)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .facts>div,.facts>div:first-child,.facts>div:last-child{padding:calc(10px - 4px*var(--squeeze,0)) 12px calc(11px - 4px*var(--squeeze,0)) var(--gut);border-left:0;border-top:1px solid var(--line)}
   .facts>div:nth-child(-n+2){border-top:0}
   .facts>div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
+  .facts p{white-space:nowrap}
+  .facts .xs{font-size:calc(var(--fs-xs)*var(--fit,1));line-height:calc(var(--fs-xs)*1.5)}
+  .facts .v{font-size:calc(var(--val)*var(--fit,1));line-height:var(--val)}
+  .facts .s{font-size:calc(var(--fs-s)*var(--fit,1));line-height:calc(var(--fs-s)*1.5)}
   .split{flex-direction:column;align-items:stretch;justify-content:center;gap:16px}
   .split>.lead{flex:0 0 auto}
   .split>.body{flex:0 0 auto}
