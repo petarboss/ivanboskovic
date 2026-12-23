@@ -4,7 +4,8 @@
 # (match/sync.mjs; if TheSportsDB does not answer, the match the site shows now is kept, and the rest is published
 # all the same). Then the site is built (deploy/Dockerfile), that build is started and checked here
 # (deploy/smoke-test.sh), and only if every check passes does Cloudflare get its files (cloudflare/prepare.sh, and
-# with them the files of the version now live, cloudflare/keep-live.sh); at the end the site is checked again at its
+# with them the files of the version now live, cloudflare/keep-live.sh; new build files are published a little ahead
+# of the pages that ask for them, cloudflare/ahead.sh); at the end the site is checked again at its
 # public address, as visitors get it. A check that fails there leaves the new version live: the version before is
 # brought back by hand (README, "Vraćanje prethodne verzije"). Needs two repository secrets: CLOUDFLARE_API_TOKEN and
 # CLOUDFLARE_ACCOUNT_ID.
@@ -73,6 +74,26 @@ jobs:
       - name: Take Cloudflare's tool
         working-directory: cloudflare
         run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # A publication reaches Cloudflare's places one after another over some seconds, and a new page from one place
+      # with its new style asked of another would show without the style. So new build files go first, under the
+      # pages that are live now, and the new pages follow when every place has the files. Skipped when the new pages
+      # ask for no new file (the daily publication, as a rule).
+      - name: Set the live pages over the new files
+        id: ahead
+        run: sh cloudflare/ahead.sh "$ADDRESS"
+
+      - name: Publish the new files ahead of the new pages
+        if: steps.ahead.outputs.ahead == 'yes'
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --no-install wrangler deploy ${{ matrix.site == 'prod' && '--env prod' || '' }} && sleep 45
+
+      - name: Put the new pages back
+        if: steps.ahead.outputs.ahead == 'yes'
+        run: sh cloudflare/ahead.sh --back
 
       - name: Publish on Cloudflare
         working-directory: cloudflare

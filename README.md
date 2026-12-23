@@ -147,9 +147,10 @@ Sajt služi Cloudflare, bez servera, u dvije kopije, svaka kao Worker sa statič
 | `cloudflare/not-found.js` | odgovor na adresu bez fajla: stranica 404 samog sajta, označena da je pregledač ne pamti |
 | `cloudflare/prepare.sh` | stavlja u `cloudflare/dist/` fajlove iz izgrađene slike, pa Cloudflare dobija tačno ono što je provjereno |
 | `cloudflare/keep-live.sh` | dodaje im fajlove verzije koja je u tom trenutku uživo, da stranica otvorena tokom objave ne ostane bez stilova |
+| `cloudflare/ahead.sh` | kad izdanje donosi nove stilove ili skriptu: prvo se objave ti fajlovi ispod stranica koje su uživo, pa tek onda nove stranice, da nova stranica nikad ne traži fajl koji još nije stigao na sva Cloudflare-ova mjesta |
 | `cloudflare/package.json`, `package-lock.json` | tačna verzija Cloudflare-ovog alata `wrangler` i svih paketa ispod njega |
 
-**Objava je automatska.** Kod je na GitHub-u (`petarboss/ivanboskovic`, privatan). Svako guranje na granu `dev` objavljuje dev, svako guranje na `main` objavljuje `ivanboskovic.com`, a jednom dnevno (zbog posljednje utakmice) objavljuju se obje kopije, svaka sa svoje grane. Sve to radi `.github/workflows/publish.yml` na GitHub-ovim računarima: uzme posljednju utakmicu, izgradi sliku (`deploy/Dockerfile`), pokrene je i provjeri (`deploy/smoke-test.sh`), pa tek ako sve provjere prođu uzme njene fajlove (`cloudflare/prepare.sh`), doda im fajlove verzije koja je uživo (`cloudflare/keep-live.sh`), objavi ih komandom `wrangler deploy` i još jednom provjeri sajt na javnoj adresi. Za to repo ima dvije tajne: `CLOUDFLARE_API_TOKEN` (token sa predloškom „Edit Cloudflare Workers“, samo za ovaj nalog i zonu) i `CLOUDFLARE_ACCOUNT_ID`. Radna kopija koda je u `/opt/ivanboskovic`; odatle se gura na GitHub ključem koji važi samo za ovaj repo (`~/.ssh/ivanboskovic_deploy`, ime `github-ivanboskovic` u `~/.ssh/config`). Grana `main` je odobreno stanje: na nju ide samo ono što je vlasnik odobrio.
+**Objava je automatska.** Kod je na GitHub-u (`petarboss/ivanboskovic`, privatan). Svako guranje na granu `dev` objavljuje dev, svako guranje na `main` objavljuje `ivanboskovic.com`, a jednom dnevno (zbog posljednje utakmice) objavljuju se obje kopije, svaka sa svoje grane. Sve to radi `.github/workflows/publish.yml` na GitHub-ovim računarima: uzme posljednju utakmicu, izgradi sliku (`deploy/Dockerfile`), pokrene je i provjeri (`deploy/smoke-test.sh`), pa tek ako sve provjere prođu uzme njene fajlove (`cloudflare/prepare.sh`), doda im fajlove verzije koja je uživo (`cloudflare/keep-live.sh`), objavi ih komandom `wrangler deploy` i još jednom provjeri sajt na javnoj adresi. Izdanje sa novim stilovima ili skriptom objavljuje se u dva koraka (`cloudflare/ahead.sh`): prvo novi fajlovi ispod stranica koje su uživo, a 45 sekundi kasnije i nove stranice; takva objava zato traje oko minut duže. Za to repo ima dvije tajne: `CLOUDFLARE_API_TOKEN` (token sa predloškom „Edit Cloudflare Workers“, samo za ovaj nalog i zonu) i `CLOUDFLARE_ACCOUNT_ID`. Radna kopija koda je u `/opt/ivanboskovic`; odatle se gura na GitHub ključem koji važi samo za ovaj repo (`~/.ssh/ivanboskovic_deploy`, ime `github-ivanboskovic` u `~/.ssh/config`). Grana `main` je odobreno stanje: na nju ide samo ono što je vlasnik odobrio.
 
 Dnevnu objavu GitHub pokreće po koracima zapisanim na grani `main`, a kod uzima sa svake grane posebno. Zato se na grani `dev` imena skripti i njihovi argumenti ne mijenjaju tako da ih koraci sa `main` više ne mogu pokrenuti, sve dok se `dev` ne spoji u `main`.
 
@@ -164,7 +165,7 @@ Objava se ne poništava sama. Ako provjera poslije objave padne, ili se greška 
 
 ### Ručna objava
 
-Ako GitHub nije dostupan. Izgradnja traži Docker, a objava računar sa Node.js-om i nalogom na kojem je domen:
+Ako GitHub nije dostupan. Izgradnja traži Docker, a objava računar sa Node.js-om i nalogom na kojem je domen. Ručna objava ide u jednom koraku: ako donosi nove stilove ili skriptu, stranica otvorena u prvih desetak sekundi može se jednom prikazati bez njih (ponovno učitavanje je ispravlja).
 
 ```bash
 # tamo gdje je Docker, iz foldera projekta
