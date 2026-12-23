@@ -69,11 +69,3 @@ export function t(source, lang) {
 		.replace(/\(\((.+?)\)\)/gu, '<span class="nbw">$1</span>')
 		.replace(/~/g, '&nbsp;');
 }
-
-/** Plain text for attributes (alt, aria-label, meta): the same string without any markup. */
-export function plain(source) {
-	return String(source)
-		.replace(/\(\((.+?)\)\)/gu, '$1')
-		.replace(/\[\[(.+?)\]\]/gu, '$1')
-		.replace(/~/g, ' ');
-}

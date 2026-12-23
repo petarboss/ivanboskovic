@@ -9,7 +9,8 @@ export const shared = {
 	url: 'https://ivanboskovic.com',
 	transfermarkt: 'https://www.transfermarkt.com/ivan-boskovic/profil/trainer/106084',
 	instagram: 'https://www.instagram.com/bole_mne',
-	year: 2026,
+	// the year of the copyright line: the year of the build, and the site is built every day
+	year: new Date().getFullYear(),
 	// Credit line on the foot of the last page: "Powered by <name>", the same in every language.
 	// The name opens a letter to this address.
 	poweredBy: 'neper',
@@ -160,7 +161,7 @@ export const content = {
 			text: [
 				'This website does not use analytics, advertising or tracking cookies, and it loads no content from third-party services.',
 				'The website is delivered through Cloudflare. To deliver pages and protect the site from attacks, Cloudflare processes technical data such as your IP address and may set a cookie that is strictly necessary for security.',
-				'The website is run by neper, who is responsible for the personal data processed on it; neper can be reached through the link at the foot of every page.',
+				'The website is run by neper, who is responsible for the personal data processed on it; neper can be reached through the link at the foot of the website.',
 			],
 			// shown only while the contact form is switched on
 			form: [
@@ -228,7 +229,7 @@ export const content = {
 				{
 					years: '2022',
 					club: 'ФК~«Бунёдкор»',
-					roles: ['Руководитель молодёжного~направления', 'Главный~тренер U-21', 'главный~тренер'],
+					roles: ['Руководитель молодёжного~направления', 'главный~тренер U-21', 'главный~тренер'],
 				},
 				{ years: '2020 – 21', club: 'ФК~«Бунёдкор»~U-19', role: 'Главный~тренер, Узбекистан' },
 				{ years: '2019', club: 'ФК~«Лампанг»', role: 'Ассистент~тренера, [[Тайская лига 2]]' },
@@ -309,7 +310,7 @@ export const content = {
 			text: [
 				'Этот сайт не использует аналитику, рекламу и отслеживающие файлы cookie и не загружает контент со сторонних сервисов.',
 				'Сайт работает через Cloudflare. Чтобы доставлять страницы и защищать сайт от атак, Cloudflare обрабатывает технические данные, например ваш IP-адрес, и может устанавливать файл cookie, необходимый для обеспечения безопасности.',
-				'Сайт ведёт neper, который отвечает за обрабатываемые на нём персональные данные; связаться с neper можно по ссылке внизу каждой страницы.',
+				'Сайт ведёт neper, который отвечает за обрабатываемые на нём персональные данные; связаться с neper можно по ссылке внизу сайта.',
 			],
 			form: [
 				'Если вы отправляете сообщение через контактную форму, ваше имя, адрес электронной почты и сообщение доставляются Ивану Бошковичу по электронной почте через почтовый сервис Cloudflare. Они используются только для ответа вам, не передаются третьим лицам и не используются в маркетинговых целях.',
@@ -368,7 +369,7 @@ export const content = {
 				{
 					years: '2022',
 					club: 'FK~Bunyodkor',
-					roles: ['Šef omladinskog~pogona', 'Glavni~trener U21', 'glavni~trener prvog~tima'],
+					roles: ['Šef omladinskog~pogona', 'glavni~trener U21', 'glavni~trener prvog~tima'],
 				},
 				{ years: '2020 – 21', club: 'FK~Bunyodkor~U19', role: 'Glavni~trener, Uzbekistan' },
 				{ years: '2019', club: 'FK~Lampang', role: 'Pomoćni~trener, [[Druga liga Tajlanda]]' },
@@ -449,7 +450,7 @@ export const content = {
 			text: [
 				'Ovaj sajt ne koristi analitiku, oglašavanje ni kolačiće za praćenje i ne učitava sadržaj sa servisa trećih strana.',
 				'Sajt se isporučuje preko servisa Cloudflare. Da bi isporučio stranice i zaštitio sajt od napada, Cloudflare obrađuje tehničke podatke kao što je vaša IP adresa i može postaviti kolačić koji je neophodan iz bezbjednosnih razloga.',
-				'Sajt vodi neper, koji odgovara za lične podatke koji se na njemu obrađuju; neper je dostupan preko veze u dnu svake stranice.',
+				'Sajt vodi neper, koji odgovara za lične podatke koji se na njemu obrađuju; neper je dostupan preko veze u dnu sajta.',
 			],
 			form: [
 				'Ako pošaljete poruku preko kontakt forme, vaše ime, email adresa i poruka stižu Ivanu Boškoviću putem emaila, koji šalje Cloudflare servis za email. Koriste se isključivo da bi vam se odgovorilo, ne prosljeđuju se nikome drugom i ne koriste se u marketinške svrhe.',

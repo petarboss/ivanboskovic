@@ -4,7 +4,8 @@
 // frame and sinks into the page colour (src/styles/site.css, "photos").
 // While no mail service is connected (shared.contactEndpoint is empty) the form is not shown.
 // Under the form stand the two profiles, each as its own mark in one colour (src/assets/icons; their names are
-// read out by screen readers and shown as tooltips), and the privacy link in a thin frame.
+// read out by screen readers and shown as tooltips; like the link to the full record on the career page, they open
+// in a new tab), and the privacy link in a thin frame.
 // The foot of the page carries the copyright and the credit line, whose name opens a letter to its maker.
 // To change the photo, replace src/assets/img/contact.jpg (same name) and rebuild.
 import { Picture } from 'astro:assets';
@@ -30,9 +31,10 @@ const formOn = Boolean(shared.contactEndpoint);
 				formOn && (
 					<form id="contact-form" method="post" action={shared.contactEndpoint} data-sending={k.form.sending} data-sent={k.form.sent} data-failed={k.form.failed}>
 						<div class="pair">
-							<label for="f-name">{k.form.name}<input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" required /></label>
-							<label for="f-email">{k.form.email}<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required /></label>
+							<label for="f-name">{k.form.name}<input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" pattern=".*\S.*" required /></label>
+							<label for="f-email">{k.form.email}<input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" required /></label>
 						</div>
+						{/* the two patterns above: what the mail service would refuse (worker/contact.js), a name of spaces and an address without a dot, the browser asks to be put right before sending */}
 						<label for="f-message">{k.form.message}<textarea id="f-message" name="message" maxlength="4000" required></textarea></label>
 						<!-- trap for automated submissions: people never see or fill this field -->
 						<input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -43,8 +45,8 @@ const formOn = Boolean(shared.contactEndpoint);
 			}
 			<div class="reach">
 				<ul class="social">
-					<li class="wide"><a href={shared.transfermarkt} aria-label={k.transfermarkt} title={k.transfermarkt} set:html={transfermarkt} /></li>
-					<li><a href={shared.instagram} aria-label={k.instagram} title={k.instagram} set:html={instagram} /></li>
+					<li class="wide"><a href={shared.transfermarkt} target="_blank" rel="noopener" aria-label={k.transfermarkt} title={k.transfermarkt} set:html={transfermarkt} /></li>
+					<li><a href={shared.instagram} target="_blank" rel="noopener" aria-label={k.instagram} title={k.instagram} set:html={instagram} /></li>
 				</ul>
 				<a class="plate" href={privacyOf(lang)}>{c.footer.privacy}</a>
 			</div>
@@ -52,6 +54,6 @@ const formOn = Boolean(shared.contactEndpoint);
 	</div>
 	<footer class="foot">
 		<span>© {shared.year} {c.footer.copyright}</span>
-		<span class="powered">Powered by <a href={`mailto:${shared.poweredByMail}`}>{shared.poweredBy}</a></span>
+		<span class="powered" lang="en">Powered by <a href={`mailto:${shared.poweredByMail}`}>{shared.poweredBy}</a></span>
 	</footer>
 </section>
