@@ -477,6 +477,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 let fading = [];
 function ink(out) {
 	if (still.matches) return;
+	// on the new page, a colour on its way (the mark of the page opened) is taken as it will be when it gets there
+	if (!out && window.CSSTransition) document.getAnimations().forEach((a) => a instanceof CSSTransition && a.finish());
 	const els = [...document.body.querySelectorAll('*:not(.box, .box *, svg *)'), document.body];
 	const colours = els.map((el) => getComputedStyle(el).color);
 	const timing = out ? { duration: 300, easing: 'ease-in', fill: 'forwards' } : { duration: 800, easing: 'ease' };
