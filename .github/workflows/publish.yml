@@ -61,6 +61,11 @@ jobs:
       - name: Take its files
         run: sh cloudflare/prepare.sh ivanboskovic-site:ci
 
+      # for some minutes after a publication some places still give out the pages of the version before, and those
+      # pages need their own styles, script and photos
+      - name: Keep the files of the version that is live
+        run: sh cloudflare/keep-live.sh "$ADDRESS"
+
       # an exact version of Cloudflare's tool, not whatever 4.x is newest on the day
       - name: Publish on Cloudflare
         working-directory: cloudflare
