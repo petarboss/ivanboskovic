@@ -26,6 +26,8 @@
   --award:clamp(120px,calc(var(--u)*19),400px);
   --award-t:clamp(36px,calc(var(--u)*5.2),110px);
   --h-end:clamp(56px,calc(var(--u)*9.2),200px);
+  /* Apple's spring as a curve (SwiftUI's default animation: a spring without bounce), for the menu */
+  --spring:linear(0,.055,.175,.312,.445,.562,.660,.740,.803,.852,.890,.919,.940,.956,.968,.977,.983,.988,.991,.994,1);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -104,17 +106,12 @@ html.plain .top::before{opacity:1}
 /* The frame of the switch, then a thin band of the page, then the chosen language as a white button inside it; as
    high as the Menu button. The languages that can be chosen answer the pointer the same way the section links do. */
 .lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:8px;font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
-.lang a{position:relative;z-index:1;grid-row:1;display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:5px;transition:color .16s}
-.lang a:nth-of-type(1),.lang-mark.at1{grid-column:1}
-.lang a:nth-of-type(2),.lang-mark.at2{grid-column:2}
-.lang a:nth-of-type(3),.lang-mark.at3{grid-column:3}
-/* the white mark under the chosen language, in the same cell as its letters */
-.lang-mark{grid-row:1;border-radius:5px;background:var(--chalk)}
+.lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:5px;transition:color .16s}
 /* yellow under a mouse only: a finger on a phone would leave the tapped language yellow while the page changes */
 @media (hover:hover){.lang a:not([aria-current]):hover{color:var(--accent)}}
 /* a finger on Menu or on a language: only the letters turn yellow, at once */
 .menu-btn:active,.lang a:not([aria-current]):active{color:var(--accent);transition-duration:0s}
-.lang a[aria-current]{color:var(--night)}
+.lang a[aria-current]{background:var(--chalk);color:var(--night)}
 .menu-btn{display:none;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer}
 .menu{display:none}
 .dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
@@ -160,6 +157,7 @@ h1 span{display:block}
 .last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:4px 16px 4px 12px;border:1px solid var(--edge);border-radius:8px}
 .last .xs{grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:1px solid var(--line);line-height:1.35}
 .last .side{grid-column:2;display:flex;align-items:center;gap:8px;padding-block:2px;line-height:1.25;font-weight:600;font-size:var(--fs-s)}
+.last .side+.side{border-top:1px solid var(--line)}
 .last img,.last .nocrest{flex:none;width:20px;height:20px;object-fit:contain}
 .last .t{flex:1;padding-right:16px;white-space:nowrap}
 .last b{font-family:var(--display);font-weight:800;font-size:1.25em;line-height:1}
@@ -303,8 +301,8 @@ html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))
 .social a:hover{color:var(--accent)}
 .social svg{display:block;width:auto;height:var(--mark);fill:currentColor}
 .social .wide svg{height:calc(var(--mark)*1.3)}
-.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:8px;color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
-.plate:hover{color:var(--chalk);border-color:rgba(241,243,246,.6)}
+.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:8px;color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s}
+.plate:hover{color:var(--accent)}
 .contact .foot{z-index:1}
 /* with the form shown: name and e-mail share a row and the button is the one filled element */
 .has-form form{margin-top:calc(var(--u)*1.8);max-width:none;gap:calc(var(--u)*1.1)}
@@ -358,7 +356,7 @@ form .btn{align-self:flex-start}
   body.menu-open .menu{display:flex}
   .menu a{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(40px,calc(var(--m)*13),64px);line-height:1.12;padding-block:4px}
   .menu a[aria-current]{color:var(--accent)}
-  /* the menu opens and closes the way a text changes language (see @view-transition below): the section names come up
+  /* the menu opens and closes the way iOS changes a text: the section names come up
      out of a blur on the spring, blurred as much as their letters are large; closing, they soften away upwards. The
      background is quicker than the names coming and slower than the names going, so that they never stand over the
      text of the page. A closing menu lets taps through to the page. Browsers without these transitions open and close
@@ -523,61 +521,12 @@ html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38
 /* digits of equal width in the score of the last match, so that the two goals stand exactly one above the other */
 .last b{font-variant-numeric:tabular-nums}
 
-/* changing language (and opening the privacy page), the way an iPhone changes a screen. The new page is put on the
-   screen already laid out (the script is render-blocking, see Base.astro). What is the same on both stays perfectly
-   still: photos, frames, buttons and every text that does not change. A text that changes is replaced as iOS
-   replaces text (see below); a text whose place changes glides there; the white mark of the chosen language slides
-   on a soft spring. The script gives each text on the screen a name of its own for this
-   (pageswap and pagereveal in src/scripts/site.js). Browsers without page transitions switch at once, as before. */
-@view-transition{navigation:auto}
-/* the language already chosen is no link to tap, as in an iPhone's switch (a second tap on it would only load the page
-   again and cut the change off) */
-.lang a[aria-current]{pointer-events:none}
-/* Apple's spring as a curve: SwiftUI's default animation, a spring without bounce (critically damped), here
-   settling in .7s; whatever moves or changes uses it */
-:root{--spring:linear(0,.055,.175,.312,.445,.562,.660,.740,.803,.852,.890,.919,.940,.956,.968,.977,.983,.988,.991,.994,1)}
-::view-transition-group(*){animation-duration:.7s;animation-timing-function:var(--spring)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.55s}
-/* a text that changes, drawn at its own size while it glides, replaced the way iOS replaces text: the old one
-   shrinks a little, rises and dissolves into a blur while the new one comes up from below out of the same blur,
-   both on the spring, the old one quicker and the new a moment later. The blur and the rise follow the size of the letters, as on iOS
-   (about a quarter of their height; classes t2 to t6 from the script), so that the old and the new letters are
-   never seen sharp over each other, however large */
-::view-transition-old(*.tx),::view-transition-new(*.tx){height:100%;object-fit:none;object-position:left top;--b:3px;--d:2px}
-::view-transition-old(*.t2),::view-transition-new(*.t2){--b:5px;--d:3px}
-::view-transition-old(*.t3),::view-transition-new(*.t3){--b:8px;--d:4px}
-::view-transition-old(*.t4),::view-transition-new(*.t4){--b:12px;--d:6px}
-::view-transition-old(*.t5),::view-transition-new(*.t5){--b:17px;--d:9px}
-::view-transition-old(*.t6),::view-transition-new(*.t6){--b:24px;--d:12px}
-/* a frame, a dot or an unchanged text of another size: stretched with its place as it grows or shrinks */
-::view-transition-old(*.box),::view-transition-new(*.box){height:100%}
-/* a photo whose place changes with the text: the new one at once, gliding there from the old place */
-::view-transition-old(*.pic){animation:none;opacity:0}
-::view-transition-new(*.pic){animation:none;height:100%}
-::view-transition-old(*.tx){animation:vt-out .45s var(--spring) both}
-::view-transition-new(*.tx){animation:vt-in .7s var(--spring) .06s both}
-@keyframes vt-out{to{opacity:0;filter:blur(var(--b));transform:translateY(calc(var(--d)*-1)) scale(.94)}}
-@keyframes vt-in{from{opacity:0;filter:blur(var(--b));transform:translateY(var(--d)) scale(.94)}}
-/* a text (or a frame, a dot) that stays the same is the new one at once, gliding if its place has changed */
-::view-transition-old(*.same){animation:none;opacity:0}
-::view-transition-new(*.same){animation:none}
-.lang-mark{view-transition-name:lang-on}
-/* a spring that goes a hair (under 4%) past its place and settles back */
-::view-transition-group(lang-on){animation-duration:.7s;animation-timing-function:linear(0,.022,.079,.160,.253,.353,.452,.548,.636,.715,.785,.844,.894,.935,.967,.992,1.010,1.023,1.032,1.036,1.038,1.038,1.036,1.033,1.030,1.026,1.022,1.019,1.015,1.012,1.009,1.007,1.005,1.003,1.002,1.001,1)}
-/* the mark is only the white shape (its letters stay in their places and change colour as it passes, crossfading
-   on the spring): nothing to fade on it */
-::view-transition-old(lang-on){animation:none;opacity:0}
-::view-transition-new(lang-on){animation:none;width:100%;height:100%}
-/* less motion asked for: nothing moves or blurs, a changed text only fades */
+/* less motion asked for: the menu only fades */
 @media (prefers-reduced-motion:reduce){
-  ::view-transition-group(*){animation:none}
-  ::view-transition-old(*.tx),::view-transition-new(*.tx){animation:vt-fade .2s both}
-  ::view-transition-old(*.tx){animation-direction:reverse}
   .menu,.menu a,body.menu-open .menu,body.menu-open .menu a{transition-duration:.2s;transition-delay:0s}
   .menu a,body.menu-open .menu a{filter:none;transform:none}
   @starting-style{body.menu-open .menu a{filter:none;transform:none}}
 }
-@keyframes vt-fade{from{opacity:0}}
 
 /* phones: Menu and the last match in one frame, divided by a line. The card stands right under the button; on the first
    page, while the card is shown, the button's lower corners are square and its lower edge (the frame's colour) is the

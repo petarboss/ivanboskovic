@@ -21,10 +21,6 @@ const phone = matchMedia('(max-width:860px)');
 const low = matchMedia('(max-height:540px)');
 let current = 0;
 let paged = false;
-let change = null; // a change of language under way (see pagereveal below)
-// Work that can wait (laying out again for letters that arrived, fetching the photos of the other pages) waits for a
-// change of language to end: done in the middle of it, it would hold up its frames, and the change would stop and jump.
-const unhurried = (work) => () => requestAnimationFrame(() => (change ? change.finished.finally(work) : work()));
 
 // highlight the section link and the page dot of the page on screen; keep that page in the language links; the
 // button back to the first page shows on every other page
@@ -412,11 +408,10 @@ function layout() {
 		scroller.style.removeProperty('scroll-behavior');
 	}
 }
-const later = unhurried(layout);
 function queue() {
 	if (queued) return;
 	queued = true;
-	later();
+	requestAnimationFrame(layout);
 }
 const first = indexOfHash(location.hash);
 if (first > 0) current = first;
@@ -424,15 +419,12 @@ layout();
 addEventListener('resize', queue);
 // Once the first page is up, fetch and decode the photos of the other pages, so that no photo has to be
 // decoded while its page is sliding in (that is what makes a first pass through the pages stutter).
-addEventListener(
-	'load',
-	unhurried(() =>
-		document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
-			img.loading = 'eager';
-			if (img.decode) img.decode().catch(() => {});
-		}),
-	),
-);
+addEventListener('load', () => {
+	document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+		img.loading = 'eager';
+		if (img.decode) img.decode().catch(() => {});
+	});
+});
 // letters that arrive later (a font still on its way when the page was laid out) change the size of the text
 document.fonts?.addEventListener('loadingdone', queue);
 
@@ -494,166 +486,13 @@ function fitCard() {
 	}
 }
 if (card) {
-	let waiting = false;
-	const fit = unhurried(() => {
-		waiting = false;
-		fitCard();
-	});
-	const refit = () => waiting || ((waiting = true), fit());
+	let frame = 0;
+	const refit = () => {
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(fitCard);
+	};
 	fitCard();
 	root.classList.add('card-ready');
 	document.fonts?.addEventListener('loadingdone', refit);
 	addEventListener('resize', refit);
 }
-
-// Changing language the way an iPhone changes a screen (see @view-transition in the styles): each text on the screen,
-// and each thing drawn of its own (a frame, a background, a dot of the career line), gets a name from its place in the
-// page, which is the same in every language, so the browser pairs the old one with the new one and moves it to its
-// new place; a photo whose place depends on the text glides there whole ("pic"). The text of a frame or a button is
-// wrapped once in an element of its own (vt-text), so that the frame and the text change each in their own way. On
-// the new page what has kept its text (a frame or a dot: its look) and its size is marked "same" (it is simply
-// there), what has kept them but not its size "box" (it grows or shrinks to it), any other text "tx" (it softens away
-// and the new one comes up). Only what is wholly on the screen is named (a named thing is drawn over everything).
-const SAID = 'vt-texts';
-let named = [];
-const own = (s) => parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderBottomWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none';
-const drawn = (el, s) =>
-	own(s) || ['::before', '::after'].some((p) => !['none', 'normal'].includes(getComputedStyle(el, p).content));
-function unname() {
-	named.forEach((el) => {
-		el.style.removeProperty('view-transition-name');
-		el.style.removeProperty('view-transition-class');
-	});
-	named = [];
-}
-function nameTexts(old) {
-	unname();
-	let before = {};
-	if (!old) {
-		try {
-			before = JSON.parse(sessionStorage.getItem(SAID) || '{}');
-			sessionStorage.removeItem(SAID);
-		} catch {}
-	}
-	// (a picture has no box of its own, so it does not count as shown; its photo is looked at instead)
-	const shown = (el) => el.localName === 'picture' || !el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-	const head = document.querySelector('.top')?.getBoundingClientRect().bottom || 0;
-	// a photo is named only where nothing between it and its page cuts it off or masks it (it is drawn whole); a frame
-	// that hides what runs over its edges cuts nothing off a photo lying wholly inside it
-	const cut = (el, box) => {
-		const r = el.getBoundingClientRect();
-		for (let a = el.parentElement; a && a !== box; a = a.parentElement) {
-			const s = getComputedStyle(a);
-			if (s.clipPath !== 'none' || s.maskImage !== 'none') return true;
-			if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
-			const f = a.getBoundingClientRect();
-			if (r.left < f.left - 1 || r.top < f.top - 1 || r.right > f.right + 1 || r.bottom > f.bottom + 1) return true;
-		}
-		return false;
-	};
-	// what is drawn over the pages (the header with its shade, the dots, the up arrow) as a whole, so that it stays over
-	// them; it crossfades (its marks of the languages change)
-	const found = [...document.querySelectorAll('.top, .dots, .home-btn')].filter(shown).map((el, i) => [el, `vt-over-${i}`, '', 'box']);
-	// the letters of the languages stay in place over the sliding white mark and change colour as it passes
-	document.querySelectorAll('.lang a').forEach((el, i) => shown(el) && found.push([el, `vt-lang-${i}`, '', 'box']));
-	const pick = (el, name, box) => {
-		if (el.matches('.lang, svg, script, style') || !shown(el)) return;
-		if (el.localName === 'img') return cut(el, box) || found.push([el, name, '', 'pic']);
-		const text = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
-		const s = getComputedStyle(el);
-		if (text.length && own(s)) {
-			text.forEach((n) => {
-				const wrap = document.createElement('vt-text');
-				n.replaceWith(wrap);
-				wrap.append(n);
-			});
-		} else if (text.length) return found.push([el, name, el.textContent.trim()]);
-		if (drawn(el, s)) found.push([el, name, '']);
-		[...el.children].forEach((child, i) => pick(child, `${name}-${i}`, box));
-	};
-	document.querySelectorAll('.top, #pages > .page').forEach((box) => {
-		const b = box.getBoundingClientRect();
-		if (b.bottom <= 0 || b.top >= innerHeight || b.right <= 0 || b.left >= innerWidth) return; // a page off the screen
-		const from = found.length;
-		[...box.children].forEach((child, i) => pick(child, `vt-${box.id || 'head'}-${i}`, box));
-		const top = box.style.getPropertyValue('--y') ? head : 0; // a page moved up runs under the header
-		found.splice(from, found.length - from, ...found.slice(from).filter(([el, , , pic]) => {
-			const r = el.getBoundingClientRect();
-			if (!r.width || !r.height) return false;
-			// a photo may reach past the screen; anything else is named only when wholly on it
-			if (pic === 'pic') return r.bottom > 0 && r.top < innerHeight && (!top || r.top >= top);
-			return r.top >= top && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
-		}));
-	});
-	const now = {};
-	const sizes = found.map(([el]) => el.getBoundingClientRect()); // all read before anything is written
-	// the size of the letters, for how much a changing text blurs and rises (t1 to t6 in the styles)
-	const tiers = found.map(([el]) => {
-		const f = parseFloat(getComputedStyle(el).fontSize) || 16;
-		return f < 20 ? 't1' : f < 30 ? 't2' : f < 45 ? 't3' : f < 70 ? 't4' : f < 110 ? 't5' : 't6';
-	});
-	found.forEach(([el, name, text, pic], i) => {
-		const r = sizes[i];
-		const was = before[name];
-		const kept = was && was[0] === text;
-		now[name] = [text, r.width, r.height];
-		el.style.setProperty('view-transition-name', name);
-		el.style.setProperty(
-			'view-transition-class',
-			pic || (kept && Math.abs(was[1] - r.width) < 0.5 && Math.abs(was[2] - r.height) < 0.5 ? 'same' : kept ? 'box' : `tx ${tiers[i]}`),
-		);
-		named.push(el);
-	});
-	if (old) {
-		try {
-			sessionStorage.setItem(SAID, JSON.stringify(now));
-		} catch {}
-	}
-}
-addEventListener('pageswap', (e) => e.viewTransition && nameTexts(true));
-
-// While a change is under way the browser lays it over the whole page: a finger lands on it, not on what is under it,
-// and Safari makes no click of such a tap at all. So the tap is read from the finger itself: one that goes down and up
-// on the same link or button (another language, Menu) ends the change at once and goes there (a page can change again
-// only once its change is over), and the browser's own click of that tap, where it makes one, is let go. Any other
-// tap (the language just chosen, an empty spot) leaves the change alone.
-let pressed = null; // the link or button a finger went down on while it was under way
-let taken = false; // that tap has been acted on
-const under = (x, y) =>
-	[...document.querySelectorAll('a[href],button')].find((el) => {
-		const r = el.getBoundingClientRect();
-		return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && getComputedStyle(el).pointerEvents !== 'none' && el.checkVisibility();
-	});
-addEventListener(
-	'pointerdown',
-	(e) => {
-		taken = false;
-		pressed = change && under(e.clientX, e.clientY);
-	},
-	true,
-);
-addEventListener(
-	'pointerup',
-	(e) => {
-		const target = pressed;
-		pressed = null;
-		if (!target || under(e.clientX, e.clientY) !== target) return;
-		taken = true;
-		if (!change) return target.click(); // the change ended while the finger was down
-		change.skipTransition();
-		// the browser takes the change down only at its next frame, and a page left before that comes up without a change
-		change.finished.finally(() => requestAnimationFrame(() => requestAnimationFrame(() => target.click())));
-	},
-	true,
-);
-// (a click from the keyboard has no count of presses: it is never the click of a tap)
-addEventListener('click', (e) => taken && e.isTrusted && e.detail && (e.preventDefault(), e.stopPropagation()), true);
-addEventListener('pagereveal', (e) => {
-	change = e.viewTransition;
-	if (!change) return;
-	nameTexts(false);
-	change.finished.finally(() => {
-		change = null;
-		unname();
-	});
-});
