@@ -442,6 +442,27 @@ addEventListener('resize', queue);
 // letters that arrive later (a font still on its way when the page was laid out) change the size of the text
 document.fonts?.addEventListener('loadingdone', queue);
 
+// Changing language: the page fades into the background while the new one is on its way, and the new one comes up out
+// of it (.leaving and .arriving in the styles). The new page fades in only if it is not on the screen yet: a browser
+// that has shown it before this script ran keeps it as it is. A page the browser kept is shown again at once on Back.
+const CHANGE = 'lang-change';
+try {
+	if (sessionStorage.getItem(CHANGE)) {
+		sessionStorage.removeItem(CHANGE);
+		if (!performance.getEntriesByType('paint').length) root.classList.add('arriving');
+	}
+} catch {}
+langLinks.forEach((a) =>
+	a.addEventListener('click', (e) => {
+		if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.hasAttribute('aria-current')) return;
+		try {
+			sessionStorage.setItem(CHANGE, '1');
+		} catch {}
+		root.classList.add('leaving');
+	}),
+);
+addEventListener('pageshow', (e) => e.persisted && root.classList.remove('leaving'));
+
 // Contact form (present only when shared.contactEndpoint is set):
 // sends the fields as JSON to the form's address and reports the result in the visitor's language.
 const form = document.getElementById('contact-form');
