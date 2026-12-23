@@ -86,8 +86,8 @@ html.plain #pages{scroll-snap-type:none}
    out of it (the script sets .leaving and .arriving). Only the opacity of the page itself changes, never a picture of
    it, so nothing moves or changes when it ends. Less motion asked for: the page simply changes. */
 @media (prefers-reduced-motion:no-preference){
-  html.leaving body{opacity:0;transition:opacity .18s ease-in}
-  html.arriving body{animation:appear .4s var(--spring)}
+  html.leaving body{opacity:0;transition:opacity .3s ease-in}
+  html.arriving body{animation:appear .8s ease}
 }
 @keyframes appear{from{opacity:0}}
 
