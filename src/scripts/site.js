@@ -463,8 +463,10 @@ if (opened > 0) current = opened;
 layout();
 if (card) root.classList.add('card-ready');
 addEventListener('resize', queue);
-// letters that arrive later (a font still on its way when the page was laid out) change the size of the text
+// letters that arrive later (a font still on its way when the page was laid out) change the size of the text; Safari
+// does not always tell of a font that has come, so the page is laid out again also once all fonts asked for are there
 document.fonts?.addEventListener('loadingdone', queue);
+document.fonts?.ready.then(queue);
 
 // Changing language: only the letters change, so only they fade, all of them at the same pace: out on the old page
 // while the new one is on its way, in on the new one. Each element fades from or to its own colour (one fading towards

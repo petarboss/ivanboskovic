@@ -113,7 +113,7 @@ html.plain .top::before{opacity:1}
 /* a finger on Menu or on a language: only the letters turn yellow, at once */
 .menu-btn:active,.lang a:not([aria-current]):active{color:var(--accent);transition-duration:0s}
 .lang a[aria-current]{background:var(--chalk);color:var(--night)}
-.menu-btn{display:none;align-items:center;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer}
+.menu-btn{display:none;align-items:center;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer;transition:color .16s,border-color .16s}
 .menu{display:none}
 .dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
 .dots a{width:22px;height:22px;display:grid;place-items:center}
@@ -122,7 +122,7 @@ html.plain .top::before{opacity:1}
 /* back to the first page: a quiet round button at the foot of the screen, shown on every page but the first */
 .home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:rgba(20,26,38,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
 .away .home-btn{opacity:.75;visibility:visible}
-@media (hover:hover){.home-btn:hover{opacity:1;border-color:var(--accent);color:var(--accent)}}
+@media (hover:hover){.home-btn:hover{opacity:1;border-color:var(--accent);color:var(--accent)}.menu-btn:hover{border-color:var(--accent);color:var(--accent)}}
 /* a finger on the button turns it yellow at once */
 .away .home-btn:active{opacity:1;border-color:var(--accent);color:var(--accent)}
 .home-btn:focus-visible{border-radius:50%}
@@ -190,8 +190,8 @@ h1 span{display:block}
 .split>.body{flex:1;min-width:0}
 .lead p{margin-top:calc(var(--u)*1.6);max-width:26em}
 /* the link to the full record, framed like the Menu button */
-.more{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(var(--u)*1.8);padding:0 16px;border:1px solid var(--edge);border-radius:8px;font-weight:500;transition:color .16s}
-.more:hover{color:var(--accent)}
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(var(--u)*1.8);padding:0 16px;border:1px solid var(--edge);border-radius:8px;font-weight:500;transition:color .16s,border-color .16s}
+.more:hover{color:var(--accent);border-color:var(--accent)}
 /* The years stand in one column for the whole list, which every row borrows (subgrid). The column is --yc wide,
    and wider where the longest year needs more: on a low screen (a phone held sideways) the letters stop
    shrinking before the column does, and the year would run over the club beside it. --yp is the space between
