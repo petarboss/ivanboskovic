@@ -2,14 +2,13 @@
 
 Lični sajt fudbalskog trenera Ivana Boškovića. Jedna stranica od šest ekrana koji se smjenjuju jedan po jedan, na tri jezika (engleski, ruski, crnogorski), uz kratku stranicu o privatnosti za svaki jezik.
 
-Sajt je statički: pri izgradnji nastaju gotovi HTML, CSS i JS fajlovi. Na serveru rade **dva mala kontejnera**:
+Sajt je statički: pri izgradnji nastaju gotovi HTML, CSS i JS fajlovi. Posjetiocima ih služi Cloudflare (vidi „Cloudflare“). Na serveru je za izgradnju i provjeru **jedan mali kontejner**:
 
 | Kontejner | Šta radi | Mreža |
 |---|---|---|
 | `ivanboskovic-web` | nginx, služi gotove fajlove | samo `ivanboskovic_inside`, zatvorena mreža bez izlaza |
-| `ivanboskovic-tunnel` | cloudflared, sopstveni Cloudflare tunel sajta | `ivanboskovic_inside` i `ivanboskovic_outside` (izlaz ka Cloudflare-u) |
 
-Oba su odvojena od ostalih kontejnera na serveru: nisu ni na jednoj tuđoj mreži, ne objavljuju nijedan port i ne dijele nijedan folder. Do sajta se dolazi isključivo preko https-a, kroz Cloudflare. Node se koristi samo tokom izgradnje i nije dio gotove slike.
+Odvojen je od ostalih kontejnera na serveru: nije ni na jednoj tuđoj mreži, ne objavljuje nijedan port i ne dijeli nijedan folder. Node se koristi samo tokom izgradnje i nije dio gotove slike.
 
 ## Adrese
 
@@ -38,8 +37,7 @@ Stare adrese GoDaddy sajta (`/about`, `/contact`, `/privacy-policy`) preusmjerav
 | `worker/` | slanje poruka iz kontakt forme (Cloudflare Worker; ne ulazi u sliku sajta) |
 | `match/` | posljednja utakmica kluba za prvu stranicu (vidi „Posljednja utakmica“) |
 | `cloudflare/` | isti sajt kako ga servira Cloudflare (Worker sa statičkim fajlovima), vidi „Cloudflare“ |
-| `docker-compose.yml` | oba kontejnera i njihove mreže |
-| `.env` | token tunela (pravi se na serveru, nije u gitu ni u slici); uzorak je `.env.example` |
+| `docker-compose.yml` | kontejner sajta na serveru i njegova mreža |
 
 ## Izmjena tekstova
 
@@ -119,8 +117,7 @@ Potrebno: Docker sa Compose dodatkom.
 
 ```bash
 docker compose build          # gradi sliku sajta
-docker compose up -d web      # samo sajt, bez tunela
-docker compose up -d          # sajt i tunel (traži token u .env)
+docker compose up -d web      # pokreće kontejner sajta
 docker compose ps
 ```
 
@@ -130,30 +127,11 @@ Na serveru na kojem radi i neki drugi compose projekat koristiti puni oblik, koj
 docker compose -p ivanboskovic -f /opt/ivanboskovic/docker-compose.yml up -d web
 ```
 
-Oba kontejnera rade kao obični korisnici, sa fajl sistemom samo za čitanje i bez ijedne Linux privilegije (`cap_drop: ALL`). Slika sajta se pravi na zvaničnoj `nginx/nginx-unprivileged:stable-alpine-slim`; nginx u njoj radi sa dva radna procesa, bez obzira na broj jezgara servera.
+Kontejner radi kao običan korisnik, sa fajl sistemom samo za čitanje i bez ijedne Linux privilegije (`cap_drop: ALL`). Slika sajta se pravi na zvaničnoj `nginx/nginx-unprivileged:stable-alpine-slim`; nginx u njoj radi sa dva radna procesa, bez obzira na broj jezgara servera.
 
-### Mreže
+### Mreža
 
-- `ivanboskovic_inside` je `internal`: Docker joj ne daje put ni do jedne druge mreže ni do interneta. Na njoj su samo `web` i `tunnel`.
-- `ivanboskovic_outside` je obična mreža na kojoj je samo `tunnel`; preko nje cloudflared izlazi ka Cloudflare-u.
-
-Posljedica: nginx kontejner ne može ni do interneta ni do drugih kontejnera, a od svih kontejnera do njega može samo tunel. Token tunela ima samo `tunnel` kontejner. Sa samog servera kontejneri su dostupni po svojoj adresi (tako radi provjera ispod); spolja nisu.
-
-### Tunel
-
-Sajt ima svoj Cloudflare tunel, nezavisan od ostalih tunela na serveru. Token tunela stoji u fajlu `.env` pored `docker-compose.yml`:
-
-```bash
-install -m 600 /dev/null .env
-nano .env          # jedna linija: TUNNEL_TOKEN=<token>
-docker compose up -d
-```
-
-- Rute tunela u Cloudflare-u pokazuju na `http://ivanboskovic-web:8080`.
-- `tunnel` se pokreće tek kad je `web` zdrav, a sam je `healthy` kad je povezan sa Cloudflare-om.
-- Bez tokena se pokreće samo `web` (`docker compose up -d web`); `tunnel` bez tokena ne može da radi.
-
-Token se nikad ne ispisuje. Zato ne pokretati `docker compose config`, `docker inspect ivanboskovic-tunnel` bez `--format` ni `cat .env` tamo gdje izlaz neko vidi.
+`ivanboskovic_inside` je `internal`: Docker joj ne daje put ni do jedne druge mreže ni do interneta, a na njoj je samo `web`. Posljedica: nginx kontejner ne može ni do interneta ni do drugih kontejnera, niti drugi kontejneri do njega. Sa samog servera dostupan je po svojoj adresi (tako radi provjera ispod); spolja nije.
 
 ### Provjera
 
@@ -202,16 +180,15 @@ scp -P 9229 -r oldguard@SERVER:/opt/ivanboskovic/cloudflare ~/Desktop/ivanboskov
 cd ~/Desktop/ivanboskovic-cloudflare && npx wrangler deploy                      # dev; za ivanboskovic.com: npx wrangler deploy --env prod
 ```
 
-Prvi `deploy` sam pravi DNS zapis i sertifikat za `dev.ivanboskovic.com`; zapis za to ime ne smije već postojati. `ivanboskovic.com` ima rutu `ivanboskovic.com/*` na postojećem DNS zapisu domena: Worker odgovara prije adrese na koju zapis pokazuje, pa zapis mora ostati (proxied). `www.ivanboskovic.com` preusmjerava na `ivanboskovic.com` pravilo u Cloudflare-u (Rules → Redirect Rules, „www na ivanboskovic.com“), pravo na https adresu. Kontejneri sajta na serveru (`ivanboskovic-web`, `ivanboskovic-tunnel`) zaustavljeni su 22.12.2026, kad je Cloudflare preuzeo obje adrese; server služi još samo za izgradnju i provjeru (dolje), a `docker compose -p ivanboskovic -f /opt/ivanboskovic/docker-compose.yml up -d` ih vraća. Poruke iz forme na obje adrese obrađuje Worker `ivanboskovic-contact`, jer njegove rute na `/api/contact` imaju prednost. Jedina razlika od nginx-a: `/ru` šalje na `/ru/` sa 307 umjesto 301.
+Prvi `deploy` sam pravi DNS zapis i sertifikat za `dev.ivanboskovic.com`; zapis za to ime ne smije već postojati. Isto važi za `ivanboskovic.com` (custom domain Workera `ivanboskovic-site-prod`, od 23.12.2026). `www.ivanboskovic.com` preusmjerava na `ivanboskovic.com` pravilo u Cloudflare-u (Rules → Redirect Rules, „www na ivanboskovic.com“), pravo na https adresu; DNS zapis `www` postoji samo zato da bi pravilo radilo (`AAAA 100::`, proxied). Sajt je do 22.12.2026 služio server kroz sopstveni Cloudflare tunel; tunel je ukinut, a server služi još samo za izgradnju i provjeru (dolje). Poruke iz forme na obje adrese obrađuje Worker `ivanboskovic-contact`, jer njegove rute na `/api/contact` imaju prednost. Jedina razlika od nginx-a: `/ru` šalje na `/ru/` sa 307 umjesto 301.
 
 ## Bezbjednost
 
 - **Samo https.** Posjetilac koji dođe preko http-a preusmjerava se na https (nginx, prema zaglavlju `X-Forwarded-Proto` koje šalje Cloudflare), a zaglavlje `Strict-Transport-Security` (godinu dana, bez poddomena) kaže pregledaču da ubuduće koristi samo https.
-- **Izolacija.** Nijedan od dva kontejnera nije na mreži nekog drugog kontejnera i nijedan ne objavljuje port, pa nema puta ni od njih ka ostalim kontejnerima ni spolja ka njima. nginx kontejner nema ni izlaz na internet. Jedini saobraćaj ka spolja je od cloudflared-a ka Cloudflare-u. Ostaje ono što važi za svaki Docker kontejner: može da otvori vezu ka portovima koje sam server sluša na svim adresama (npr. SSH). Ako i to treba zatvoriti, rješava se firewall pravilom na mrežnim mostovima ova dva kontejnera.
+- **Izolacija.** Kontejner sajta na serveru nije na mreži nekog drugog kontejnera i ne objavljuje port, pa nema puta ni od njega ka ostalim kontejnerima ni spolja ka njemu, a nema ni izlaz na internet. Ostaje ono što važi za svaki Docker kontejner: može da otvori vezu ka portovima koje sam server sluša na svim adresama (npr. SSH). Ako i to treba zatvoriti, rješava se firewall pravilom na mrežnom mostu tog kontejnera.
 - nginx šalje strogu `Content-Security-Policy`: sve što stranice koriste dolazi sa samog sajta, bez inline skripti i stilova i bez drugih hostova. Fajl: `deploy/nginx/security-headers.conf`.
 - Ako se kasnije doda nešto što se učitava sa drugog hosta, taj host mora da se dozvoli u CSP-u, inače će ga pregledač blokirati. To važi i za Cloudflare opcije koje ubacuju skripte u stranicu (Rocket Loader, automatski ubačen Web Analytics). Preporuka je da ostanu isključene za ovaj host.
 - Adresa koja nije `ivanboskovic.com` (npr. `dev.ivanboskovic.com`) dobija zaglavlje `X-Robots-Tag: noindex, nofollow`, pa je pretraživači ne indeksiraju.
-- Verzija cloudflared-a je zadata u `docker-compose.yml` (`image: cloudflare/cloudflared:...`). Nova verzija se uzima izmjenom te linije i komandom `docker compose up -d tunnel`.
 - `npm audit` prijavljuje umjerene nalaze u paketu `css-what` (dolazi preko `svgo`, zavisnosti Astra). Ti paketi rade samo tokom izgradnje, nad fajlovima ovog projekta; u gotovoj slici ih nema.
 
 ## Napomene o izgledu

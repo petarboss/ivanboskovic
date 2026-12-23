@@ -1,18 +1,11 @@
-# Ivan Bošković site: two small containers on their own networks, apart from everything
-# else on the server.
+# Ivan Bošković site on the server: one small container, apart from everything else on the
+# server. Visitors are served by Cloudflare (see cloudflare/); this container is for building
+# and checking the site here.
 #
 #   web     nginx with the built static pages. It is only on the network "inside", which has
-#           no way out: it cannot reach the internet or any other container, and the tunnel
-#           is the only container that can reach it.
-#   tunnel  cloudflared with the site's own Cloudflare tunnel. It takes requests from
-#           Cloudflare and hands them to web. It is the only container that holds the tunnel
-#           token and the only one that can make outbound connections.
+#           no way out: it cannot reach the internet or any other container.
 #
-# No port is published on the server and no folder is shared with it. Visitors reach the
-# site over https through Cloudflare only.
-#
-# The tunnel token is read from the file .env beside this file (one line: TUNNEL_TOKEN=...).
-# That file is kept out of git and out of the image.
+# No port is published on the server and no folder is shared with it.
 name: ivanboskovic
 
 services:
@@ -40,46 +33,9 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  tunnel:
-    image: cloudflare/cloudflared:2026.12.0
-    container_name: ivanboskovic-tunnel
-    restart: unless-stopped
-    # the token comes from the TUNNEL_TOKEN variable; the metrics address is used by the health check only
-    command: tunnel --no-autoupdate --metrics 127.0.0.1:20241 run
-    environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
-    depends_on:
-      web:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
-      start_period: 30s
-    read_only: true
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    mem_limit: 128m
-    pids_limit: 200
-    stop_grace_period: 35s
-    networks:
-      - inside
-      - outside
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
 networks:
-  # web and tunnel talk here; "internal" means Docker gives this network no route to other
-  # networks or to the internet (the server itself can still reach the containers on it)
+  # "internal" means Docker gives this network no route to other networks or to the internet
+  # (the server itself can still reach the container on it)
   inside:
     name: ivanboskovic_inside
     internal: true
-  # the tunnel's way out to Cloudflare; web is not on it
-  outside:
-    name: ivanboskovic_outside
