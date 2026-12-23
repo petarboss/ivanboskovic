@@ -12,6 +12,8 @@
   --display:'Sofia Sans Extra Condensed','HelveticaNeue-CondensedBold','Arial Narrow','Roboto Condensed',Impact,sans-serif;
   --body:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
   --u:min(1vw,1.6vh);
+  /* the corners of every frame, and the dividing lines: a hairline on dense screens */
+  --r:4px; --hair:1px;
   --gut:clamp(20px,5vw,88px);
   --hh:clamp(56px,calc(var(--u)*5.6),88px);
   --fs:clamp(16px,calc(var(--u)*1.32),23px);
@@ -31,6 +33,7 @@
   --spring:linear(0,.055,.175,.312,.445,.562,.660,.740,.803,.852,.890,.919,.940,.956,.968,.977,.983,.988,.991,.994,1);
   color-scheme:dark;
 }
+@media (min-resolution:2dppx){:root{--hair:.5px;--line:rgba(243,239,230,.26)}}
 *{box-sizing:border-box}
 /* marked text in the colours of the site */
 ::selection{background:var(--accent);color:var(--night)}
@@ -46,7 +49,7 @@ a{color:inherit;text-decoration:none}
 p,h1,h2,dl,dd,ol,ul,figure{margin:0}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-a:focus-visible{border-radius:6px}
+a:focus-visible{border-radius:var(--r)}
 .d{font-family:var(--display);text-transform:uppercase;line-height:.9;font-weight:800}
 .m{color:var(--dusk)}
 /* text blocks (.tx): set justified by the script once they run to three lines or more; names (.nb) never split across lines.
@@ -120,14 +123,14 @@ html.plain .top::before{opacity:1}
 @media (hover:hover){.links a:hover{color:var(--accent)}}
 /* The frame of the switch, then a thin band of the page, then the chosen language as a white button inside it; as
    high as the Menu button. The languages that can be chosen answer the pointer the same way the section links do. */
-.lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:8px;font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
-.lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:5px;transition:color .16s}
+.lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:var(--r);font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
+.lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:calc(var(--r) - 2px);transition:color .16s}
 /* yellow under a mouse only: a finger on a phone would leave the tapped language yellow while the page changes */
 @media (hover:hover){.lang a:not([aria-current]):hover{color:var(--accent)}}
 /* a finger on Menu, on a section or on a language: only the letters turn yellow, at once */
 .menu-btn:active,.links a:active,.lang a:not([aria-current]):active{color:var(--accent);transition-duration:0s}
 .lang a[aria-current]{background:var(--chalk);color:var(--night)}
-.menu-btn{display:none;align-items:center;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer;transition:color .16s,border-color .16s}
+.menu-btn{display:none;align-items:center;background:transparent;border:1px solid var(--edge);border-radius:var(--r);font-weight:500;cursor:pointer;transition:color .16s,border-color .16s}
 .menu{display:none}
 .dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
 .dots a{width:22px;height:22px;display:grid;place-items:center}
@@ -142,7 +145,7 @@ html.plain .top::before{opacity:1}
 .home-btn:focus-visible{border-radius:50%}
 
 /* buttons, fields */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:8px;border:0;background:var(--accent);color:var(--night);font-weight:600;cursor:pointer;transition:filter .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:var(--r);border:0;background:var(--accent);color:var(--night);font-weight:600;cursor:pointer;transition:filter .2s}
 .btn:hover{filter:brightness(1.08)}
 
 /* 1 intro */
@@ -176,10 +179,10 @@ h1 span{display:block}
    the text stays where it was without it (the photo and its shade are put behind the text so that the text needs no
    position of its own) */
 .hero-pic,.hero-shade{z-index:-1}
-.last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:4px 16px 4px 12px;border:1px solid var(--edge);border-radius:8px}
-.last .xs{grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:1px solid var(--line);line-height:1.35}
+.last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:4px 16px 4px 12px;border:1px solid var(--edge);border-radius:var(--r)}
+.last .xs{grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:var(--hair) solid var(--line);line-height:1.35}
 .last .side{grid-column:2;display:flex;align-items:center;gap:8px;padding-block:2px;line-height:1.25;font-weight:600;font-size:var(--fs-s)}
-.last .side+.side{border-top:1px solid var(--line)}
+.last .side+.side{border-top:var(--hair) solid var(--line)}
 .last img,.last .nocrest{flex:none;width:20px;height:20px;object-fit:contain}
 .last .t{flex:1;padding-right:16px;white-space:nowrap}
 /* the goals in digits of equal width, so that the two stand exactly one above the other */
@@ -195,8 +198,8 @@ h1 span{display:block}
 .last{visibility:hidden}
 .card-ready .last{visibility:visible}
 @media (scripting:none){.last{visibility:visible}}
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
-.facts>div{padding:calc(var(--u)*1.5) calc(var(--u)*1.2) calc(var(--u)*1.7) calc(var(--u)*2.2);border-left:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:var(--hair) solid var(--line)}
+.facts>div{padding:calc(var(--u)*1.5) calc(var(--u)*1.2) calc(var(--u)*1.7) calc(var(--u)*2.2);border-left:var(--hair) solid var(--line)}
 .facts>div:first-child{padding-left:var(--gut);border-left:0}
 .facts>div:last-child{padding-right:var(--gut)}
 .facts .v{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:var(--val);line-height:1;margin-block:calc(var(--u)*.35) calc(var(--u)*.3)}
@@ -209,7 +212,7 @@ h1 span{display:block}
 .split>.body{flex:1;min-width:0}
 .lead p{margin-top:calc(var(--u)*1.6);max-width:26em}
 /* the link to the full record, framed like the Menu button */
-.more{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(var(--u)*1.8);padding:0 16px;border:1px solid var(--edge);border-radius:8px;font-weight:500;transition:color .16s,border-color .16s}
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(var(--u)*1.8);padding:0 16px;border:1px solid var(--edge);border-radius:var(--r);font-weight:500;transition:color .16s,border-color .16s}
 .more:hover{color:var(--accent);border-color:var(--accent)}
 /* The years stand in one column for the whole list, which every row borrows (subgrid). The column is --yc wide,
    and wider where the longest year needs more: on a low screen (a phone held sideways) the letters stop
@@ -254,7 +257,7 @@ h1 span{display:block}
 .portrait img{filter:saturate(.86)}
 .shot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),rgba(var(--shade),0) 30%,rgba(var(--shade),.2) 46%,rgba(var(--shade),.5) 64%,rgba(var(--shade),.76) 82%,rgba(var(--shade),.9) 100%)}
 /* The portrait keeps its studio backdrop: no frame, only slightly rounded corners. */
-.portrait{position:relative;overflow:hidden;border-radius:6px}
+.portrait{position:relative;overflow:hidden;border-radius:var(--r)}
 .portrait img{object-position:50% 22%}
 
 /* 3 honours, with two photos; the lines of a penalty area lie behind everything.
@@ -288,8 +291,8 @@ h1 span{display:block}
 .award .m{margin-top:calc(var(--u)*1.2);font-size:calc(var(--fs)*1.04);font-size:max(14.5px,min(calc(var(--fs)*1.04),4.3cqi))}
 
 /* 4 playing career */
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin-top:calc(var(--u)*2.4)}
-.stats>div{padding:calc(var(--u)*2.4) calc(var(--u)*2.4) calc(var(--u)*2.5);border-left:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:var(--hair) solid var(--line);margin-top:calc(var(--u)*2.4)}
+.stats>div{padding:calc(var(--u)*2.4) calc(var(--u)*2.4) calc(var(--u)*2.5);border-left:var(--hair) solid var(--line)}
 .stats>div:first-child{padding-left:0;border-left:0}
 .stats .n{font-size:calc(var(--num)*(1 - .16*var(--squeeze,0)));line-height:.8;color:var(--accent)}
 .stats .l{font-weight:600;font-size:var(--club);margin-top:calc(var(--u)*1.4)}
@@ -351,14 +354,14 @@ h1 span{display:block}
 .social a:hover{color:var(--accent)}
 .social svg{display:block;width:auto;height:var(--mark);fill:currentColor}
 .social .wide svg{height:calc(var(--mark)*1.3)}
-.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:8px;color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
+.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:var(--r);color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
 .plate:hover{color:var(--accent);border-color:var(--accent)}
 /* the form (shown only with a mail service connected): name and e-mail share a row and the button is the one filled
    element; a note under it reports the sending */
 form{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);margin-top:calc(var(--u)*1.8)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
 label{display:flex;flex-direction:column;gap:7px;color:var(--dusk)}
-input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs);font-weight:400;text-transform:none;letter-spacing:normal;color:var(--chalk)}
+input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:var(--r);background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs);font-weight:400;text-transform:none;letter-spacing:normal;color:var(--chalk)}
 input:focus-visible,textarea:focus-visible{outline-offset:0;border-color:var(--accent)}
 input,textarea{caret-color:var(--accent)}
 textarea{padding-block:10px;height:clamp(76px,calc(var(--u)*8),170px);resize:none}
@@ -469,9 +472,9 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .hero-copy h1{font-size:calc(var(--h1)*var(--fit,1));line-height:calc(var(--h1)*.86);white-space:nowrap}
   .lede{--lf:calc(var(--fs)*1.06*(1 - .12*var(--squeeze,0)));margin-top:calc(12px - 4px*var(--squeeze,0));font-size:calc(var(--lf)*var(--fit,1));line-height:calc(var(--lf)*1.5);height:calc(var(--lf)*3)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .facts>div,.facts>div:first-child,.facts>div:last-child{padding:calc(10px - 4px*var(--squeeze,0)) 12px calc(11px - 4px*var(--squeeze,0)) var(--gut);border-left:0;border-top:1px solid var(--line)}
+  .facts>div,.facts>div:first-child,.facts>div:last-child{padding:calc(10px - 4px*var(--squeeze,0)) 12px calc(11px - 4px*var(--squeeze,0)) var(--gut);border-left:0;border-top:var(--hair) solid var(--line)}
   .facts>div:nth-child(-n+2){border-top:0}
-  .facts>div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
+  .facts>div:nth-child(even){border-left:var(--hair) solid var(--line);padding-left:16px}
   .facts p,.facts .v{white-space:nowrap}
   .facts .xs{font-size:calc(var(--lb)*var(--fit,1));line-height:calc(var(--fs-xs)*1.5)}
   .facts .v{font-size:calc(var(--val)*var(--fit,1));line-height:var(--val)}
@@ -507,7 +510,7 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
      wide, and wider where the longest number needs more (a phone held sideways), so that a number never runs
      into the words beside it */
   .stats{--nc:calc(var(--m)*26.5);grid-template-columns:minmax(max-content,var(--nc)) minmax(0,1fr);column-gap:12px;margin-top:14px}
-  .stats>div,.stats>div:first-child{grid-column:1 / -1;display:grid;grid-template-columns:var(--nc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;row-gap:calc(8px - 4px*var(--squeeze,0));align-items:center;padding:calc(13px - 7px*var(--squeeze,0)) 0;border-left:0;border-top:1px solid var(--line)}
+  .stats>div,.stats>div:first-child{grid-column:1 / -1;display:grid;grid-template-columns:var(--nc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;row-gap:calc(8px - 4px*var(--squeeze,0));align-items:center;padding:calc(13px - 7px*var(--squeeze,0)) 0;border-left:0;border-top:var(--hair) solid var(--line)}
   .stats>div:first-child{border-top:0}
   .stats .l{margin-top:0;line-height:1.25}
   .stats .m{grid-column:1 / -1}
