@@ -341,7 +341,7 @@ scroller.addEventListener('focusout', () => {
 // A note on measuring: a measure taken after a change lays the whole page out again, which on a phone costs
 // tens of milliseconds. So everything is measured first and changed after, never one after the other.
 
-// text blocks are set justified once they run to three lines or more; shorter ones stay left-aligned
+// text blocks are set justified once they run to three lines or more on the screen; shorter ones stay left-aligned
 const blocks = [...document.querySelectorAll('.tx')];
 function justify() {
 	const lines = blocks.map((el) => el.getBoundingClientRect().height / (parseFloat(getComputedStyle(el).lineHeight) || 24));
@@ -356,7 +356,6 @@ const STEPS = 20;
 function squeeze() {
 	const set = (page, n) =>
 		n > 0 && n <= STEPS ? page.style.setProperty('--squeeze', (n / STEPS).toFixed(2)) : page.style.removeProperty('--squeeze');
-	pages.forEach((page) => set(page, 0));
 	if (!phone.matches) return;
 	// for each page [the fewest steps that may make it fit, the fewest known to]; STEPS + 1: none does
 	const range = pages.map((page) => (over(page) > 1 ? [1, STEPS + 1] : [0, 0]));
@@ -389,9 +388,10 @@ function layout() {
 	if (typing()) return; // the on-screen keyboard changes the window: leave things as they are
 	const into = root.classList.contains('plain') ? scroller.scrollTop - pages[current].offsetTop : 0;
 	root.classList.remove('paged');
-	justify();
+	pages.forEach((page) => page.style.removeProperty('--squeeze')); // at their natural height, whatever an earlier layout did
 	roomForCard();
 	squeeze();
+	justify(); // the lines as they are shown, squeezed or not (justifying does not change them)
 	paged = pages.length > 1 && !low.matches && (phone.matches || pages.every((p) => over(p) < 2));
 	root.classList.toggle('paged', paged);
 	root.classList.toggle('plain', !paged);
@@ -421,7 +421,8 @@ addEventListener('load', () => {
 		if (img.decode) img.decode().catch(() => {});
 	});
 });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+// letters that arrive later (a font still on its way when the page was laid out) change the size of the text
+document.fonts?.addEventListener('loadingdone', queue);
 
 // Contact form (present only when shared.contactEndpoint is set):
 // sends the fields as JSON to the form's address and reports the result in the visitor's language.
@@ -486,7 +487,7 @@ if (card) {
 	};
 	fitCard();
 	root.classList.add('card-ready');
-	document.fonts?.ready.then(refit);
+	document.fonts?.addEventListener('loadingdone', refit);
 	addEventListener('resize', refit);
 }
 
