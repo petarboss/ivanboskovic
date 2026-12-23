@@ -24,12 +24,8 @@
 			"assets": { "directory": "./dist", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
 			"workers_dev": false,
 			"preview_urls": false,
-			// the domain as the Worker's own (Custom Domain: Cloudflare keeps its DNS record and certificate). The route
-			// on the old record stays only until the custom domain is confirmed, then it is removed.
-			"routes": [
-				{ "pattern": "ivanboskovic.com", "custom_domain": true },
-				{ "pattern": "ivanboskovic.com/*", "zone_name": "ivanboskovic.com" }
-			]
+			// a route on the domain's existing record: it answers before the address the record points to
+			"routes": [{ "pattern": "ivanboskovic.com/*", "zone_name": "ivanboskovic.com" }]
 		}
 	}
 }
