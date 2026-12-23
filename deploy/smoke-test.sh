@@ -78,6 +78,9 @@ check "stylesheet type"                       "text/css" "$(header "$css" Conten
 check "script type"                           "javascript" "$(header "$js" Content-Type | grep -o javascript)"
 check "pages are always revalidated"          "no-cache" "$(header / Cache-Control)"
 check "build files are cached for a year"     "public, max-age=31536000, immutable" "$(header "$css" Cache-Control)"
+# at Cloudflare a missing build file must not be kept (cloudflare/not-found.js): asked for in the seconds before a new
+# version is out everywhere, it must be asked for again, not taken as missing for a year
+[ $AT = public ] && check "a missing build file is not kept"  "no-store" "$(header /_astro/no-such-file.css Cache-Control)"
 check "fonts are cached for a year"           "public, max-age=31536000, immutable" "$(header /fonts/golos-text-latin-wght-normal.woff2 Cache-Control)"
 check "club crests are cached for a week"      "public, max-age=604800" "$(header /crests/139386.png Cache-Control)"
 

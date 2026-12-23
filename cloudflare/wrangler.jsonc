@@ -1,11 +1,13 @@
-// The site as Cloudflare serves it: the same files as the server's image, with no program of its own (a Worker
-// with static assets only). prepare.sh puts the files into dist/; they are published with `npx wrangler deploy`
-// from this folder. The steps are in the README, "Cloudflare".
+// The site as Cloudflare serves it: the same files as the server's image (a Worker with static assets), and a small
+// program, not-found.js, that answers only the addresses with no file. prepare.sh puts the files into dist/; they
+// are published with `npx wrangler deploy` from this folder. The steps are in the README, "Cloudflare".
 {
 	"name": "ivanboskovic-site",
 	"compatibility_date": "2026-11-01",
+	"main": "./not-found.js",
 	"assets": {
 		"directory": "./dist",
+		"binding": "ASSETS",
 		// /ru/ is served from ru/index.html, and /ru is sent on to /ru/
 		"html_handling": "auto-trailing-slash",
 		// an address with no file gets the site's own 404.html, with status 404
@@ -21,7 +23,7 @@
 	"env": {
 		"prod": {
 			"name": "ivanboskovic-site-prod",
-			"assets": { "directory": "./dist", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+			"assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
 			"workers_dev": false,
 			"preview_urls": false,
 			// a route on the domain's existing record: it answers before the address the record points to
