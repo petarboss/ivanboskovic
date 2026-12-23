@@ -1,7 +1,7 @@
 #!/bin/sh
-# Puts the site's files into cloudflare/dist for `npx wrangler deploy`: the files of a site image (by default the
-# one the server serves, ivanboskovic-site:local), so that Cloudflare gets exactly what the server serves, plus
-# the headers and redirects that nginx adds there (_headers, _redirects).
+# Puts the site's files into cloudflare/dist for `npx wrangler deploy`: the files of a site image (by default
+# ivanboskovic-site:local, see deploy/Dockerfile), so that Cloudflare gets exactly the build that was checked, plus
+# the headers and redirects it serves them with (_headers, _redirects).
 #
 #   sh cloudflare/prepare.sh [IMAGE]
 set -eu

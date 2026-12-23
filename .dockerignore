@@ -3,11 +3,9 @@ dist
 .astro
 .git
 .env*
-.claude
 *.md
 *.log
 *.tar.gz
-docker-compose*.yml
 worker
 cloudflare
 match

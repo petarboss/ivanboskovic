@@ -9,8 +9,8 @@ export default defineConfig({
 	devToolbar: { enabled: false },
 	build: {
 		format: 'directory',
-		// styles and scripts always go to separate files, never inline: the server sends a
-		// Content-Security-Policy that allows only files from the site itself (deploy/nginx)
+		// styles and scripts always go to separate files, never inline: the site is served with a
+		// Content-Security-Policy that allows only files from the site itself (cloudflare/_headers)
 		inlineStylesheets: 'never',
 	},
 	vite: {
