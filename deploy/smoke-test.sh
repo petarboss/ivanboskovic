@@ -59,7 +59,7 @@ check "  ... with the site's own page"        "1" "$(body /no-such-page | grep -
 css=$(body / | grep -o '/_astro/[^"]*\.css' | head -n 1);   css=${css:-/page-names-no-stylesheet}
 js=$(body / | grep -o '/_astro/[^"]*\.js' | head -n 1);     js=${js:-/page-names-no-script}
 avif=$(body / | grep -o '/_astro/[^" ]*\.avif' | head -n 1); avif=${avif:-/page-names-no-avif-photo}
-font=/fonts/source-sans-3-latin-wght-normal.woff2
+font=/fonts/arsenal-latin-400-normal.woff2
 check "stylesheet is served"                  "200" "$(code "$css")"
 check "script is served"                      "200" "$(code "$js")"
 check "font is served"                        "200" "$(code $font)"
