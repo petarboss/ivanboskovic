@@ -202,9 +202,7 @@ h1 span{display:block}
 .facts>div{padding:calc(var(--u)*1.5) calc(var(--u)*1.2) calc(var(--u)*1.7) calc(var(--u)*2.2);border-left:var(--hair) solid var(--line)}
 .facts>div:first-child{padding-left:var(--gut);border-left:0}
 .facts>div:last-child{padding-right:var(--gut)}
-/* the value that carries the news (a licence, the award, what a number of the playing career counts): the capitals of the headings */
-.facts .v,.stats .l{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:var(--val);line-height:1}
-.facts .v{margin-block:calc(var(--u)*.35) calc(var(--u)*.3)}
+.facts .v{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:var(--val);line-height:1;margin-block:calc(var(--u)*.35) calc(var(--u)*.3)}
 /* the fact that stands out (the award), in the accent colour */
 .facts .acc{color:var(--accent)}
 
@@ -294,7 +292,7 @@ h1 span{display:block}
 .stats>div{padding:calc(var(--u)*2.4) calc(var(--u)*2.4) calc(var(--u)*2.5);border-left:var(--hair) solid var(--line)}
 .stats>div:first-child{padding-left:0;border-left:0}
 .stats .n{font-size:calc(var(--num)*(1 - .16*var(--squeeze,0)));line-height:.8;color:var(--accent)}
-.stats .l{margin-block:calc(var(--u)*1.4) calc(var(--u)*.3)}
+.stats .l{font-weight:600;font-size:var(--club);margin-top:calc(var(--u)*1.4)}
 .clubs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.8) calc(var(--u)*4.2);margin-top:calc(var(--u)*3.2)}
 .clubs>div{max-width:100%}
 .clubs dt{color:var(--dusk);font-size:var(--fs-xs)}
@@ -453,9 +451,8 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .hero-copy .btn{width:100%;margin-top:calc(16px - 6px*var(--squeeze,0))}
   /* the photo reaches at least 8px under the match card (--card-foot, src/scripts/site.js), so the text never runs
      under the card. A first page taller than the screen is squeezed: the name, the line under it and the facts shrink
-     a little, the gaps close. The values of the playing career are of the size of the facts */
-  #top{--h1:calc(clamp(52px,calc(var(--m)*20.5),104px)*(1 - .2*var(--squeeze,0)))}
-  #top,#playing{--val:calc(clamp(19px,calc(var(--m)*5.5),28px)*(1 - .15*var(--squeeze,0)))}
+     a little, the gaps close */
+  #top{--h1:calc(clamp(52px,calc(var(--m)*20.5),104px)*(1 - .2*var(--squeeze,0)));--val:calc(clamp(19px,calc(var(--m)*5.5),28px)*(1 - .15*var(--squeeze,0)))}
   .menu-btn{min-width:6.6em;justify-content:center;min-height:calc(44*var(--z));padding:0 calc(14*var(--z)) 0 calc(10*var(--z));gap:calc(10*var(--z));font-size:var(--fc)}
   .menu-btn svg,.home-btn svg{width:calc(20*var(--z));height:calc(20*var(--z))}
   .lang{padding:calc(3*var(--z));font-size:min(clamp(14px,calc(var(--u)*1.05),16px),3.59vw)}
@@ -512,7 +509,7 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .stats{--nc:calc(var(--m)*26.5);grid-template-columns:minmax(max-content,var(--nc)) minmax(0,1fr);column-gap:12px;margin-top:14px}
   .stats>div,.stats>div:first-child{grid-column:1 / -1;display:grid;grid-template-columns:var(--nc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;row-gap:calc(8px - 4px*var(--squeeze,0));align-items:center;padding:calc(13px - 7px*var(--squeeze,0)) 0;border-left:0;border-top:var(--hair) solid var(--line)}
   .stats>div:first-child{border-top:0}
-  .stats .l{margin-block:0}
+  .stats .l{margin-top:0;line-height:1.25}
   .stats .m{grid-column:1 / -1}
   .clubs{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:calc(9px - 4px*var(--squeeze,0)) 16px;margin-top:calc(16px - 6px*var(--squeeze,0))}
   .clubs>div:first-child,.clubs>div:last-child{grid-column:1 / -1}
