@@ -91,9 +91,11 @@ html.paged .page.is-current{transform:none;translate:none;opacity:1;transition-d
 html.paged .page.is-before{transform:translate3d(0,-18%,0);translate:0 -82%;opacity:.3}
 html.held .page{transition:none}
 /* plain (a very low window, or a wide screen on which a page would not show whole): an ordinary column that the
-   browser scrolls, each page as tall as it needs and at least a screen. The pages are also measured in it. */
+   browser scrolls, each page as tall as it needs and at least a screen: the screen with the browser's bars shown
+   (svh), as in the short windows below, so that a page does not grow and shrink with the address bar of a phone.
+   The pages are also measured in it. */
 html.plain #pages{scroll-snap-type:none}
-html.plain .page{height:auto;min-height:100%}
+html.plain .page{height:auto;min-height:100%;min-height:100svh}
 @media (prefers-reduced-motion:no-preference){html:not(.paged) #pages{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){html.paged .page{transition:none}}
 
