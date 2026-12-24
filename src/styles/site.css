@@ -1,12 +1,12 @@
 /* Ivan Bošković site — styles. Fonts are served from the site itself (public/fonts): variable fonts, one file per
-   script holding every weight (Manrope for the text). The text font is drawn large for its size, so its faces are
-   reduced to 91% (size-adjust): the sizes of the text in the rules below stay as they are. */
+   script holding every weight (Manrope for the text). Manrope is drawn large for its size: its faces are reduced to
+   92% (size-adjust), a size chosen by eye; the sizes of the text in the rules below stay as they are. */
 @font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:1 1000;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:1 1000;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:1 1000;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-cyrillic-wght-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:91%}
-@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;size-adjust:91%}
-@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:91%}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-cyrillic-wght-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:92%}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;size-adjust:92%}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:92%}
 :root{
   /* layout: full-screen pages shown one at a time; every size derives from --u, the smaller of screen width and height */
   --night:#141A26; --panel:#1B2333; --chalk:#F1F3F6; --dusk:#9AA5BC; --line:rgba(241,243,246,.16); --edge:rgba(241,243,246,.4); --accent:#F0B443;
@@ -410,6 +410,11 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   html.paged .page{bottom:auto;min-height:100%;transform:translate3d(0,100dvh,0)}
   html.paged .page.is-current{transform:translate3d(0,calc(var(--y,0px)*-1),0)}
   html.paged .page.is-before{transform:translate3d(0,-100%,0);translate:none;opacity:1}
+  /* a page that the last squeeze step still leaves taller than the screen is drawn smaller as a whole: --zoom, set by
+     the script on that page alone. What is in the page is drawn smaller, not the page, which still fills the screen;
+     the height kept for the header, the gutters and the room for the up arrow stay as they are. */
+  .page{--hh-full:var(--hh);--gut-full:var(--gut)}
+  .page>*{zoom:var(--zoom,1);--hh:calc(var(--hh-full)/var(--zoom,1));--gut:calc(var(--gut-full)/var(--zoom,1))}
   .top::before{opacity:1}
   .links,.dots,.lg{display:none}
   .sm{display:inline}
@@ -562,7 +567,7 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
     .page{height:auto;min-height:100%}
     /* every page but the first ends above the up arrow at the foot of the screen (14px under it, 42px high, a 10px gap);
        a page that no longer fits is squeezed as any other (src/scripts/site.js) */
-    .page:not(#top):not(.contact) .in,.contact .foot{padding-bottom:calc(66*var(--z) + env(safe-area-inset-bottom,0px))}
+    .page:not(#top):not(.contact) .in,.contact .foot{padding-bottom:calc((66*var(--z) + env(safe-area-inset-bottom,0px))/var(--zoom,1))}
     .menu-btn{transition:border-radius .2s,border-color .2s}
     .top::before{transition:bottom .2s}
     /* a little air between the button and the date; with the dividing line gone (the frame joined) one more pixel, so that

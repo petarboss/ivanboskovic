@@ -6,8 +6,9 @@
 //   time; under a finger the pages follow it and settle on a page when it is lifted.
 //   On wide screens the next page slides up over the current one, which sinks back a little and dims. On phones
 //   the pages move as one strip, the next page directly under the current one; a page taller than the phone
-//   screen is first squeezed (--squeeze in the styles), and what still does not fit is reached by moving the page
-//   itself up (--y) before the next page comes.
+//   screen is first squeezed and then drawn smaller as a whole (--squeeze and --zoom in the styles), each page by
+//   what it needs; only a page that would have to be drawn too small is left as designed, and what does not fit of
+//   it is reached by moving the page itself up (--y) before the next page comes.
 // - plain: an ordinary column that the browser scrolls: in a very low window, and on a wide screen where some page
 //   would not show whole (wide screens have no way of showing a page in parts).
 
@@ -352,27 +353,46 @@ scroller.addEventListener('focusout', () => {
 // text blocks are set justified once they run to three lines or more on the screen; shorter ones stay left-aligned
 const blocks = [...document.querySelectorAll('.tx')];
 function justify() {
-	const lines = blocks.map((el) => el.getBoundingClientRect().height / (parseFloat(getComputedStyle(el).lineHeight) || 24));
+	// offsetHeight, like the line height of the styles, is in the sizes of the element itself, also where a page is drawn smaller
+	const lines = blocks.map((el) => el.offsetHeight / (parseFloat(getComputedStyle(el).lineHeight) || 24));
 	blocks.forEach((el, i) => el.classList.toggle('j', lines[i] > 2.5));
 }
 
 // A page that would be taller than the screen is squeezed by the fewest of 20 small steps that make it fit (tighter
-// rows, slightly smaller type; see --squeeze in the styles). If even the last step does not, it is left as designed:
-// a phone then moves it inside the screen, and a wide screen shows the pages as a plain column (see layout()). The
-// step is found for all pages together, by halving the steps that are left (five measures of all pages, each page
-// being of its own height).
+// rows, slightly smaller type; see --squeeze in the styles). On a phone that shows the pages one at a time, a page
+// that the last step still leaves too tall is then drawn smaller as a whole, by the fewest hundredths that make it
+// fit (--zoom in the styles). So the size of the letters is found page by page, and a page with much on it does not
+// make the others smaller. Only a page that would have to be drawn smaller than SMALLEST is left as designed, and is
+// moved inside the screen instead. A wide screen draws nothing smaller: there the pages become a plain column (see
+// layout()).
 const STEPS = 20;
-function squeeze() {
-	const set = (page, n) =>
-		n > 0 && n <= STEPS ? page.style.setProperty('--squeeze', (n / STEPS).toFixed(2)) : page.style.removeProperty('--squeeze');
-	// for each page [the fewest steps that may make it fit, the fewest known to]; STEPS + 1: none does
-	const range = pages.map((page) => (over(page) > 1 ? [1, STEPS + 1] : [0, 0]));
+const SMALLEST = 0.7;
+const ZOOMS = Math.round((1 - SMALLEST) * 100);
+// For each page the fewest of `most` steps that make it fit the screen (0: it fits as it is, most + 1: none does);
+// set(page, n) puts a page at step n. The steps are found for all pages together, by halving the steps that are left
+// (five measures of all pages, each page being of its own height).
+function fewest(most, set) {
+	// for each page [the fewest steps that may make it fit, the fewest known to]
+	const range = pages.map((page) => (over(page) > 1 ? [1, most + 1] : [0, 0]));
 	while (range.some(([a, b]) => a < b)) {
 		const half = range.map(([a, b]) => Math.floor((a + b) / 2));
 		range.forEach(([a, b], i) => a < b && set(pages[i], half[i]));
 		range.forEach((r, i) => r[0] < r[1] && (over(pages[i]) > 1 ? (r[0] = half[i] + 1) : (r[1] = half[i])));
 	}
 	range.forEach(([n], i) => set(pages[i], n));
+	return range.map(([n]) => n);
+}
+// a page as designed: neither squeezed nor drawn smaller
+const unset = (page) => ['--squeeze', '--zoom'].forEach((name) => page.style.removeProperty(name));
+function squeeze() {
+	const tight = (page, n) =>
+		n > 0 && n <= STEPS ? page.style.setProperty('--squeeze', (n / STEPS).toFixed(2)) : page.style.removeProperty('--squeeze');
+	const small = (page, n) =>
+		n > 0 && n <= ZOOMS ? page.style.setProperty('--zoom', (1 - n / 100).toFixed(2)) : page.style.removeProperty('--zoom');
+	const tall = fewest(STEPS, tight).map((n) => n > STEPS); // the pages that the last step leaves too tall
+	if (!tall.includes(true) || pages.length < 2 || !phone.matches || low.matches || !CSS.supports('zoom', '0.9')) return;
+	tall.forEach((is, i) => is && tight(pages[i], STEPS));
+	fewest(ZOOMS, small).forEach((n, i) => n > ZOOMS && unset(pages[i]));
 }
 
 // The last match card stands in the free space over the text of the first page.
@@ -450,13 +470,13 @@ function layout() {
 	const into = root.classList.contains('plain') ? scroller.scrollTop - pages[current].offsetTop : 0;
 	root.classList.remove('paged');
 	root.classList.add('plain');
-	pages.forEach((page) => page.style.removeProperty('--squeeze')); // at their natural height, whatever an earlier layout did
+	pages.forEach(unset); // at their natural height, whatever an earlier layout did
 	fitted.forEach((el) => el.style.removeProperty('--fit')); // and their letters at their full size
 	roomForCard();
 	squeeze();
 	paged = pages.length > 1 && !low.matches && (phone.matches || pages.every((page) => over(page) <= 1));
 	// a wide screen that shows the pages as a column shows them as designed, not squeezed
-	if (!phone.matches && !paged) pages.forEach((page) => page.style.removeProperty('--squeeze'));
+	if (!phone.matches && !paged) pages.forEach(unset);
 	fit();
 	justify(); // the lines as they are shown, squeezed or not (justifying does not change them)
 	root.classList.toggle('paged', paged);
