@@ -26,7 +26,7 @@ Stare adrese GoDaddy sajta (`/about`, `/contact`, `/privacy-policy`) preusmjerav
 | `src/styles/site.css` | sav izgled |
 | `src/scripts/site.js` | ponašanje (listanje stranica, meni na telefonu, poravnanje teksta, uklapanje stranica u ekran, slanje forme); izgradnja je umanjuje (`astro.config.mjs`) |
 | `src/lib/typo.js` | obrada teksta: nazivi koji se ne lome, dijeljenje riječi na kraju reda |
-| `public/fonts/` | fontovi, služe se sa samog sajta, licenca OFL 1.1: Sofia Sans Extra Condensed za naslove (promjenljiva verzija sa Fontsource-a, jedan fajl po pismu nosi sve debljine) i PT Sans za tekst (dva fajla, običan i podebljan, svaki nosi latinicu i ćirilicu) |
+| `public/fonts/` | fontovi sa Fontsource-a, služe se sa samog sajta, licenca OFL 1.1: Sofia Sans Extra Condensed za naslove (promjenljiva verzija, jedan fajl po pismu nosi sve debljine) i Arsenal za tekst (rezovi 400, 700, po jedan fajl za svako pismo) |
 | `deploy/` | izgradnja (Dockerfile), mali nginx koji gotove fajlove služi samo za provjeru prije objave, skripta za provjeru |
 | `worker/` | slanje poruka iz kontakt forme (Cloudflare Worker; ne ulazi u sliku sajta) |
 | `match/` | posljednja utakmica kluba za prvu stranicu (vidi „Posljednja utakmica“) |

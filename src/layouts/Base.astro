@@ -18,9 +18,8 @@ const share = await getImage({ src: heroPhoto, width: 1200, height: 630, fit: 'c
 // fonts needed for the first screen of each language, fetched early. Russian needs the Latin files too: the digits,
 // the spaces and the punctuation are theirs, and so are the licences and the language switch
 const first = lang === 'ru' ? ['cyrillic', 'latin'] : ['latin', 'latin-ext'];
-// (the display font is variable: one file per script holds every weight; the text font has one file per weight, each
-// with both scripts)
-const preload = [...first.map((set) => `/fonts/sofia-sans-extra-condensed-${set}-wght-normal.woff2`), '/fonts/pt-sans-regular.woff2', '/fonts/pt-sans-bold.woff2'];
+// (the display font is variable: one file per script holds every weight; the text font has one file per script and weight)
+const preload = first.flatMap((set) => [`/fonts/sofia-sans-extra-condensed-${set}-wght-normal.woff2`, `/fonts/arsenal-${set}-400-normal.woff2`, `/fonts/arsenal-${set}-700-normal.woff2`]);
 ---
 
 <!doctype html>
