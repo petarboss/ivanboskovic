@@ -18,15 +18,19 @@
   --r:4px; --hair:1px;
   --gut:clamp(20px,5vw,88px);
   --hh:clamp(56px,calc(var(--u)*5.6),88px);
-  --fs:clamp(16px,calc(var(--u)*1.32),23px);
-  --fs-s:clamp(15px,calc(var(--u)*1.16),19px);
-  --fs-xs:clamp(13.5px,calc(var(--u)*1),16px);
+  /* the text: in step with the window, between a floor and a ceiling. Where a window has the room (a --u of about
+     10.5px: some 660px of height), the floors stand a pixel higher (--low); a lower window keeps less, down to the
+     floors as written under some 620px, where the first page has no room to give */
+  --low:clamp(0px,calc(var(--u)*1.62 - 16px),1px);
+  --fs:clamp(calc(16px + var(--low)),calc(var(--u)*1.4),24px);
+  --fs-s:clamp(calc(15px + var(--low)),calc(var(--u)*1.24),20px);
+  --fs-xs:clamp(calc(13.5px + var(--low)),calc(var(--u)*1.08),17px);
   --lb:max(11px,calc(var(--fs-xs)*.82));
   --h1:clamp(60px,calc(var(--u)*10.4),220px);
   --h2:clamp(40px,calc(var(--u)*5.6),120px);
   --val:clamp(24px,calc(var(--u)*2.9),56px);
   --yr:clamp(24px,calc(var(--u)*2.9),54px);
-  --club:clamp(17px,calc(var(--u)*1.55),26px);
+  --club:clamp(calc(17px + var(--low)),calc(var(--u)*1.62),27px);
   --num:clamp(56px,calc(var(--u)*9.6),190px);
   --award:clamp(120px,calc(var(--u)*19),400px);
   --award-t:clamp(36px,calc(var(--u)*5.2),110px);
@@ -153,7 +157,7 @@ html.plain .top::before{opacity:1}
 .btn:hover{filter:brightness(1.08)}
 
 /* 1 intro */
-.hero-main{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;align-items:flex-end;padding:var(--hh) var(--gut) calc(var(--u)*3.4)}
+.hero-main{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;align-items:flex-end;padding:var(--hh) var(--gut) calc(var(--u)*3)}
 /* The photo stands on the right, as tall as the space allows but never wider than three quarters of the
    screen, so the face always begins right of the text column (which ends at 55% of the width). Its left
    and top edges fade into the background. */
@@ -164,6 +168,7 @@ html.plain .top::before{opacity:1}
 /* the role line: the post and the club in one row, an upright line between them */
 .role{display:flex;align-items:center;gap:.6em;font-weight:500;font-size:clamp(16px,calc(var(--u)*1.4),23px);white-space:nowrap}
 .role span+span{padding-left:.6em;border-left:1px solid rgba(241,243,246,.45)}
+@media not all and (max-width:860px){.role{font-size:clamp(calc(16px + var(--low)),calc(var(--u)*1.46),24px)}}
 h1{font-size:var(--h1);line-height:.86;margin-top:calc(var(--u)*1.2)}
 h1 span{display:block}
 /* the name is pulled left by the side bearing of its first letters, so that its ink starts on the line of the
@@ -171,12 +176,12 @@ h1 span{display:block}
 .hero-copy h1{margin-left:-.04em}
 /* each sentence of the intro in one line of the text column; in a narrow window the letters stop shrinking at 13px
    and a sentence takes a second line */
-.lede{margin-top:calc(var(--u)*1.8);font-size:max(13px,min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35)))}
+.lede{margin-top:calc(var(--u)*1.5);font-size:max(13px,min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35)))}
 /* Russian sentences run longer: on wide screens the intro line is a little smaller, so that it still fits one line */
 @media not all and (max-width:860px){html[lang="ru"] .lede{font-size:max(13px,min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38)))}
   /* a sentence that has taken a second line is not spread to the width of the column */
   .lede.j{text-align:start}}
-.hero-copy .btn{margin-top:calc(var(--u)*2.2)}
+.hero-copy .btn{margin-top:calc(var(--u)*1.9)}
 /* the club's last match at the top, under the menu, on the text's left edge, framed like the Menu button and as
    see-through as it: the date beside the two clubs (over them on phones), each with its crest and goals; the club in
    the accent colour, the goals of the side that lost dimmed. The card belongs to the first page, not to the text, so
@@ -237,7 +242,7 @@ h1 span{display:block}
 @media not all and (max-width:860px){
   .tl{--yr:clamp(28px,calc(var(--u)*3.5),68px);--club:clamp(19px,calc(var(--u)*1.95),34px);--yc:calc(var(--u)*15.6)}
   .tl>li{padding-block:calc(var(--u)*.6*(1 - .7*var(--squeeze,0)))}
-  .tl .m{font-size:calc(clamp(15px,calc(var(--u)*1.26),21px)*(1 - .08*var(--squeeze,0)))}
+  .tl .m{font-size:calc(clamp(calc(15px + var(--low)),calc(var(--u)*1.32),21.5px)*(1 - .08*var(--squeeze,0)))}
 }
 .roles{list-style:none;padding:0}
 .roles li{display:inline-block}
