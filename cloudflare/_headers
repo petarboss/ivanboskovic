@@ -1,5 +1,5 @@
-# Headers that Cloudflare sends with the site's files: the same as nginx sends from the server
-# (deploy/nginx/security-headers.conf and default.conf). deploy/smoke-test.sh checks them at both places.
+# Headers that Cloudflare sends with the site's files. This is the only place they are set, and
+# deploy/smoke-test.sh checks them at the public address after every publication.
 # Rules are applied in the order of their patterns (/* first), and "! Cache-Control" drops the value of /*.
 
 /*

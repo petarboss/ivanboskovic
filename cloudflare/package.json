@@ -1,0 +1,8 @@
+{
+	"name": "ivanboskovic-cloudflare",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"wrangler": "4.171.1"
+	}
+}

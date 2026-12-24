@@ -4,9 +4,9 @@
 // on phones it stands at the top, under the Menu button and as wide as it, clear of the face. Each club with its crest and its goals, one under
 // the other; the club in the accent colour, the goals of the side that lost dimmed.
 // The photo is placed so that no text ever lies over the face: on desktop it stands on the right, clear of
-// the text column; on phones it sits above the text, its chin ending just over the first line.
+// the text column; on phones the face stands right of the role line and of the first line of the name.
 import { Picture } from 'astro:assets';
-import { t, plain } from '../lib/typo.js';
+import { t } from '../lib/typo.js';
 import photo from '../assets/img/hero.jpg';
 import Role from './Role.astro';
 import match from '../content/match.json';
@@ -47,7 +47,7 @@ const named = (name) => h.clubs?.[bare(name).toLowerCase().match(/[a-z']+/)?.[0]
 			</div>
 			<Role c={c} lang={lang} fit="role" />
 			<h1 class="d" data-fit="name">{h.name.map((part) => <span>{part}</span>)}</h1>
-			<p class="lede tx" data-fit="lede"><span class="ln" set:html={t(h.lede[0], lang)} /><span class="ln lg" set:html={t(h.lede[1], lang)} /></p>
+			<p class="lede tx" data-fit="lede" data-fit-lines><span class="ln" set:html={t(h.lede[0], lang)} /><span class="ln lg" set:html={t(h.lede[1], lang)} /></p>
 			<a class="btn" href="#contact">{h.cta}</a>
 		</div>
 	</div>
@@ -56,7 +56,7 @@ const named = (name) => h.clubs?.[bare(name).toLowerCase().match(/[a-z']+/)?.[0]
 			c.facts.map((f) => (
 				<div>
 					<p class="m xs" data-fit="label">{f.label}</p>
-					<p class:list={['v', { acc: f.accent }]} data-fit="value">{plain(f.value)}</p>
+					<p class:list={['v', { acc: f.accent }]} data-fit="value">{f.value}</p>
 					<p class="m s" data-fit="note">
 						{f.short ? (
 							<Fragment>

@@ -1,13 +1,16 @@
-// Behaviour of the site. Everything here is an enhancement: without it the pages still scroll and every link works.
+// Behaviour of the site. Without it the pages are a column that scrolls and the links work; the Menu button of
+// phones and the sending of the form need it.
 //
 // Two ways of moving between the pages:
 // - paged: one page is shown at a time. Wheel, trackpad, keys, the menu and the dots move one step at a
 //   time; under a finger the pages follow it and settle on a page when it is lifted.
 //   On wide screens the next page slides up over the current one, which sinks back a little and dims. On phones
 //   the pages move as one strip, the next page directly under the current one; a page taller than the phone
-//   screen is first squeezed (--squeeze in the styles), and what still does not fit is reached by moving the page
-//   itself up (--y) before the next page comes.
-// - plain: in a very low window the pages are an ordinary column that the browser scrolls.
+//   screen is first squeezed and then drawn smaller as a whole (--squeeze and --zoom in the styles), each page by
+//   what it needs; only a page that would have to be drawn too small is left as designed, and what does not fit of
+//   it is reached by moving the page itself up (--y) before the next page comes.
+// - plain: an ordinary column that the browser scrolls: in a very low window, and on a wide screen where some page
+//   would not show whole (wide screens have no way of showing a page in parts).
 
 const root = document.documentElement;
 const scroller = document.getElementById('pages');
@@ -49,8 +52,8 @@ const screenHeight = () => (low.matches && small.offsetHeight) || scroller.clien
 // paged: a page taller than the screen is moved up inside the screen by --y pixels, never past its foot
 const over = (page) => Math.max(0, page.offsetHeight - screenHeight());
 const lifted = (page) => parseFloat(page.style.getPropertyValue('--y')) || 0;
-function lift(page, y) {
-	y = Math.max(0, Math.min(over(page), y));
+function lift(page, y, room = over(page)) {
+	y = Math.max(0, Math.min(room, y));
 	if (y) page.style.setProperty('--y', `${y}px`);
 	else page.style.removeProperty('--y');
 	return y;
@@ -64,38 +67,40 @@ const pace = (ms) => (ms ? root.style.setProperty('--dur', `${ms}ms`) : root.sty
 // so a tall page is met at the end it is entered from.
 function show(i, instant, top) {
 	const from = current;
+	const room = pages.map(over); // measured once, before anything is changed
 	pages.forEach((p, n) => {
 		if (instant || (n !== i && n !== from)) p.style.transition = 'none';
 		p.classList.toggle('is-current', n === i);
 		p.classList.toggle('is-before', n < i);
-		lift(p, n < i ? Infinity : n > i || top ? 0 : lifted(p));
+		lift(p, n < i ? Infinity : n > i || top ? 0 : lifted(p), room[n]);
 	});
 	void scroller.offsetHeight;
 	pages.forEach((p) => p.style.removeProperty('transition'));
 	mark(i);
 }
 
-// go to page i. `top`: a link was followed, so the page is shown from its top; `ms`: see pace()
+// paged: go to page i. `top`: a link was followed, so the page is shown from its top, and the keyboard goes on from
+// that page; `ms`: see pace()
 function go(i, { instant = false, top = false, ms = 0 } = {}) {
 	i = Math.max(0, Math.min(pages.length - 1, i));
-	if (!paged) {
-		pages[i].scrollIntoView();
-		return;
-	}
 	pace(ms);
 	if (i === current && !instant) {
 		if (top) lift(pages[i], 0);
-		return;
+	} else {
+		show(i, instant, top);
+		const id = pages[i].id;
+		history.replaceState(null, '', id && id !== 'top' ? `#${id}` : location.pathname + location.search);
 	}
-	show(i, instant, top);
-	const id = pages[i].id;
-	history.replaceState(null, '', id && id !== 'top' ? `#${id}` : location.pathname + location.search);
+	// The next Tab must not land on a page that has been left (which would bring that page back): after a link, or
+	// when the place the keyboard was at is on another page, it goes on from the page on screen.
+	const at = document.activeElement;
+	if (top || (scroller.contains(at) && !pages[i].contains(at))) pages[i].focus({ preventScroll: true });
 }
 
-// one step forward or back (wheel, keys): first to the rest of a page taller than the screen, then to the next page
+// paged: one step forward or back (wheel, keys): first to the rest of a page taller than the screen, then to the next page
 function step(dir) {
 	const page = pages[current];
-	const room = !paged ? 0 : dir > 0 ? over(page) - lifted(page) : lifted(page);
+	const room = dir > 0 ? over(page) - lifted(page) : lifted(page);
 	if (room < 2) return go(current + dir);
 	pace();
 	lift(page, lifted(page) + dir * Math.min(room, scroller.clientHeight * 0.8));
@@ -113,7 +118,6 @@ if (pages.length > 1) {
 // phone menu
 const menuButton = document.getElementById('menu-btn');
 function menu(open) {
-	if (!menuButton) return;
 	document.body.classList.toggle('menu-open', open);
 	// while the menu is open, the page behind it can be neither reached with the keyboard nor read out
 	document.querySelectorAll('#pages, .home-btn, .dots').forEach((el) => (el.inert = open));
@@ -123,6 +127,8 @@ function menu(open) {
 if (menuButton) {
 	menuButton.addEventListener('click', () => menu(!document.body.classList.contains('menu-open')));
 	document.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => menu(false)));
+	// a phone turned on its side, or a window made wider, has no Menu button to close the menu with
+	phone.addEventListener('change', () => menu(false));
 }
 
 // links to a section of this page (menu, dots, the button on the first page)
@@ -140,21 +146,27 @@ addEventListener('hashchange', () => {
 	if (paged && i >= 0 && i !== current) go(i, { top: true });
 });
 
-// keyboard: arrows and Page Up/Down move one step, Home/End go to the first/last page; with the menu open, Escape
-// closes it and the pages behind it stay where they are
+// Keyboard. Paged: arrows and Page Up/Down move one step, Home/End go to the first/last page, and a key held down
+// counts once. Plain (also the privacy page): the column moves as a document does in a browser, a few lines for an
+// arrow and most of a screen for Page Up/Down. With the menu open, Escape closes it and the pages behind it stay
+// where they are.
 document.addEventListener('keydown', (e) => {
 	if (document.body.classList.contains('menu-open')) {
 		if (e.key !== 'Escape') return;
 		menu(false);
 		return menuButton.focus();
 	}
-	if (e.target.closest('input,textarea') || e.altKey || e.ctrlKey || e.metaKey || pages.length < 2) return;
-	if (e.key === 'ArrowDown' || e.key === 'PageDown') step(1);
-	else if (e.key === 'ArrowUp' || e.key === 'PageUp') step(-1);
-	else if (e.key === 'Home') go(0, { top: true });
-	else if (e.key === 'End') go(pages.length - 1, { top: true });
-	else return;
+	if (e.target.closest('input,textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
+	const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+	const end = { Home: 0, End: pages.length - 1 }[e.key];
+	if (!dir && end === undefined) return;
 	e.preventDefault();
+	if (!paged) {
+		const top = dir ? dir * (e.key.startsWith('Arrow') ? 64 : scroller.clientHeight * 0.85) : end ? scroller.scrollHeight : -scroller.scrollHeight;
+		scroller.scrollBy({ top, behavior: e.repeat ? 'instant' : 'auto' });
+	} else if (e.repeat) return;
+	else if (dir) step(dir);
+	else go(end, { top: true });
 });
 
 // Wheel and trackpad: one step per push. A trackpad sends a push as a run of small moves that grow while the
@@ -335,32 +347,52 @@ scroller.addEventListener('focusout', () => {
 });
 
 // A note on measuring: a measure taken after a change lays the whole page out again, which on a phone costs
-// tens of milliseconds. So everything is measured first and changed after, never one after the other.
+// tens of milliseconds. So each step below changes all it has to change and then measures all it has to measure,
+// never element by element.
 
 // text blocks are set justified once they run to three lines or more on the screen; shorter ones stay left-aligned
 const blocks = [...document.querySelectorAll('.tx')];
 function justify() {
-	const lines = blocks.map((el) => el.getBoundingClientRect().height / (parseFloat(getComputedStyle(el).lineHeight) || 24));
+	// offsetHeight, like the line height of the styles, is in the sizes of the element itself, also where a page is drawn smaller
+	const lines = blocks.map((el) => el.offsetHeight / (parseFloat(getComputedStyle(el).lineHeight) || 24));
 	blocks.forEach((el, i) => el.classList.toggle('j', lines[i] > 2.5));
 }
 
-// Phones: a page that would be taller than the screen is squeezed by the fewest of 20 small steps that make it
-// fit (tighter rows, slightly smaller type; see --squeeze in the styles). If even the last step does not, it is
-// left as designed and is moved inside the screen instead. The step is found for all pages together, by halving
-// the steps that are left (five measures of all pages, each page being of its own height).
+// A page that would be taller than the screen is squeezed by the fewest of 20 small steps that make it fit (tighter
+// rows, slightly smaller type; see --squeeze in the styles). On a phone that shows the pages one at a time, a page
+// that the last step still leaves too tall is then drawn smaller as a whole, by the fewest hundredths that make it
+// fit (--zoom in the styles). So the size of the letters is found page by page, and a page with much on it does not
+// make the others smaller. Only a page that would have to be drawn smaller than SMALLEST is left as designed, and is
+// moved inside the screen instead. A wide screen draws nothing smaller: there the pages become a plain column (see
+// layout()).
 const STEPS = 20;
-function squeeze() {
-	const set = (page, n) =>
-		n > 0 && n <= STEPS ? page.style.setProperty('--squeeze', (n / STEPS).toFixed(2)) : page.style.removeProperty('--squeeze');
-	if (!phone.matches) return;
-	// for each page [the fewest steps that may make it fit, the fewest known to]; STEPS + 1: none does
-	const range = pages.map((page) => (over(page) > 1 ? [1, STEPS + 1] : [0, 0]));
+const SMALLEST = 0.7;
+const ZOOMS = Math.round((1 - SMALLEST) * 100);
+// For each page the fewest of `most` steps that make it fit the screen (0: it fits as it is, most + 1: none does);
+// set(page, n) puts a page at step n. The steps are found for all pages together, by halving the steps that are left
+// (five measures of all pages, each page being of its own height).
+function fewest(most, set) {
+	// for each page [the fewest steps that may make it fit, the fewest known to]
+	const range = pages.map((page) => (over(page) > 1 ? [1, most + 1] : [0, 0]));
 	while (range.some(([a, b]) => a < b)) {
 		const half = range.map(([a, b]) => Math.floor((a + b) / 2));
 		range.forEach(([a, b], i) => a < b && set(pages[i], half[i]));
 		range.forEach((r, i) => r[0] < r[1] && (over(pages[i]) > 1 ? (r[0] = half[i] + 1) : (r[1] = half[i])));
 	}
 	range.forEach(([n], i) => set(pages[i], n));
+	return range.map(([n]) => n);
+}
+// a page as designed: neither squeezed nor drawn smaller
+const unset = (page) => ['--squeeze', '--zoom'].forEach((name) => page.style.removeProperty(name));
+function squeeze() {
+	const tight = (page, n) =>
+		n > 0 && n <= STEPS ? page.style.setProperty('--squeeze', (n / STEPS).toFixed(2)) : page.style.removeProperty('--squeeze');
+	const small = (page, n) =>
+		n > 0 && n <= ZOOMS ? page.style.setProperty('--zoom', (1 - n / 100).toFixed(2)) : page.style.removeProperty('--zoom');
+	const tall = fewest(STEPS, tight).map((n) => n > STEPS); // the pages that the last step leaves too tall
+	if (!tall.includes(true) || pages.length < 2 || !phone.matches || low.matches || !CSS.supports('zoom', '0.9')) return;
+	tall.forEach((is, i) => is && tight(pages[i], STEPS));
+	fewest(ZOOMS, small).forEach((n, i) => n > ZOOMS && unset(pages[i]));
 }
 
 // The last match card stands in the free space over the text of the first page.
@@ -381,7 +413,7 @@ function roomForCard() {
 }
 // Wide screens, once the pages are laid out: where a short window leaves too little of the card clear of the text, the
 // card moves to the right edge of the text column, beside the role line, and is dropped only if it is not clear there
-// either. Clear of the text: of its letters and the button, not of the full width of their lines.
+// either. Clear of the text: of the boxes of its lines and of the button.
 function cardClear() {
 	const a = card.getBoundingClientRect();
 	const range = document.createRange();
@@ -402,18 +434,19 @@ function fitCard() {
 
 // Phones: the boxes of the text on the first page are of the same size in every language (data-fit and --fit in the
 // styles), so that the photo and the facts under it stand where they stand in any language. The letters of a box they
-// would run out of are made smaller, those of all boxes of the same name alike: a row (white-space:nowrap) too long
-// by its width, a text that would take more lines than its box holds by a few hundredths at a time.
+// would run out of are made smaller, those of all boxes of the same name alike: a row (white-space:nowrap), or a
+// name that is never split, too long by its width, a text that would take more lines than its box of a set height
+// (data-fit-lines) holds by a few hundredths at a time. The same on the other pages for what must stay whole on the
+// narrowest phones: a club, a country, a word of a heading, the plate beside the profiles.
 const fitted = [...document.querySelectorAll('[data-fit]')];
 function fit() {
 	const scale = {};
-	fitted.forEach((el) => el.style.removeProperty('--fit'));
 	if (!phone.matches) return;
 	for (let round = 0; round < 12; round++) {
 		const need = {};
 		fitted.forEach((el) => {
-			const wraps = getComputedStyle(el).whiteSpace !== 'nowrap';
-			const r = wraps ? (el.scrollHeight > el.clientHeight + 1 ? 0.96 : 1) : el.clientWidth / el.scrollWidth;
+			const tall = 'fitLines' in el.dataset && el.scrollHeight > el.clientHeight + 1;
+			const r = Math.min(el.clientWidth / el.scrollWidth, tall ? 0.96 : 1);
 			need[el.dataset.fit] = Math.min(need[el.dataset.fit] ?? 1, r);
 		});
 		const short = Object.keys(need).filter((k) => need[k] < 1);
@@ -426,6 +459,8 @@ function fit() {
 // Lay the pages out. Everything is measured in the plain layout first (pages in a column at their natural
 // height). In the plain column the place the reader has reached is kept. While a form field is being typed in, the
 // on-screen keyboard changes the window: the layout waits until the field is left.
+// Paged or plain: plain in a very low window, and on a wide screen where a page, even squeezed, would not show whole
+// between the header and the foot of the screen (a phone moves such a page inside the screen instead).
 let queued = false;
 let waiting = false;
 function layout() {
@@ -434,12 +469,16 @@ function layout() {
 	if (waiting) return;
 	const into = root.classList.contains('plain') ? scroller.scrollTop - pages[current].offsetTop : 0;
 	root.classList.remove('paged');
-	pages.forEach((page) => page.style.removeProperty('--squeeze')); // at their natural height, whatever an earlier layout did
+	root.classList.add('plain');
+	pages.forEach(unset); // at their natural height, whatever an earlier layout did
+	fitted.forEach((el) => el.style.removeProperty('--fit')); // and their letters at their full size
 	roomForCard();
 	squeeze();
+	paged = pages.length > 1 && !low.matches && (phone.matches || pages.every((page) => over(page) <= 1));
+	// a wide screen that shows the pages as a column shows them as designed, not squeezed
+	if (!phone.matches && !paged) pages.forEach(unset);
 	fit();
 	justify(); // the lines as they are shown, squeezed or not (justifying does not change them)
-	paged = pages.length > 1 && !low.matches;
 	root.classList.toggle('paged', paged);
 	root.classList.toggle('plain', !paged);
 	if (paged) {
@@ -458,6 +497,8 @@ function queue() {
 	queued = true;
 	requestAnimationFrame(layout);
 }
+// a page can be given the place of the keyboard (see go()) without being a stop of the Tab key itself
+pages.forEach((page) => (page.tabIndex = -1));
 const opened = indexOfHash(location.hash);
 if (opened > 0) current = opened;
 layout();
@@ -517,21 +558,25 @@ if (form) {
 		const data = Object.fromEntries(new FormData(form));
 		data.lang = root.lang;
 		button.disabled = true;
-		note.dataset.state = 'sending';
-		note.textContent = form.dataset.sending;
+		// the note is one more line on the page: the page is laid out again, so that it still fits the screen
+		const say = (state) => {
+			note.dataset.state = state;
+			note.textContent = form.dataset[state];
+			queue();
+		};
+		say('sending');
 		try {
 			const response = await fetch(form.action, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify(data),
+				signal: AbortSignal.timeout?.(20000), // an answer that never comes is a failure, not an endless "Sending"
 			});
 			if (!response.ok) throw new Error(String(response.status));
 			form.reset();
-			note.dataset.state = 'sent';
-			note.textContent = form.dataset.sent;
+			say('sent');
 		} catch {
-			note.dataset.state = 'failed';
-			note.textContent = form.dataset.failed;
+			say('failed');
 		} finally {
 			button.disabled = false;
 		}

@@ -1,4 +1,4 @@
-# Addresses of the previous (GoDaddy) site, as nginx sends them on (deploy/nginx/default.conf).
+# Addresses of the previous (GoDaddy) site, sent on to their place on this one.
 /about /#playing 301
 /about/ /#playing 301
 /contact /#contact 301

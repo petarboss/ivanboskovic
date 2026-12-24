@@ -2,13 +2,7 @@
 
 Lični sajt fudbalskog trenera Ivana Boškovića. Jedna stranica od šest ekrana koji se smjenjuju jedan po jedan, na tri jezika (engleski, ruski, crnogorski), uz kratku stranicu o privatnosti za svaki jezik.
 
-Sajt je statički: pri izgradnji nastaju gotovi HTML, CSS i JS fajlovi. Posjetiocima ih služi Cloudflare (vidi „Cloudflare“). Na serveru je za izgradnju i provjeru **jedan mali kontejner**:
-
-| Kontejner | Šta radi | Mreža |
-|---|---|---|
-| `ivanboskovic-web` | nginx, služi gotove fajlove | samo `ivanboskovic_inside`, zatvorena mreža bez izlaza |
-
-Odvojen je od ostalih kontejnera na serveru: nije ni na jednoj tuđoj mreži, ne objavljuje nijedan port i ne dijeli nijedan folder. Node se koristi samo tokom izgradnje i nije dio gotove slike.
+Sajt je statički: pri izgradnji nastaju gotovi HTML, CSS i JS fajlovi, a posjetiocima ih služi Cloudflare (vidi „Cloudflare“). Servera nema: izgradnju, provjeru i objavu radi GitHub pri svakom guranju koda. Node se koristi samo tokom izgradnje.
 
 ## Adrese
 
@@ -30,14 +24,14 @@ Stare adrese GoDaddy sajta (`/about`, `/contact`, `/privacy-policy`) preusmjerav
 | `src/components/` | po jedna komponenta za svaki ekran, zaglavlje, stranica o privatnosti |
 | `src/layouts/Base.astro` | zajednički okvir stranice (`<head>`, jezici, fontovi) |
 | `src/styles/site.css` | sav izgled |
-| `src/scripts/site.js` | ponašanje (označavanje aktivne sekcije, meni na telefonu, poravnanje teksta, uklapanje stranica na telefonu) |
+| `src/scripts/site.js` | ponašanje (listanje stranica, meni na telefonu, poravnanje teksta, uklapanje stranica u ekran, slanje forme); izgradnja je umanjuje (`astro.config.mjs`) |
 | `src/lib/typo.js` | obrada teksta: nazivi koji se ne lome, dijeljenje riječi na kraju reda |
-| `public/fonts/` | fontovi (Sofia Sans Extra Condensed, Golos Text; promjenljive verzije sa Fontsource-a, licenca OFL 1.1: jedan fajl po pismu nosi sve debljine), služe se sa samog sajta |
-| `deploy/` | Dockerfile, nginx konfiguracija, skripta za provjeru |
+| `public/fonts/` | fontovi sa Fontsource-a, služe se sa samog sajta, licenca OFL 1.1: Sofia Sans Extra Condensed za naslove (promjenljiva verzija, jedan fajl po pismu nosi sve debljine) i Manrope za tekst (promjenljiva verzija, isto jedan fajl po pismu) |
+| `deploy/` | izgradnja (Dockerfile), mali nginx koji gotove fajlove služi samo za provjeru prije objave, skripta za provjeru |
 | `worker/` | slanje poruka iz kontakt forme (Cloudflare Worker; ne ulazi u sliku sajta) |
 | `match/` | posljednja utakmica kluba za prvu stranicu (vidi „Posljednja utakmica“) |
-| `cloudflare/` | isti sajt kako ga servira Cloudflare (Worker sa statičkim fajlovima), vidi „Cloudflare“ |
-| `docker-compose.yml` | kontejner sajta na serveru i njegova mreža |
+| `cloudflare/` | sve što određuje kako Cloudflare služi sajt: zaglavlja, preusmjerenja, podešavanje Workera, alat za objavu (vidi „Cloudflare“) |
+| `.github/workflows/publish.yml` | automatska objava |
 
 ## Izmjena tekstova
 
@@ -51,7 +45,7 @@ U tekstu se koriste tri oznake:
 
 Dijeljenje riječi na kraju reda radi se pri izgradnji (u tekst se ubacuju meke crtice), pa je isto u svakom pregledaču i na sva tri jezika. Dijele se samo obične riječi od najmanje 8 slova; nazivi i riječi sa velikim početnim slovom se ne dijele.
 
-Poslije izmjene: izgraditi sliku ponovo i pokrenuti kontejner (vidi dolje).
+Poslije izmjene: gurnuti je na granu `dev`; za nekoliko minuta je na `dev.ivanboskovic.com` (vidi „Cloudflare“).
 
 ## Izmjena fotografija
 
@@ -75,7 +69,7 @@ Fotografije sa terena nemaju okvir: osoba ostaje osvijetljena, a sve oko nje pre
 
 ## Posljednja utakmica
 
-Na prvoj stranici stoji kartica sa posljednjom odigranom utakmicom Bunyodkora: datum, pa oba kluba jedan ispod drugog, svaki sa grbom i golovima; Bunyodkor u žutoj boji, golovi strane koja je izgubila prigušeni. Stoji gore, ispod menija, providna i uokvirena kao dugme Menu: na računaru poravnata sa tekstom po lijevoj ivici, datum lijevo od klubova; na telefonu iste širine kao dugme Menu, sa kratkim datumom (9 Dec) i klubovima po prva tri slova (SUR, BUN), pored lica, ne preko njega. Na ruskoj stranici klubovi su ćirilicom (spisak klubova lige u `src/content/site.js`, `hero.clubs`). Ne pomjera ostatak stranice. Gdje nizak prozor ne ostavlja dovoljno mjesta iznad teksta, skripta (`src/scripts/site.js`) na telefonu prvo skloni datum pa karticu, a na računaru karticu pomjeri na desnu ivicu kolone teksta, pored reda „Head coach“. Podatak se uzima sa TheSportsDB-a (besplatni javni ključ) skriptom `match/sync.mjs`, koja ga upisuje u `src/content/match.json`, a grbove čuva u `public/crests/` (grb koji već postoji u folderu ne preuzima se ponovo; ako ga TheSportsDB nema, kartica je bez njega); izgradnja ga stavlja u samu stranicu, pa ga svi posjetioci vide isto i niko od njih ništa ne pokreće. Na GitHub-u se to radi pri svakoj objavi i jednom dnevno, u 05:00 UTC (6 ujutru po podgoričkom vremenu zimi, 7 ljeti; raspored GitHub pokreće sa podrazumijevane grane, `main`). Skripta prihvata samo završenu utakmicu sa datumom do danas i imenima klubova od 1 do 40 znakova, a starija utakmica nikad ne zamjenjuje noviju. Ako TheSportsDB ne odgovori, ostaje utakmica upisana u repozitorijumu, a ostatak sajta se svejedno objavljuje. Besplatni ključ daje po jednu utakmicu po listi (lista kluba i lista lige), pa poslije gostovanja koje nije posljednja utakmica kola kartica može pokazivati raniju utakmicu; pouzdano rješenje je plaćeni ključ. Za drugi klub mijenjaju se brojevi kluba i lige na vrhu skripte.
+Na prvoj stranici stoji kartica sa posljednjom odigranom utakmicom Bunyodkora: datum, pa oba kluba jedan ispod drugog, svaki sa grbom i golovima; Bunyodkor u žutoj boji, golovi strane koja je izgubila prigušeni. Stoji gore, ispod menija, providna i uokvirena kao dugme Menu: na računaru poravnata sa tekstom po lijevoj ivici, datum lijevo od klubova; na telefonu iste širine kao dugme Menu, sa kratkim datumom (9 Dec) i klubovima po prva tri slova (SUR, BUN), pored lica, ne preko njega. Na ruskoj stranici klubovi su ćirilicom (spisak klubova lige u `src/content/site.js`, `hero.clubs`). Ne pomjera ostatak stranice. Gdje nizak prozor ne ostavlja dovoljno mjesta iznad teksta, skripta (`src/scripts/site.js`) na telefonu prvo skloni datum pa karticu, a na računaru karticu pomjeri na desnu ivicu kolone teksta, pored reda „Head coach“. Podatak se uzima sa TheSportsDB-a (besplatni javni ključ) skriptom `match/sync.mjs`, koja ga upisuje u `src/content/match.json`, a grbove čuva u `public/crests/` (grb koji već postoji u folderu ne preuzima se ponovo; ako ga TheSportsDB nema, kartica je bez njega); izgradnja ga stavlja u samu stranicu, pa ga svi posjetioci vide isto i niko od njih ništa ne pokreće. Na GitHub-u se to radi pri svakoj objavi i jednom dnevno, u 05:00 UTC (6 ujutru po podgoričkom vremenu zimi, 7 ljeti; raspored GitHub pokreće sa podrazumijevane grane, `main`). Skripta prihvata samo završenu utakmicu sa datumom do danas i imenima klubova od 1 do 40 znakova, a starija utakmica nikad ne zamjenjuje noviju. Fajl u repozitorijumu je samo polazna vrijednost: GitHub ga pri objavi ne upisuje nazad. Zato sajt posljednju utakmicu daje i kao podatak, na adresi `/match.json`: ako TheSportsDB ne odgovori ili ne da ispravan podatak, skripta uzima utakmicu (i grbove) koju sajt u tom trenutku prikazuje, pa objava nikad ne vraća stariju utakmicu od one koju posjetioci već vide. Tek ako ni to ne uspije, objavljuje se utakmica upisana u repozitorijumu; ostatak sajta se objavljuje u svakom slučaju. Besplatni ključ daje po jednu utakmicu po listi (lista kluba i lista lige), pa poslije gostovanja koje nije posljednja utakmica kola kartica može pokazivati raniju utakmicu; pouzdano rješenje je plaćeni ključ. Za drugi klub mijenjaju se brojevi kluba i lige na vrhu skripte.
 
 ## Ikonica sajta
 
@@ -83,7 +77,7 @@ Ikonica je monogram IB u slovima naslova (Sofia Sans Extra Condensed), tamna slo
 
 ## Kontakt forma
 
-Poruke iz forme šalje mali program kod Cloudflare-a (Worker `ivanboskovic-contact`, kod je u `worker/`). On radi na adresi `/api/contact` ispred sajta, pa ti zahtjevi do kontejnera i ne dolaze. Poruku prosljeđuje kao e-mail preko usluge Cloudflare Email Sending na adresu vlasnika; adresa posjetioca ide u „Reply-To“, pa odgovor na pismo ide posjetiocu. Ništa se ne čuva i ništa se ne zapisuje.
+Poruke iz forme šalje mali program kod Cloudflare-a (Worker `ivanboskovic-contact`, kod je u `worker/`). On radi na adresi `/api/contact`, ispred Workera koji služi sajt. Poruku prosljeđuje kao e-mail preko usluge Cloudflare Email Sending na adresu vlasnika; adresa posjetioca ide u „Reply-To“, pa odgovor na pismo ide posjetiocu. Ništa se ne čuva i ništa se ne zapisuje.
 
 Forma šalje polja `name`, `email`, `message`, `website` (zamka za automatske prijave, ljudi je ne vide) i `lang` kao JSON, metodom POST, na adresu iz `contactEndpoint`. Odgovor sa statusom 2xx forma prikazuje kao uspjeh, sve ostalo kao grešku. Dok je forma prikazana, stranica o privatnosti ima i dva pasusa o podacima iz forme.
 
@@ -109,44 +103,27 @@ Poslije izmjene `worker/contact.js` dovoljno je ponoviti `npx wrangler deploy`. 
 
 ### Sakrivanje forme
 
-U `src/content/site.js` postaviti `contactEndpoint: ''` i izgraditi sliku ponovo. Tada na ekranu Contact ostaju naslov, rečenica i dva velika dugmeta, a stranica o privatnosti ne pominje formu.
+U `src/content/site.js` postaviti `contactEndpoint: ''` i objaviti izmjenu. Tada na ekranu Contact ostaju naslov, rečenica i dva velika dugmeta, a stranica o privatnosti ne pominje formu.
 
-## Izgradnja i pokretanje
+## Izgradnja i provjera
 
-Potrebno: Docker sa Compose dodatkom.
-
-```bash
-docker compose build          # gradi sliku sajta
-docker compose up -d web      # pokreće kontejner sajta
-docker compose ps
-```
-
-Na serveru na kojem radi i neki drugi compose projekat koristiti puni oblik, koji ne zavisi od trenutnog foldera ni od promjenljivih `COMPOSE_FILE` i `COMPOSE_PROJECT_NAME`:
+GitHub ovo radi sam pri svakoj objavi (vidi „Cloudflare“). Na računaru sa Dockerom (Linux) isto se radi ovako, iz foldera projekta:
 
 ```bash
-docker compose -p ivanboskovic -f /opt/ivanboskovic/docker-compose.yml up -d web
-```
-
-Kontejner radi kao običan korisnik, sa fajl sistemom samo za čitanje i bez ijedne Linux privilegije (`cap_drop: ALL`). Slika sajta se pravi na zvaničnoj `nginx/nginx-unprivileged:stable-alpine-slim`; nginx u njoj radi sa dva radna procesa, bez obzira na broj jezgara servera.
-
-### Mreža
-
-`ivanboskovic_inside` je `internal`: Docker joj ne daje put ni do jedne druge mreže ni do interneta, a na njoj je samo `web`. Posljedica: nginx kontejner ne može ni do interneta ni do drugih kontejnera, niti drugi kontejneri do njega. Sa samog servera dostupan je po svojoj adresi (tako radi provjera ispod); spolja nije.
-
-### Provjera
-
-Sa servera, direktno prema kontejneru:
-
-```bash
-IP=$(docker inspect ivanboskovic-web --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
+docker build -f deploy/Dockerfile -t ivanboskovic-site:local .
+docker run -d --rm --name ivanboskovic-check ivanboskovic-site:local
+IP=$(docker inspect ivanboskovic-check --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
 sh deploy/smoke-test.sh http://$IP:8080 https://ivanboskovic.com
+docker stop ivanboskovic-check
 ```
 
-Skripta ispisuje PASS ili FAIL za svaku provjeru i na kraju `ALL CHECKS PASSED`. Druga adresa je javna adresa sajta: na njoj se provjerava da slanje poruka iz forme odgovara (Worker radi ispred kontejnera, pa se kroz sam kontejner ne vidi). Bez nje se ta jedna provjera preskače, uz liniju `SKIP`.
+Slika se gradi u dva koraka: Node pravi fajlove sajta, a u gotovoj slici su samo ti fajlovi i mali nginx (radi kao običan korisnik, na portu 8080) koji ih služi za provjeru. Kontejner ne objavljuje nijedan port; skripta mu prilazi po njegovoj adresi. Obje osnovne slike su zapisane tačnom verzijom na vrhu `deploy/Dockerfile`, pa ista verzija koda uvijek daje istu izgradnju; novija se uzima izmjenom ta dva reda.
 
-Sa samo javnom adresom (`sh deploy/smoke-test.sh https://dev.ivanboskovic.com`) sajt se provjerava onako kako ga posjetioci tamo dobijaju; izostaju provjere na koje odgovara samo kontejner.
+Skripta ispisuje PASS ili FAIL za svaku provjeru i na kraju `ALL CHECKS PASSED`. Na izgradnji provjerava ono što zavisi od koda: da su sve stranice, fajlovi i fotografije tu i da su ono što treba da budu. Druga adresa je javna adresa sajta: na njoj se provjerava da slanje poruka iz forme odgovara. Bez nje se ta jedna provjera preskače, uz liniju `SKIP`.
 
-Izmjereno na 2 vCPU, bez preuzimanja paketa i slika: `npm ci` 4 s, izgradnja 12 s, najviše oko 550 MB memorije. Prva izgradnja na serveru traje duže, jer preuzima pakete (oko 285 MB) i osnovne slike. Gotov sajt ima oko 1,5 MB.
+Sa samo javnom adresom (`sh deploy/smoke-test.sh https://dev.ivanboskovic.com`) sajt se provjerava onako kako ga posjetioci dobijaju: iste provjere, i uz njih zaglavlja, keš, preusmjerenja i https, koje postavlja Cloudflare.
+
+Gotov sajt ima oko 4,6 MB u 90 fajlova; najviše zauzimaju fotografije, svaka u više veličina i tri formata.
 
 ### Rad bez Dockera (samo za razvoj)
 
@@ -160,41 +137,70 @@ npm run build    # gotovi fajlovi u dist/
 
 ## Cloudflare
 
-Sajt služi Cloudflare, bez servera, u dvije kopije, svaka kao Worker samo sa statičkim fajlovima (takvi zahtjevi su besplatni i bez ograničenja): `ivanboskovic-site` na `dev.ivanboskovic.com`, sa grane `dev`, i `ivanboskovic-site-prod` na `ivanboskovic.com`, sa grane `main` (od 22.12.2026; do tada je `ivanboskovic.com` služio server). Izmjene se rade i gledaju na dev-u; na `ivanboskovic.com` idu tek kad ih vlasnik odobri (spajanje `dev` u `main`).
+Sajt služi Cloudflare, bez servera, u dvije kopije, svaka kao Worker sa statičkim fajlovima: `ivanboskovic-site` na `dev.ivanboskovic.com`, sa grane `dev`, i `ivanboskovic-site-prod` na `ivanboskovic.com`, sa grane `main`. Izmjene se rade i gledaju na dev-u; na `ivanboskovic.com` idu tek kad ih vlasnik odobri (spajanje `dev` u `main`). Zahtjevi za fajlove koji postoje su besplatni i ne broje se. Adresa bez fajla (404) pokreće mali program `not-found.js` i broji se u dnevnu kvotu Workera (besplatni plan: 100.000 zahtjeva dnevno).
 
 | Fajl | Šta je tu |
 |---|---|
 | `cloudflare/wrangler.jsonc` | oba Workera i adrese na kojima rade (`prod` je okruženje `--env prod`) |
-| `cloudflare/_headers` | ista zaglavlja kao iz nginx-a (CSP, keš, HSTS, `noindex` na dev-u); izmjenu unijeti i u `deploy/nginx/`, smoke-test provjerava oba mjesta |
+| `cloudflare/_headers` | zaglavlja uz svaki fajl (CSP, keš, HSTS, `noindex` na dev-u). Jedino mjesto gdje se postavljaju; `deploy/smoke-test.sh` ih provjerava na javnoj adresi poslije svake objave |
 | `cloudflare/_redirects` | stare adrese GoDaddy sajta |
-| `cloudflare/prepare.sh` | stavlja u `cloudflare/dist/` fajlove iz slike koju server servira, pa Cloudflare dobija tačno iste fajlove |
+| `cloudflare/not-found.js` | odgovor na adresu bez fajla: stranica 404 samog sajta, označena da je pregledač ne pamti |
+| `cloudflare/prepare.sh` | stavlja u `cloudflare/dist/` fajlove iz izgrađene slike, pa Cloudflare dobija tačno ono što je provjereno |
+| `cloudflare/keep-live.sh` | dodaje im fajlove verzije koja je u tom trenutku uživo, da stranica otvorena tokom objave ne ostane bez stilova |
+| `cloudflare/ahead.sh` | kad izdanje donosi nove stilove ili skriptu: prvo se objave ti fajlovi ispod stranica koje su uživo, pa tek onda nove stranice, da nova stranica nikad ne traži fajl koji još nije stigao na sva Cloudflare-ova mjesta |
+| `cloudflare/package.json`, `package-lock.json` | tačna verzija Cloudflare-ovog alata `wrangler` i svih paketa ispod njega |
 
-**Objava je automatska.** Kod je i na GitHub-u (`petarboss/ivanboskovic`, privatan). Svako guranje na granu `dev` objavljuje dev, svako guranje na `main` objavljuje `ivanboskovic.com`, a jednom dnevno (zbog posljednje utakmice) objavljuju se obje kopije, svaka sa svoje grane. Sve to radi `.github/workflows/publish.yml` na GitHub-ovim računarima: izgradi sliku istim Dockerfile-om kao server, pokrene je i provjeri (`deploy/smoke-test.sh`), pa tek ako sve provjere prođu uzme njene fajlove (`cloudflare/prepare.sh`), objavi ih komandom `wrangler deploy` (tačna verzija, zapisana u workflow-u) i još jednom provjeri sajt na javnoj adresi. Za to repo ima dvije tajne: `CLOUDFLARE_API_TOKEN` (token sa predloškom „Edit Cloudflare Workers“, samo za ovaj nalog i zonu) i `CLOUDFLARE_ACCOUNT_ID`. Server gura na GitHub ključem koji važi samo za ovaj repo (`~/.ssh/ivanboskovic_deploy`, ime `github-ivanboskovic` u `~/.ssh/config`). Grana `main` je odobreno stanje: na nju ide samo ono što je vlasnik odobrio.
+**Objava je automatska.** Kod je na GitHub-u (`petarboss/ivanboskovic`, privatan). Svako guranje na granu `dev` objavljuje dev, svako guranje na `main` objavljuje `ivanboskovic.com`, a jednom dnevno (zbog posljednje utakmice) objavljuju se obje kopije, svaka sa svoje grane. Sve to radi `.github/workflows/publish.yml` na GitHub-ovim računarima: uzme posljednju utakmicu, izgradi sliku (`deploy/Dockerfile`), pokrene je i provjeri (`deploy/smoke-test.sh`), pa tek ako sve provjere prođu uzme njene fajlove (`cloudflare/prepare.sh`), doda im fajlove verzije koja je uživo (`cloudflare/keep-live.sh`), objavi ih komandom `wrangler deploy` i još jednom provjeri sajt na javnoj adresi. Izdanje sa novim stilovima ili skriptom objavljuje se u dva koraka (`cloudflare/ahead.sh`): prvo novi fajlovi ispod stranica koje su uživo, a 45 sekundi kasnije i nove stranice; takva objava zato traje oko minut duže. Za to repo ima dvije tajne: `CLOUDFLARE_API_TOKEN` (token sa predloškom „Edit Cloudflare Workers“, samo za ovaj nalog i zonu) i `CLOUDFLARE_ACCOUNT_ID`. Radna kopija koda je u `/opt/ivanboskovic`; odatle se gura na GitHub ključem koji važi samo za ovaj repo (`~/.ssh/ivanboskovic_deploy`, ime `github-ivanboskovic` u `~/.ssh/config`). Grana `main` je odobreno stanje: na nju ide samo ono što je vlasnik odobrio.
 
-Ručna objava, ako GitHub nije dostupan (računar sa Node.js-om i nalogom na kojem je domen):
+Dnevnu objavu GitHub pokreće po koracima zapisanim na grani `main`, a kod uzima sa svake grane posebno. Zato se na grani `dev` imena skripti i njihovi argumenti ne mijenjaju tako da ih koraci sa `main` više ne mogu pokrenuti, sve dok se `dev` ne spoji u `main`.
+
+Novija verzija alata `wrangler`: promijeniti broj u `cloudflare/package.json`, pa u tom folderu pokrenuti `npm install --package-lock-only --ignore-scripts` i oba fajla predati zajedno.
+
+### Vraćanje prethodne verzije
+
+Objava se ne poništava sama. Ako provjera poslije objave padne, ili se greška vidi tek uživo, nova verzija ostaje uživo dok se ne vrati prethodna:
+
+1. Cloudflare → **Workers & Pages** → `ivanboskovic-site-prod` (za dev: `ivanboskovic-site`) → **Deployments** → kod prethodne verzije, na tri tačke, **Rollback**. Isto radi `npx wrangler rollback --env prod` (za dev bez `--env prod`) iz foldera `cloudflare/`.
+2. Poništiti izmjenu i u kodu (`git revert`) i objaviti ponovo. Bez toga sljedeća objava, najkasnije jutarnja, opet objavljuje verziju sa greškom.
+
+### Ručna objava
+
+Ako GitHub nije dostupan. Izgradnja traži Docker, a objava računar sa Node.js-om i nalogom na kojem je domen. Ručna objava ide u jednom koraku: ako donosi nove stilove ili skriptu, stranica otvorena u prvih desetak sekundi može se jednom prikazati bez njih (ponovno učitavanje je ispravlja).
 
 ```bash
-sh cloudflare/prepare.sh                                                          # na serveru
+# tamo gdje je Docker, iz foldera projekta
+docker build -f deploy/Dockerfile -t ivanboskovic-site:local .
+sh cloudflare/prepare.sh
+sh cloudflare/keep-live.sh https://dev.ivanboskovic.com     # za ivanboskovic.com: ta adresa
+
+# na računaru sa Node.js-om
 rm -rf ~/Desktop/ivanboskovic-cloudflare      # stara kopija; inače scp nove fajlove stavi u podfolder
 scp -P 9229 -r oldguard@SERVER:/opt/ivanboskovic/cloudflare ~/Desktop/ivanboskovic-cloudflare
-cd ~/Desktop/ivanboskovic-cloudflare && npx wrangler deploy                      # dev; za ivanboskovic.com: npx wrangler deploy --env prod
+cd ~/Desktop/ivanboskovic-cloudflare && npm ci --ignore-scripts
+npx wrangler login
+npx wrangler deploy                           # dev; za ivanboskovic.com: npx wrangler deploy --env prod
 ```
 
-Prvi `deploy` sam pravi DNS zapis i sertifikat za `dev.ivanboskovic.com`; zapis za to ime ne smije već postojati. Isto važi za `ivanboskovic.com` (custom domain Workera `ivanboskovic-site-prod`, od 23.12.2026). `www.ivanboskovic.com` preusmjerava na `ivanboskovic.com` pravilo u Cloudflare-u (Rules → Redirect Rules, „www na ivanboskovic.com“), pravo na https adresu; DNS zapis `www` postoji samo zato da bi pravilo radilo (`AAAA 100::`, proxied). Sajt je do 22.12.2026 služio server kroz sopstveni Cloudflare tunel; tunel je ukinut, a server služi još samo za izgradnju i provjeru (dolje). Poruke iz forme na obje adrese obrađuje Worker `ivanboskovic-contact`, jer njegove rute na `/api/contact` imaju prednost. Jedina razlika od nginx-a: `/ru` šalje na `/ru/` sa 307 umjesto 301.
+### Domen
+
+Oba imena su „custom domain“ svog Workera: Cloudflare sam drži njihov DNS zapis i sertifikat. Prvi `deploy` ih pravi sam; zapis za to ime ne smije već postojati. `www.ivanboskovic.com` preusmjerava na `ivanboskovic.com` pravilo u Cloudflare-u (Rules → Redirect Rules, „www na ivanboskovic.com“), pravo na https adresu; DNS zapis `www` postoji samo zato da bi pravilo radilo (`AAAA 100::`, proxied). Poruke iz forme na obje adrese obrađuje Worker `ivanboskovic-contact`, jer njegove rute na `/api/contact` imaju prednost. `wrangler deploy` ne briše rutu koja je uklonjena iz `wrangler.jsonc`: briše se ručno, u zoni domena pod **Workers Routes**.
+
+`/robots.txt` uživo je duži od fajla `public/robots.txt`: Cloudflare ispred njega dopisuje svoj dio o AI botovima („Cloudflare Managed Content“, podešavanje zone u Cloudflare-u), a sadržaj fajla ostaje na kraju.
+
+Do 22.12.2026 sajt je služio server, kroz sopstveni Cloudflare tunel; tunel i kontejneri sajta ukinuti su 23.12.2026.
 
 ## Bezbjednost
 
-- **Samo https.** Posjetilac koji dođe preko http-a preusmjerava se na https (nginx, prema zaglavlju `X-Forwarded-Proto` koje šalje Cloudflare), a zaglavlje `Strict-Transport-Security` (godinu dana, bez poddomena) kaže pregledaču da ubuduće koristi samo https.
-- **Izolacija.** Kontejner sajta na serveru nije na mreži nekog drugog kontejnera i ne objavljuje port, pa nema puta ni od njega ka ostalim kontejnerima ni spolja ka njemu, a nema ni izlaz na internet. Ostaje ono što važi za svaki Docker kontejner: može da otvori vezu ka portovima koje sam server sluša na svim adresama (npr. SSH). Ako i to treba zatvoriti, rješava se firewall pravilom na mrežnom mostu tog kontejnera.
-- nginx šalje strogu `Content-Security-Policy`: sve što stranice koriste dolazi sa samog sajta, bez inline skripti i stilova i bez drugih hostova. Fajl: `deploy/nginx/security-headers.conf`.
+- **Samo https.** Posjetioca koji dođe preko http-a Cloudflare preusmjerava na https (podešavanje zone „Always Use HTTPS“), a zaglavlje `Strict-Transport-Security` (godinu dana, bez poddomena) kaže pregledaču da ubuduće koristi samo https.
+- Uz svaki fajl ide stroga `Content-Security-Policy`: sve što stranice koriste dolazi sa samog sajta, bez inline skripti i stilova i bez drugih hostova. Fajl: `cloudflare/_headers`.
 - Ako se kasnije doda nešto što se učitava sa drugog hosta, taj host mora da se dozvoli u CSP-u, inače će ga pregledač blokirati. To važi i za Cloudflare opcije koje ubacuju skripte u stranicu (Rocket Loader, automatski ubačen Web Analytics). Preporuka je da ostanu isključene za ovaj host.
-- Adresa koja nije `ivanboskovic.com` (npr. `dev.ivanboskovic.com`) dobija zaglavlje `X-Robots-Tag: noindex, nofollow`, pa je pretraživači ne indeksiraju.
-- `npm audit` prijavljuje umjerene nalaze u paketu `css-what` (dolazi preko `svgo`, zavisnosti Astra). Ti paketi rade samo tokom izgradnje, nad fajlovima ovog projekta; u gotovoj slici ih nema.
+- `dev.ivanboskovic.com` dobija zaglavlje `X-Robots-Tag: noindex, nofollow`, pa ga pretraživači ne indeksiraju.
+- `npm audit` prijavljuje pet nalaza (tri umjerena, dva visoka) u paketima `css-what`, `css-select` i `domutils`, koji dolaze preko `svgo`, zavisnosti Astra; ispravka kroz noviji Astro još ne postoji. Svi se tiču sporog rada nad zlonamjerno složenim dokumentom. Ti paketi rade samo tokom izgradnje, nad fajlovima ovog projekta; u objavljenom sajtu ih nema.
 
 ## Napomene o izgledu
 
 - Tekst koji pređe dva reda poravnava se obostrano; kraći ostaje lijevo. To radi skripta, pri učitavanju i pri promjeni veličine prozora.
-- Na telefonu se lista stranica po stranica, a stranice prate prst kao jedna traka: sljedeća je odmah ispod trenutne, ništa se ne prekriva i ne tamni. Može se stati na pola, a kad se prst digne, stranice sjedaju na bližu, ili na onu ka kojoj je prst zamahnuo. Stranica koja bi bila viša od ekrana zbija se u sitnim koracima dok ne stane (`--squeeze` u stilovima: gušći redovi, sitnija slova; na Career path se smanjuju slog teksta, portret i naslov). Ako ni sasvim zbijena ne stane (vrlo mali telefoni), ostaje kako je crtana i pomjera se unutar ekrana prije nego što dođe sljedeća. Povlačenje nadolje na samom vrhu sajta osvježava stranicu: sa prstom se spušta krug, a kad se prst digne pošto je prešao oko 100 tačaka, stranica se učitava ponovo. To radi skripta sajta (`pull()` u `src/scripts/site.js`), jer pregledači svoje osvježavanje povlačenjem nude samo tamo gdje se skroluje sam dokument, a ovdje stranice pomjera skripta.
+- Na telefonu se lista stranica po stranica, a stranice prate prst kao jedna traka: sljedeća je odmah ispod trenutne, ništa se ne prekriva i ne tamni. Može se stati na pola, a kad se prst digne, stranice sjedaju na bližu, ili na onu ka kojoj je prst zamahnuo. Stranica koja bi bila viša od ekrana zbija se u sitnim koracima dok ne stane (`--squeeze` u stilovima: gušći redovi, sitnija slova; na Career path se smanjuju slog teksta, portret i naslov). Ako ni sasvim zbijena ne stane (vrlo mali telefoni), ostaje kako je crtana i pomjera se unutar ekrana prije nego što dođe sljedeća. Ime koje se ne dijeli u dva reda (klub, država, riječ naslova, pločica pored profila), a šire je od svog mjesta na najužim telefonima, dobija sitnija slova, sva istoimena polja jednako, a redovi ostaju gdje su (`data-fit` i `fit()` u `src/scripts/site.js`, isto što polja prve stranice drži jednakim u svakom jeziku). Povlačenje nadolje na samom vrhu sajta osvježava stranicu: sa prstom se spušta krug, a kad se prst digne pošto je prešao oko 100 tačaka, stranica se učitava ponovo. To radi skripta sajta (`pull()` u `src/scripts/site.js`), jer pregledači svoje osvježavanje povlačenjem nude samo tamo gdje se skroluje sam dokument, a ovdje stranice pomjera skripta.
 - Linije na ekranu Honours su kazneni prostor u stvarnim mjerama, okrenut za 45 stepeni i razvučen na stranicu. Na tom ekranu su i dvije fotografije: na računaru jedna izlazi sa lijeve, a druga sa desne ivice ekrana, sa tekstom između njih; na telefonu je jedna iznad, a druga ispod teksta.
-- Listanje. Prikazuje se jedna stranica. Na širokom ekranu sljedeća klizi odozdo preko trenutne, koja pri tome tone i tamni; na telefonu se stranice pomjeraju kao jedna traka. Mijenjaju se samo `transform` i `opacity`, pa pokret ide preko grafičke kartice. Na svakoj stranici osim prve, na dnu ekrana po sredini stoji poluprovidno dugme sa strelicom koje vraća na prvu stranicu; meni na vrhu počinje stavkom „Home“. Točkić, trackpad, tastatura, meni i tačke sa strane idu korak po korak (`step()` i `go()` u `src/scripts/site.js`); jedan zamah na trackpadu je jedan korak, ma koliko dugo trajao njegov rep. Na širokom ekranu to važi kad svaka stranica staje u prozor; ako neka ne staje, i u vrlo niskom prozoru, sajt je obična kolona koja se slobodno skroluje. Trajanje i kriva pokreta su `--dur` i `--ease` u stilovima.
+- Listanje. Prikazuje se jedna stranica. Na širokom ekranu sljedeća klizi odozdo preko trenutne, koja pri tome tone i tamni; na telefonu se stranice pomjeraju kao jedna traka. Mijenjaju se samo `transform` i `opacity`, pa pokret ide preko grafičke kartice. Na svakoj stranici osim prve, na dnu ekrana po sredini stoji poluprovidno dugme sa strelicom koje vraća na prvu stranicu; meni na vrhu počinje stavkom „Home“. Točkić, trackpad, tastatura, meni i tačke sa strane idu korak po korak (`step()` i `go()` u `src/scripts/site.js`); jedan zamah na trackpadu je jedan korak, ma koliko dugo trajao njegov rep. Na širokom ekranu tekst stranice stoji po sredini između zaglavlja i dna ekrana, ali nikad bliže od 10 tačaka zaglavlju ni strelici na dnu. Stranica koja u niskom prozoru tako ne bi stala zbija se kao na telefonu (`--squeeze`: gušći redovi, malo sitnija slova). Ako ni zbijena ne staje, i u vrlo niskom prozoru (do 540 tačaka), sajt je obična kolona koja se slobodno skroluje; strelice i Page Up/Down je tada pomjeraju kao svaki dokument. Trajanje i kriva pokreta su `--dur` i `--ease` u stilovima.
 - Crnogorska verzija nosi oznaku jezika `cnr`. Google u `hreflang` oznakama prepoznaje samo dvoslovne kodove jezika, a crnogorski takav kod nema, pa tu jednu oznaku zanemaruje. Stranica se i dalje indeksira kao i ostale.

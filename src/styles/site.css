@@ -1,27 +1,36 @@
 /* Ivan Bošković site — styles. Fonts are served from the site itself (public/fonts): variable fonts, one file per
-   script holding every weight. */
+   script holding every weight (Manrope for the text). Manrope is drawn a little large for its size: its faces are
+   reduced to 98% (size-adjust), at which its lowercase letters stand 0.53 of the font size tall; the sizes of the
+   text in the rules below stay as they are. */
 @font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:1 1000;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:1 1000;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:1 1000;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/golos-text-cyrillic-wght-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/golos-text-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/golos-text-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-cyrillic-wght-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;size-adjust:98%}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;size-adjust:98%}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:98%}
 :root{
   /* layout: full-screen pages shown one at a time; every size derives from --u, the smaller of screen width and height */
   --night:#141A26; --panel:#1B2333; --chalk:#F1F3F6; --dusk:#9AA5BC; --line:rgba(241,243,246,.16); --edge:rgba(241,243,246,.4); --accent:#F0B443;
   --display:'Sofia Sans Extra Condensed','HelveticaNeue-CondensedBold','Arial Narrow','Roboto Condensed',Impact,sans-serif;
-  --body:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
   --u:min(1vw,1.6vh);
+  /* the corners of every frame, and the dividing lines: a hairline on dense screens */
+  --r:4px; --hair:1px;
   --gut:clamp(20px,5vw,88px);
   --hh:clamp(56px,calc(var(--u)*5.6),88px);
-  --fs:clamp(16px,calc(var(--u)*1.32),23px);
-  --fs-s:clamp(15px,calc(var(--u)*1.16),19px);
-  --fs-xs:clamp(13.5px,calc(var(--u)*1),16px);
+  /* the text: in step with the window, between a floor and a ceiling. Where a window has the room (a --u of about
+     10.5px: some 660px of height), the floors stand a pixel higher (--low); a lower window keeps less, down to the
+     floors as written under some 620px, where the first page has no room to give */
+  --low:clamp(0px,calc(var(--u)*1.62 - 16px),1px);
+  --fs:clamp(calc(16px + var(--low)),calc(var(--u)*1.4),24px);
+  --fs-s:clamp(calc(15px + var(--low)),calc(var(--u)*1.24),20px);
+  --fs-xs:clamp(calc(13.5px + var(--low)),calc(var(--u)*1.08),17px);
+  --lb:max(11px,calc(var(--fs-xs)*.82));
   --h1:clamp(60px,calc(var(--u)*10.4),220px);
   --h2:clamp(40px,calc(var(--u)*5.6),120px);
   --val:clamp(24px,calc(var(--u)*2.9),56px);
   --yr:clamp(24px,calc(var(--u)*2.9),54px);
-  --club:clamp(17px,calc(var(--u)*1.55),26px);
+  --club:clamp(calc(17px + var(--low)),calc(var(--u)*1.62),27px);
   --num:clamp(56px,calc(var(--u)*9.6),190px);
   --award:clamp(120px,calc(var(--u)*19),400px);
   --award-t:clamp(36px,calc(var(--u)*5.2),110px);
@@ -30,10 +39,14 @@
   --spring:linear(0,.055,.175,.312,.445,.562,.660,.740,.803,.852,.890,.919,.940,.956,.968,.977,.983,.988,.991,.994,1);
   color-scheme:dark;
 }
+@media (min-resolution:2dppx){:root{--hair:.5px;--line:rgba(241,243,246,.26)}}
 *{box-sizing:border-box}
+/* marked text in the colours of the site */
+::selection{background:var(--accent);color:var(--night)}
 html,body{height:100%;height:100dvh;margin:0;overscroll-behavior:none auto}
-/* no blue or grey box of the browser's own around a link or button under a finger; the controls show a tap themselves */
-html{-webkit-tap-highlight-color:transparent}
+/* no blue or grey box of the browser's own around a link or button under a finger; the controls show a tap themselves.
+   A phone held sideways does not enlarge some of the text on its own (Safari): every size is the one set here */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--night);color:var(--chalk);font-family:var(--body);font-size:var(--fs);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 picture{display:contents}
@@ -42,7 +55,7 @@ a{color:inherit;text-decoration:none}
 p,h1,h2,dl,dd,ol,ul,figure{margin:0}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-a:focus-visible{border-radius:6px}
+a:focus-visible{border-radius:var(--r)}
 .d{font-family:var(--display);text-transform:uppercase;line-height:.9;font-weight:800}
 .m{color:var(--dusk)}
 /* text blocks (.tx): set justified by the script once they run to three lines or more; names (.nb) never split across lines.
@@ -54,12 +67,18 @@ a:focus-visible{border-radius:6px}
 .d,.facts .v,.tl .club,.stats .l{text-wrap:balance}
 .s{font-size:var(--fs-s)}
 .xs{font-size:var(--fs-xs)}
+/* labels, the small words that name a value (a fact, the last match, a field of the form): spaced capitals a step
+   under the small text; Cyrillic capitals are wider and stand a little closer */
+.facts .xs,.last .lb,label{font-size:var(--lb);font-weight:500;text-transform:uppercase;letter-spacing:.12em}
+html[lang="ru"] :is(.facts .xs,.last .lb,label){letter-spacing:.09em}
 .sm{display:none}
 
 /* pages */
 #pages{position:relative;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none}
 #pages::-webkit-scrollbar{display:none}
 .page{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden}
+/* a page takes the place of the keyboard after a turn (src/scripts/site.js) and is not a control: no ring round it */
+.page:focus-visible{outline:0}
 .panel{background:var(--panel)}
 .in{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:var(--hh) var(--gut) calc(var(--u)*3.2)}
 h2{font-size:var(--h2)}
@@ -77,11 +96,14 @@ html.paged .page:not(.panel){background:var(--night)}
 html.paged .page.is-current{transform:none;translate:none;opacity:1;transition-delay:0s}
 html.paged .page.is-before{transform:translate3d(0,-18%,0);translate:0 -82%;opacity:.3}
 html.held .page{transition:none}
-/* plain (a very low window): an ordinary column that the browser scrolls */
+/* plain (a very low window, or a wide screen on which a page would not show whole): an ordinary column that the
+   browser scrolls, each page as tall as it needs and at least a screen: the screen with the browser's bars shown
+   (svh), as in the short windows below, so that a page does not grow and shrink with the address bar of a phone.
+   The pages are also measured in it. */
 html.plain #pages{scroll-snap-type:none}
+html.plain .page{height:auto;min-height:100%;min-height:100svh}
 @media (prefers-reduced-motion:no-preference){html:not(.paged) #pages{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){html.paged .page{transition:none}}
-
 
 /* Pull to reload (touch): a ring comes down from the top edge with the finger and turns as it comes; --pull
    goes from 0 to 1 and is set by the script. The ring is drawn in full once the finger has gone far enough to
@@ -100,24 +122,27 @@ html.held .pull{transition:none}
    moved up), the header gets a shade of the page colour that thins out downwards */
 .top::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(20,26,38,.95) 0,rgba(20,26,38,.88) calc(100% - 24px),rgba(20,26,38,0) 100%)}
 html.plain .top::before{opacity:1}
-/* the section links in capitals, in the tall face of the headings */
-.links{display:flex;gap:clamp(16px,calc(var(--u)*2.3),40px);font-family:var(--display);font-size:clamp(19px,calc(var(--u)*1.6),25px);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+/* the section links in capitals, in the tall face of the headings; just above the phone width they shrink a little,
+   so that the longest row (Russian) still fits beside the languages */
+.links{display:flex;gap:clamp(16px,calc(var(--u)*2.3),40px);font-family:var(--display);font-size:clamp(min(19px,1.9vw),calc(var(--u)*1.6),25px);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .links a{padding-block:10px;white-space:nowrap;transition:color .16s}
-.links a:hover,.links a[aria-current]{color:var(--accent)}
+.links a[aria-current]{color:var(--accent)}
+/* yellow under a mouse only: on a tablet a tapped link would stay yellow beside the link of the page on screen */
+@media (hover:hover){.links a:hover{color:var(--accent)}}
 /* The frame of the switch, then a thin band of the page, then the chosen language as a white button inside it; as
    high as the Menu button. The languages that can be chosen answer the pointer the same way the section links do. */
-.lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:8px;font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
-.lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:5px;transition:color .16s}
+.lang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:var(--r);font-size:clamp(14px,calc(var(--u)*1.05),16px);font-weight:500}
+.lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:calc(var(--r) - 2px);transition:color .16s}
 /* yellow under a mouse only: a finger on a phone would leave the tapped language yellow while the page changes */
 @media (hover:hover){.lang a:not([aria-current]):hover{color:var(--accent)}}
-/* a finger on Menu or on a language: only the letters turn yellow, at once */
-.menu-btn:active,.lang a:not([aria-current]):active{color:var(--accent);transition-duration:0s}
+/* a finger on Menu, on a section or on a language: only the letters turn yellow, at once */
+.menu-btn:active,.links a:active,.lang a:not([aria-current]):active{color:var(--accent);transition-duration:0s}
 .lang a[aria-current]{background:var(--chalk);color:var(--night)}
-.menu-btn{display:none;align-items:center;background:transparent;border:1px solid var(--edge);border-radius:8px;font-weight:500;cursor:pointer;transition:color .16s,border-color .16s}
+.menu-btn{display:none;align-items:center;background:transparent;border:1px solid var(--edge);border-radius:var(--r);font-weight:500;cursor:pointer;transition:color .16s,border-color .16s}
 .menu{display:none}
 .dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
 .dots a{width:22px;height:22px;display:grid;place-items:center}
-.dots a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--edge)}
+.dots a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--edge);transition:width .3s var(--ease),height .3s var(--ease),background-color .3s}
 .dots a[aria-current]::before{background:var(--accent);width:9px;height:9px}
 /* back to the first page: a quiet round button at the foot of the screen, shown on every page but the first */
 .home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:rgba(20,26,38,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
@@ -128,11 +153,11 @@ html.plain .top::before{opacity:1}
 .home-btn:focus-visible{border-radius:50%}
 
 /* buttons, fields */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:8px;border:0;background:var(--accent);color:var(--night);font-weight:600;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:var(--r);border:0;background:var(--accent);color:var(--night);font-weight:600;cursor:pointer;transition:filter .2s}
 .btn:hover{filter:brightness(1.08)}
 
 /* 1 intro */
-.hero-main{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;align-items:flex-end;padding:var(--hh) var(--gut) calc(var(--u)*3.4)}
+.hero-main{position:relative;isolation:isolate;flex:1;min-height:0;display:flex;align-items:flex-end;padding:var(--hh) var(--gut) calc(var(--u)*3)}
 /* The photo stands on the right, as tall as the space allows but never wider than three quarters of the
    screen, so the face always begins right of the text column (which ends at 55% of the width). Its left
    and top edges fade into the background. */
@@ -143,24 +168,30 @@ html.plain .top::before{opacity:1}
 /* the role line: the post and the club in one row, an upright line between them */
 .role{display:flex;align-items:center;gap:.6em;font-weight:500;font-size:clamp(16px,calc(var(--u)*1.4),23px);white-space:nowrap}
 .role span+span{padding-left:.6em;border-left:1px solid rgba(241,243,246,.45)}
+@media not all and (max-width:860px){.role{font-size:clamp(calc(16px + var(--low)),calc(var(--u)*1.46),24px)}}
 h1{font-size:var(--h1);line-height:.86;margin-top:calc(var(--u)*1.2)}
 h1 span{display:block}
 /* the name is pulled left by the side bearing of its first letters, so that its ink starts on the line of the
    button under it */
 .hero-copy h1{margin-left:-.04em}
-.lede{margin-top:calc(var(--u)*1.8);font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35))}
+/* each sentence of the intro in one line of the text column; in a narrow window the letters stop shrinking at 13px
+   and a sentence takes a second line */
+.lede{margin-top:calc(var(--u)*1.5);font-size:max(13px,min(calc(var(--fs)*1.06),calc(min(50vw,860px)/35)))}
 /* Russian sentences run longer: on wide screens the intro line is a little smaller, so that it still fits one line */
-@media not all and (max-width:860px){html[lang="ru"] .lede{font-size:min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38))}}
-.hero-copy .btn{margin-top:calc(var(--u)*2.2)}
+@media not all and (max-width:860px){html[lang="ru"] .lede{font-size:max(13px,min(calc(var(--fs)*1.06),calc(min(50vw,860px)/38)))}
+  /* a sentence that has taken a second line is not spread to the width of the column */
+  .lede.j{text-align:start}}
+.hero-copy .btn{margin-top:calc(var(--u)*1.9)}
 /* the club's last match at the top, under the menu, on the text's left edge, framed like the Menu button and as
-   see-through as it: the date over the two clubs, each with its crest and goals; the club in the accent colour, the goals of the side that lost dimmed. The card belongs to the
-   first page, not to the text, so the text stays where it was without it (the photo and its shade are put behind
-   the text so that the text needs no position of its own) */
+   see-through as it: the date beside the two clubs (over them on phones), each with its crest and goals; the club in
+   the accent colour, the goals of the side that lost dimmed. The card belongs to the first page, not to the text, so
+   the text stays where it was without it (the photo and its shade are put behind the text so that the text needs no
+   position of its own) */
 .hero-pic,.hero-shade{z-index:-1}
-.last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:4px 16px 4px 12px;border:1px solid var(--edge);border-radius:8px}
-.last .xs{grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:1px solid var(--line);line-height:1.35}
+.last{position:absolute;top:var(--hh);left:var(--gut);width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:14px;padding:4px 16px 4px 12px;border:1px solid var(--edge);border-radius:var(--r)}
+.last .xs{grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:var(--hair) solid var(--line);line-height:1.35}
 .last .side{grid-column:2;display:flex;align-items:center;gap:8px;padding-block:2px;line-height:1.25;font-weight:600;font-size:var(--fs-s)}
-.last .side+.side{border-top:1px solid var(--line)}
+.last .side+.side{border-top:var(--hair) solid var(--line)}
 .last img,.last .nocrest{flex:none;width:20px;height:20px;object-fit:contain}
 .last .t{flex:1;padding-right:16px;white-space:nowrap}
 /* the goals in digits of equal width, so that the two stand exactly one above the other */
@@ -176,8 +207,8 @@ h1 span{display:block}
 .last{visibility:hidden}
 .card-ready .last{visibility:visible}
 @media (scripting:none){.last{visibility:visible}}
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
-.facts>div{padding:calc(var(--u)*1.5) calc(var(--u)*1.2) calc(var(--u)*1.7) calc(var(--u)*2.2);border-left:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:var(--hair) solid var(--line)}
+.facts>div{padding:calc(var(--u)*1.5) calc(var(--u)*1.2) calc(var(--u)*1.7) calc(var(--u)*2.2);border-left:var(--hair) solid var(--line)}
 .facts>div:first-child{padding-left:var(--gut);border-left:0}
 .facts>div:last-child{padding-right:var(--gut)}
 .facts .v{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:var(--val);line-height:1;margin-block:calc(var(--u)*.35) calc(var(--u)*.3)}
@@ -190,7 +221,7 @@ h1 span{display:block}
 .split>.body{flex:1;min-width:0}
 .lead p{margin-top:calc(var(--u)*1.6);max-width:26em}
 /* the link to the full record, framed like the Menu button */
-.more{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(var(--u)*1.8);padding:0 16px;border:1px solid var(--edge);border-radius:8px;font-weight:500;transition:color .16s,border-color .16s}
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(var(--u)*1.8);padding:0 16px;border:1px solid var(--edge);border-radius:var(--r);font-weight:500;transition:color .16s,border-color .16s}
 .more:hover{color:var(--accent);border-color:var(--accent)}
 /* The years stand in one column for the whole list, which every row borrows (subgrid). The column is --yc wide,
    and wider where the longest year needs more: on a low screen (a phone held sideways) the letters stop
@@ -200,17 +231,18 @@ h1 span{display:block}
 .tl>li{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:var(--yc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:calc(var(--u)*.78) 0 calc(var(--u)*.78) var(--yp)}
 .tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
 .tl>li.now::before{background:var(--accent);border-color:var(--accent)}
-/* the years as written in src/content/site.js, not in capitals ("Now") */
-.tl .yr{font-family:var(--display);font-weight:700;font-size:calc(var(--yr)*var(--now,1));line-height:1;white-space:nowrap}
+/* the years as written in src/content/site.js: the styles do not turn them into capitals ("Now"). --squeeze (0 to 1)
+   is raised by the script, step by step, only on a page that would not fit the screen */
+.tl .yr{font-family:var(--display);font-weight:700;font-size:calc(var(--yr)*var(--now,1)*(1 - .12*var(--squeeze,0)));line-height:1;white-space:nowrap}
 /* the present post stands out: year and club in the accent colour, a step larger than the earlier ones */
 .tl .now{--now:1.14}
 .tl .now .yr,.tl .now .club{color:var(--accent)}
-.tl .club{font-weight:600;font-size:calc(var(--club)*var(--now,1));line-height:1.3}
+.tl .club{font-weight:600;font-size:calc(var(--club)*var(--now,1)*(1 - .08*var(--squeeze,0))*var(--fit,1));line-height:1.3}
 /* wide screens: the timeline is the centre of the site and is set large */
 @media not all and (max-width:860px){
   .tl{--yr:clamp(28px,calc(var(--u)*3.5),68px);--club:clamp(19px,calc(var(--u)*1.95),34px);--yc:calc(var(--u)*15.6)}
-  .tl>li{padding-block:calc(var(--u)*.6)}
-  .tl .m{font-size:clamp(15px,calc(var(--u)*1.26),21px)}
+  .tl>li{padding-block:calc(var(--u)*.6*(1 - .7*var(--squeeze,0)))}
+  .tl .m{font-size:calc(clamp(calc(15px + var(--low)),calc(var(--u)*1.32),21.5px)*(1 - .08*var(--squeeze,0)))}
 }
 .roles{list-style:none;padding:0}
 .roles li{display:inline-block}
@@ -231,7 +263,7 @@ h1 span{display:block}
 .shot img,.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),rgba(var(--shade),0) 30%,rgba(var(--shade),.2) 46%,rgba(var(--shade),.5) 64%,rgba(var(--shade),.76) 82%,rgba(var(--shade),.9) 100%)}
 /* The portrait keeps its studio backdrop: no frame, only slightly rounded corners. */
-.portrait{position:relative;overflow:hidden;border-radius:6px}
+.portrait{position:relative;overflow:hidden;border-radius:var(--r)}
 .portrait img{object-position:50% 22%}
 
 /* 3 honours, with two photos; the lines of a penalty area lie behind everything.
@@ -265,14 +297,17 @@ h1 span{display:block}
 .award .m{margin-top:calc(var(--u)*1.2);font-size:calc(var(--fs)*1.04);font-size:max(14.5px,min(calc(var(--fs)*1.04),4.3cqi))}
 
 /* 4 playing career */
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin-top:calc(var(--u)*2.4)}
-.stats>div{padding:calc(var(--u)*2.4) calc(var(--u)*2.4) calc(var(--u)*2.5);border-left:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:var(--hair) solid var(--line);margin-top:calc(var(--u)*2.4)}
+.stats>div{padding:calc(var(--u)*2.4) calc(var(--u)*2.4) calc(var(--u)*2.5);border-left:var(--hair) solid var(--line)}
 .stats>div:first-child{padding-left:0;border-left:0}
-.stats .n{font-size:var(--num);line-height:.8;color:var(--accent)}
+.stats .n{font-size:calc(var(--num)*(1 - .16*var(--squeeze,0)));line-height:.8;color:var(--accent)}
 .stats .l{font-weight:600;font-size:var(--club);margin-top:calc(var(--u)*1.4)}
 .clubs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.8) calc(var(--u)*4.2);margin-top:calc(var(--u)*3.2)}
 .clubs>div{max-width:100%}
 .clubs dt{color:var(--dusk);font-size:var(--fs-xs)}
+/* the countries over the clubs are labels too, on wide screens; on a phone the column of a long name (North
+   Macedonia) is too narrow for capitals */
+@media not all and (max-width:860px){.clubs dt{font-size:var(--lb);font-weight:500;text-transform:uppercase;letter-spacing:.12em}html[lang="ru"] .clubs dt{letter-spacing:.09em}}
 /* Club names with a small, quiet rounded diamond between them. Every name carries its diamond in front; the list is
    pulled left by the width of one diamond and clipped by its box, so a diamond never opens a line. */
 .clubs dd{overflow:hidden}
@@ -285,8 +320,26 @@ h1 span{display:block}
 @media not all and (max-width:860px){
   #path .split{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:stretch;align-content:center;column-gap:calc(var(--u)*4.4)}
 }
-.story p{max-width:42em;margin-top:calc(var(--u)*1.2)}
+.story p{max-width:calc(var(--fs)*42);margin-top:calc(var(--u)*1.2)}
 .story h2+figure+p{margin-top:calc(var(--u)*1.8)}
+/* Wide screens, a short window. The text of a page is centred between the header and the foot of the screen, but
+   stays at least 10px clear of the header and of the up arrow at the foot (14px under it, 42px high): the free space
+   of the page is shared by two spacers, neither ever less than that. A page with no free space left does
+   not fit: it is squeezed, as on phones (the rows closer, the type a little smaller), and if that is not enough the
+   pages become a plain column (src/scripts/site.js). The honours stand between two photos and never come near. */
+@media not all and (max-width:860px){
+  @media not all and (max-height:540px){
+    .page:not(#top,#honours,.contact)::before,.page:not(#top,#honours,.contact)::after{content:"";flex:1 1 0;min-height:10px}
+    .page:not(#top,#honours,.contact)::after{min-height:max(0px,calc(66px - var(--u)*3.2))}
+    .page:not(#top,#honours,.contact) .in{flex:0 0 auto}
+  }
+  .stats{margin-top:calc(var(--u)*2.4*(1 - .5*var(--squeeze,0)))}
+  .stats>div{padding-block:calc(var(--u)*2.4*(1 - .5*var(--squeeze,0))) calc(var(--u)*2.5*(1 - .5*var(--squeeze,0)))}
+  .clubs{margin-top:calc(var(--u)*3.2*(1 - .5*var(--squeeze,0)))}
+  .story>h2{font-size:calc(var(--h2)*(1 - .2*var(--squeeze,0)))}
+  .story p{font-size:calc(var(--fs)*(1 - .14*var(--squeeze,0)));line-height:calc(1.5 - .12*var(--squeeze,0));margin-top:calc(var(--u)*1.2*(1 - .5*var(--squeeze,0)))}
+  .story h2+figure+p{margin-top:calc(var(--u)*1.8*(1 - .5*var(--squeeze,0)))}
+}
 .thumb{display:none}
 .nbw{white-space:nowrap}
 
@@ -307,16 +360,16 @@ h1 span{display:block}
 .social a:hover{color:var(--accent)}
 .social svg{display:block;width:auto;height:var(--mark);fill:currentColor}
 .social .wide svg{height:calc(var(--mark)*1.3)}
-.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:8px;color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
+.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:var(--r);color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
 .plate:hover{color:var(--accent);border-color:var(--accent)}
-.contact .foot{z-index:1}
 /* the form (shown only with a mail service connected): name and e-mail share a row and the button is the one filled
    element; a note under it reports the sending */
 form{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);margin-top:calc(var(--u)*1.8)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
-label{display:flex;flex-direction:column;gap:5px;font-size:var(--fs-s)}
-input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:8px;background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs)}
+label{display:flex;flex-direction:column;gap:7px;color:var(--dusk)}
+input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:var(--r);background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs);font-weight:400;text-transform:none;letter-spacing:normal;color:var(--chalk)}
 input:focus-visible,textarea:focus-visible{outline-offset:0;border-color:var(--accent)}
+input,textarea{caret-color:var(--accent)}
 textarea{padding-block:10px;height:clamp(76px,calc(var(--u)*8),170px);resize:none}
 form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
 #form-note{color:var(--accent)}
@@ -363,6 +416,11 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   html.paged .page{bottom:auto;min-height:100%;transform:translate3d(0,100dvh,0)}
   html.paged .page.is-current{transform:translate3d(0,calc(var(--y,0px)*-1),0)}
   html.paged .page.is-before{transform:translate3d(0,-100%,0);translate:none;opacity:1}
+  /* a page that the last squeeze step still leaves taller than the screen is drawn smaller as a whole: --zoom, set by
+     the script on that page alone. What is in the page is drawn smaller, not the page, which still fills the screen;
+     the height kept for the header, the gutters and the room for the up arrow stay as they are. */
+  .page{--hh-full:var(--hh);--gut-full:var(--gut)}
+  .page>*{zoom:var(--zoom,1);--hh:calc(var(--hh-full)/var(--zoom,1));--gut:calc(var(--gut-full)/var(--zoom,1))}
   .top::before{opacity:1}
   .links,.dots,.lg{display:none}
   .sm{display:inline}
@@ -425,31 +483,28 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .hero-copy h1{font-size:calc(var(--h1)*var(--fit,1));line-height:calc(var(--h1)*.86);white-space:nowrap}
   .lede{--lf:calc(var(--fs)*1.06*(1 - .12*var(--squeeze,0)));margin-top:calc(12px - 4px*var(--squeeze,0));font-size:calc(var(--lf)*var(--fit,1));line-height:calc(var(--lf)*1.5);height:calc(var(--lf)*3)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .facts>div,.facts>div:first-child,.facts>div:last-child{padding:calc(10px - 4px*var(--squeeze,0)) 12px calc(11px - 4px*var(--squeeze,0)) var(--gut);border-left:0;border-top:1px solid var(--line)}
+  .facts>div,.facts>div:first-child,.facts>div:last-child{padding:calc(10px - 4px*var(--squeeze,0)) 12px calc(11px - 4px*var(--squeeze,0)) var(--gut);border-left:0;border-top:var(--hair) solid var(--line)}
   .facts>div:nth-child(-n+2){border-top:0}
-  .facts>div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
+  .facts>div:nth-child(even){border-left:var(--hair) solid var(--line);padding-left:16px}
   .facts p,.facts .v{white-space:nowrap}
-  .facts .xs{font-size:calc(var(--fs-xs)*var(--fit,1));line-height:calc(var(--fs-xs)*1.5)}
+  .facts .xs{font-size:calc(var(--lb)*var(--fit,1));line-height:calc(var(--fs-xs)*1.5)}
   .facts .v{font-size:calc(var(--val)*var(--fit,1));line-height:var(--val)}
   .facts .s{font-size:calc(var(--fs-s)*var(--fit,1));line-height:calc(var(--fs-s)*1.5)}
   .split{flex-direction:column;align-items:stretch;justify-content:center;gap:16px}
-  .split>.lead{flex:0 0 auto}
-  .split>.body{flex:0 0 auto}
+  .split>.lead,.split>.body{flex:0 0 auto}
   .lead .intro{display:none}
   .more{margin-top:8px}
-  /* --squeeze (0 to 1) is raised by the script, step by step, only on a page that would not fit the screen */
   .tl{--yc:calc(var(--m)*29.5);--yp:18px;column-gap:10px}
   .tl>li{padding-block:calc(7px - 5px*var(--squeeze,0))}
-  .tl .yr{font-size:calc(var(--yr)*var(--now,1)*(1 - .12*var(--squeeze,0)))}
-  .tl .club{font-size:calc(var(--club)*var(--now,1)*(1 - .08*var(--squeeze,0)))}
   .tl .m.s{font-size:calc(var(--fs-s)*(1 - .08*var(--squeeze,0)))}
   html[lang="ru"] #career h2,html[lang="cnr"] #career h2{font-size:calc(var(--h2)*.84)}
   .roles li{display:block}
   .roles li:not(:last-child){margin-right:0}
   .roles li:not(:last-child)::after{content:none}
   .roles li::first-letter{text-transform:uppercase}
-  /* honours: photo, text, photo. The page is at least one screen; the two photos share whatever height the text
-     leaves, and never less than a quarter of the screen each. Each photo runs the full width of the screen. */
+  /* honours: photo, text, photo. The page is exactly one screen (#honours above); the two photos share whatever
+     height the text leaves, and never less than a quarter of the screen each. Each photo runs the full width of the
+     screen. */
   .box{left:-20%;width:190%}
   .hon{grid-template-rows:minmax(27vh,1.2fr) auto minmax(24vh,1fr);grid-template-areas:"pa" "t" "pb";justify-items:stretch;row-gap:4px;align-content:stretch;align-items:stretch;padding-bottom:0}
   .hon-text{grid-area:t}
@@ -466,20 +521,22 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
      wide, and wider where the longest number needs more (a phone held sideways), so that a number never runs
      into the words beside it */
   .stats{--nc:calc(var(--m)*26.5);grid-template-columns:minmax(max-content,var(--nc)) minmax(0,1fr);column-gap:12px;margin-top:14px}
-  .stats>div,.stats>div:first-child{grid-column:1 / -1;display:grid;grid-template-columns:var(--nc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;row-gap:calc(8px - 4px*var(--squeeze,0));align-items:center;padding:calc(13px - 7px*var(--squeeze,0)) 0;border-left:0;border-top:1px solid var(--line)}
+  .stats>div,.stats>div:first-child{grid-column:1 / -1;display:grid;grid-template-columns:var(--nc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;row-gap:calc(8px - 4px*var(--squeeze,0));align-items:center;padding:calc(13px - 7px*var(--squeeze,0)) 0;border-left:0;border-top:var(--hair) solid var(--line)}
   .stats>div:first-child{border-top:0}
   .stats .l{margin-top:0;line-height:1.25}
   .stats .m{grid-column:1 / -1}
   .clubs{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:calc(9px - 4px*var(--squeeze,0)) 16px;margin-top:calc(16px - 6px*var(--squeeze,0))}
-  .stats .n{font-size:calc(var(--num)*(1 - .16*var(--squeeze,0)))}
   .clubs>div:first-child,.clubs>div:last-child{grid-column:1 / -1}
+  /* a country, a club, a word of the heading or the plate wider than its place on the narrowest phones: smaller
+     letters (--fit, set by the script), the rows where they were */
+  .clubs dt{font-size:calc(var(--fs-xs)*var(--fit,1));line-height:calc(var(--fs-xs)*1.5)}
   .clubs dd{font-size:var(--fs-s)}
   .names{--sep:1.15em}
   /* career path: portrait and heading side by side, the nickname line under the heading, then the text.
      The text is long: squeezed, the type, the portrait and the heading shrink until the page fits the screen. */
   .story{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:end;gap:calc(8px - 3px*var(--squeeze,0)) 16px}
   .thumb{display:block;grid-column:1;grid-row:1 / span 2;width:calc(var(--m)*(38 - 13*var(--squeeze,0)));height:calc(var(--m)*(46 - 16*var(--squeeze,0)))}
-  .story>h2{grid-column:2;grid-row:1;font-size:calc(var(--h2)*(1 - .22*var(--squeeze,0)))}
+  .story>h2{grid-column:2;grid-row:1;font-size:calc(var(--h2)*(1 - .22*var(--squeeze,0))*var(--fit,1))}
   .story>.m{grid-column:2;grid-row:2;font-size:calc(var(--fs-s)*(1 - .2*var(--squeeze,0)))}
   .story>p:not(.m){grid-column:1 / -1;font-size:calc(var(--fs)*(1 - .3*var(--squeeze,0)));line-height:calc(1.5 - .1*var(--squeeze,0))}
   .story p{margin-top:0;max-width:none}
@@ -487,8 +544,8 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .nbw{white-space:normal}
   form{margin-top:12px;gap:9px}
   form .btn{align-self:stretch;margin-top:2px}
-  /* contact: the photo stands above the text, never lower than three tenths of the screen, and takes whatever
-     more the text leaves; the text and buttons stand below it on the plain colour */
+  /* contact: the photo stands above the text, never lower than three tenths of the screen (squeezed: down to about
+     a fifth), and takes whatever more the text leaves; the text and buttons stand below it on the plain colour */
   .end-pic{position:relative;top:auto;right:auto;flex:1 1 auto;min-height:calc(30vh - 12vh*var(--squeeze,0));width:auto;height:auto;--l:0%;--t:26%;--b:36%;--cx:48%;--cy:46%;--rx:80%;--ry:74%}
   .end-pic img{object-position:50% 0}
   .contact .in{flex:0 0 auto;padding-top:2px;padding-bottom:16px}
@@ -496,6 +553,9 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .end-copy{width:100%}
   .end h2{font-size:min(var(--h-end),calc((100vw - 40px)/4.45));margin-top:8px}
   .reach{margin-top:14px}
+  .social{flex:none}
+  .plate,.plate span{min-width:0}
+  .plate span{font-size:calc(var(--fs-xs)*var(--fit,1))}
   .foot{position:relative;inset:auto;padding:0 var(--gut) 14px}
   .has-form .end h2{font-size:min(var(--h2),calc((100vw - 40px)/4.45))}
   .pair{gap:10px}
@@ -513,7 +573,7 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
     .page{height:auto;min-height:100%}
     /* every page but the first ends above the up arrow at the foot of the screen (14px under it, 42px high, a 10px gap);
        a page that no longer fits is squeezed as any other (src/scripts/site.js) */
-    .page:not(#top):not(.contact) .in,.contact .foot{padding-bottom:calc(66*var(--z) + env(safe-area-inset-bottom,0px))}
+    .page:not(#top):not(.contact) .in,.contact .foot{padding-bottom:calc((66*var(--z) + env(safe-area-inset-bottom,0px))/var(--zoom,1))}
     .menu-btn{transition:border-radius .2s,border-color .2s}
     .top::before{transition:bottom .2s}
     /* a little air between the button and the date; with the dividing line gone (the frame joined) one more pixel, so that
@@ -521,10 +581,8 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
     .last{top:calc((var(--hh) + 44*var(--z))/2);padding-top:calc(6*var(--z))}
     html:not(.held) body:not(.menu-open) .last{border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:calc(6*var(--z) + 1px)}
     html:not(.away):not(.held):not(.card-off) body:not(.menu-open) .menu-btn{border-bottom-left-radius:0;border-bottom-right-radius:0}
-    html:not(.away):not(.held):not(.card-off) .top::before{bottom:calc((var(--hh) - 44*var(--z))/2)}
+    html:not(.away):not(.held):not(.card-off) .top.home::before{bottom:calc((var(--hh) - 44*var(--z))/2)}
     /* the card's label is left out (on a low screen, where the card has its own line, the card keeps it as its name) */
     .last .lb{display:none}
   }
 }
-
-
