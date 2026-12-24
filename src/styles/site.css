@@ -618,6 +618,11 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
     .stats .n{grid-row:1 / span 2}
     .stats .l{align-self:end}
     .stats .m{grid-column:2;align-self:start}
+    /* honours: the lower photo is a wide band here, so it is placed by the two men in it, not by a share of what the
+       band leaves out: their heads (a fifth of the way down the photo, which is as wide as the screen) stand just
+       under the text, and the photo's upper edge fades over a shorter way */
+    .hon .pb{--t:16%}
+    .hon .pb img{object-position:50% calc(3.6vh - 13.2vw)}
     .story{column-gap:calc(20*var(--k))}
     .thumb{width:calc(var(--m)*(44 - 15*var(--squeeze,0)));height:calc(var(--m)*(53 - 18*var(--squeeze,0)))}
   }
