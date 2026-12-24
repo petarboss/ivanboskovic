@@ -1,16 +1,16 @@
-/* Ivan Bošković site — styles. Fonts are served from the site itself (public/fonts): variable fonts, one file per
-   script holding every weight. */
+/* Ivan Bošković site — styles. Fonts are served from the site itself (public/fonts). The display font is variable
+   (one file per script holds every weight); the text font, PT Sans, has a regular and a bold file, each holding both
+   Latin and Cyrillic: weight 500 is drawn with the regular, 600 with the bold. */
 @font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:1 1000;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:1 1000;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Sofia Sans Extra Condensed';font-style:normal;font-weight:1 1000;font-display:swap;src:url('/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/golos-text-cyrillic-wght-normal.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/golos-text-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/golos-text-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/pt-sans-regular.woff2') format('woff2')}
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/pt-sans-bold.woff2') format('woff2')}
 :root{
   /* layout: full-screen pages shown one at a time; every size derives from --u, the smaller of screen width and height */
-  --night:#0C1731; --panel:#14254A; --chalk:#F7F9FC; --dusk:#AAB8D6; --line:rgba(247,249,252,.16); --edge:rgba(247,249,252,.4); --accent:#FFB822;
+  --night:#141A26; --panel:#1B2333; --chalk:#F1F3F6; --dusk:#9AA5BC; --line:rgba(241,243,246,.16); --edge:rgba(241,243,246,.4); --accent:#F0B443;
   --display:'Sofia Sans Extra Condensed','HelveticaNeue-CondensedBold','Arial Narrow','Roboto Condensed',Impact,sans-serif;
-  --body:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'PT Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --u:min(1vw,1.6vh);
   /* the corners of every frame, and the dividing lines: a hairline on dense screens */
   --r:4px; --hair:1px;
@@ -33,7 +33,7 @@
   --spring:linear(0,.055,.175,.312,.445,.562,.660,.740,.803,.852,.890,.919,.940,.956,.968,.977,.983,.988,.991,.994,1);
   color-scheme:dark;
 }
-@media (min-resolution:2dppx){:root{--hair:.5px;--line:rgba(247,249,252,.26)}}
+@media (min-resolution:2dppx){:root{--hair:.5px;--line:rgba(241,243,246,.26)}}
 *{box-sizing:border-box}
 /* marked text in the colours of the site */
 ::selection{background:var(--accent);color:var(--night)}
@@ -112,7 +112,7 @@ html.held .pull{transition:none}
 .top{position:fixed;inset:0 0 auto 0;height:var(--hh);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:var(--gut)}
 /* where pages can pass under the header (the plain column, and phones, where a page taller than the screen is
    moved up), the header gets a shade of the page colour that thins out downwards */
-.top::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(12,23,49,.95) 0,rgba(12,23,49,.88) calc(100% - 24px),rgba(12,23,49,0) 100%)}
+.top::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(20,26,38,.95) 0,rgba(20,26,38,.88) calc(100% - 24px),rgba(20,26,38,0) 100%)}
 html.plain .top::before{opacity:1}
 /* the section links in capitals, in the tall face of the headings; just above the phone width they shrink a little,
    so that the longest row (Russian) still fits beside the languages */
@@ -137,7 +137,7 @@ html.plain .top::before{opacity:1}
 .dots a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--edge);transition:width .3s var(--ease),height .3s var(--ease),background-color .3s}
 .dots a[aria-current]::before{background:var(--accent);width:9px;height:9px}
 /* back to the first page: a quiet round button at the foot of the screen, shown on every page but the first */
-.home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:rgba(12,23,49,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
+.home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:rgba(20,26,38,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
 .away .home-btn{opacity:.75;visibility:visible}
 @media (hover:hover){.home-btn:hover{opacity:1;border-color:var(--accent);color:var(--accent)}.menu-btn:hover{border-color:var(--accent);color:var(--accent)}}
 /* a finger on the button turns it yellow at once */
@@ -155,11 +155,11 @@ html.plain .top::before{opacity:1}
    and top edges fade into the background. */
 .hero-pic{position:absolute;inset:0;overflow:hidden}
 .hero-img{position:absolute;right:0;bottom:0;height:min(97%,50vw);width:auto;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) 17%,#000 37%),linear-gradient(180deg,transparent 0,#000 13%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) 17%,#000 37%),linear-gradient(180deg,transparent 0,#000 13%);-webkit-mask-composite:source-in;mask-composite:intersect}
-.hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(12,23,49,.75) 0%,rgba(12,23,49,0) 24%)}
+.hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(20,26,38,.75) 0%,rgba(20,26,38,0) 24%)}
 .hero-copy{max-width:min(50vw,860px)}
 /* the role line: the post and the club in one row, an upright line between them */
 .role{display:flex;align-items:center;gap:.6em;font-weight:500;font-size:clamp(16px,calc(var(--u)*1.4),23px);white-space:nowrap}
-.role span+span{padding-left:.6em;border-left:1px solid rgba(247,249,252,.45)}
+.role span+span{padding-left:.6em;border-left:1px solid rgba(241,243,246,.45)}
 h1{font-size:var(--h1);line-height:.86;margin-top:calc(var(--u)*1.2)}
 h1 span{display:block}
 /* the name is pulled left by the side bearing of its first letters, so that its ink starts on the line of the
@@ -218,7 +218,7 @@ h1 span{display:block}
    and wider where the longest year needs more: on a low screen (a phone held sideways) the letters stop
    shrinking before the column does, and the year would run over the club beside it. --yp is the space between
    the line of the list and the years. Browsers without subgrid give every row its own column, --yc wide. */
-.tl{--yc:calc(var(--u)*11.5);--yp:calc(var(--u)*2.8);list-style:none;padding:0;border-left:2px solid rgba(247,249,252,.22);display:grid;grid-template-columns:minmax(max-content,calc(var(--yc) + var(--yp))) minmax(0,1fr);column-gap:calc(var(--u)*1.4)}
+.tl{--yc:calc(var(--u)*11.5);--yp:calc(var(--u)*2.8);list-style:none;padding:0;border-left:2px solid rgba(241,243,246,.22);display:grid;grid-template-columns:minmax(max-content,calc(var(--yc) + var(--yp))) minmax(0,1fr);column-gap:calc(var(--u)*1.4)}
 .tl>li{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:var(--yc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:calc(var(--u)*.78) 0 calc(var(--u)*.78) var(--yp)}
 .tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
 .tl>li.now::before{background:var(--accent);border-color:var(--accent)}
@@ -247,14 +247,11 @@ h1 span{display:block}
    - The shade (::after) is the page colour laid over a photo taken on the pitch. It is clear around the point
      --cx --cy, as far as --rx and --ry reach, and grows denser away from it.
    Text always stands on the plain page colour, never on a photo. */
-.shot{position:relative;overflow:hidden;pointer-events:none;--l:0%;--r:0%;--t:0%;--b:0%;--shade:12,23,49;--cx:50%;--cy:50%;--rx:60%;--ry:60%;
+.shot{position:relative;overflow:hidden;pointer-events:none;--l:0%;--r:0%;--t:0%;--b:0%;--shade:20,26,38;--cx:50%;--cy:50%;--rx:60%;--ry:60%;
   --mx:linear-gradient(90deg,transparent 0,rgba(0,0,0,.1) calc(var(--l)*.22),rgba(0,0,0,.45) calc(var(--l)*.52),rgba(0,0,0,.86) calc(var(--l)*.82),#000 var(--l),#000 calc(100% - var(--r)),rgba(0,0,0,.86) calc(100% - var(--r)*.82),rgba(0,0,0,.45) calc(100% - var(--r)*.52),rgba(0,0,0,.1) calc(100% - var(--r)*.22),transparent 100%);
   --my:linear-gradient(180deg,transparent 0,rgba(0,0,0,.1) calc(var(--t)*.22),rgba(0,0,0,.45) calc(var(--t)*.52),rgba(0,0,0,.86) calc(var(--t)*.82),#000 var(--t),#000 calc(100% - var(--b)),rgba(0,0,0,.86) calc(100% - var(--b)*.82),rgba(0,0,0,.45) calc(100% - var(--b)*.52),rgba(0,0,0,.1) calc(100% - var(--b)*.22),transparent 100%);
   -webkit-mask-image:var(--mx),var(--my);mask-image:var(--mx),var(--my);-webkit-mask-composite:source-in;mask-composite:intersect}
 .shot img,.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* the photos a little quieter in colour, so that grass and shirts do not outshine the accent */
-.shot img{filter:saturate(1.12) contrast(1.03)}
-.portrait img{filter:saturate(1.06)}
 .shot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),rgba(var(--shade),0) 30%,rgba(var(--shade),.2) 46%,rgba(var(--shade),.5) 64%,rgba(var(--shade),.76) 82%,rgba(var(--shade),.9) 100%)}
 /* The portrait keeps its studio backdrop: no frame, only slightly rounded corners. */
 .portrait{position:relative;overflow:hidden;border-radius:var(--r)}
@@ -263,7 +260,7 @@ h1 span{display:block}
 /* 3 honours, with two photos; the lines of a penalty area lie behind everything.
    Wide screens: a triptych. One photo runs off the left side of the screen and one off the right; the text
    stands between them. */
-.box{position:absolute;left:0;top:var(--hh);width:100%;height:calc(100% - var(--hh));pointer-events:none;color:rgba(247,249,252,.26)}
+.box{position:absolute;left:0;top:var(--hh);width:100%;height:calc(100% - var(--hh));pointer-events:none;color:rgba(241,243,246,.26)}
 .box svg{display:block;width:100%;height:100%;overflow:visible}
 .box svg *{vector-effect:non-scaling-stroke;stroke:currentColor;stroke-width:1.5px}
 .hon{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center}
@@ -361,7 +358,7 @@ h1 span{display:block}
 form{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);margin-top:calc(var(--u)*1.8)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
 label{display:flex;flex-direction:column;gap:7px;color:var(--dusk)}
-input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:var(--r);background:rgba(20,37,74,.82);border:1px solid var(--edge);font-size:var(--fs);font-weight:400;text-transform:none;letter-spacing:normal;color:var(--chalk)}
+input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:var(--r);background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs);font-weight:400;text-transform:none;letter-spacing:normal;color:var(--chalk)}
 input:focus-visible,textarea:focus-visible{outline-offset:0;border-color:var(--accent)}
 input,textarea{caret-color:var(--accent)}
 textarea{padding-block:10px;height:clamp(76px,calc(var(--u)*8),170px);resize:none}

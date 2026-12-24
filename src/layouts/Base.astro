@@ -18,8 +18,9 @@ const share = await getImage({ src: heroPhoto, width: 1200, height: 630, fit: 'c
 // fonts needed for the first screen of each language, fetched early. Russian needs the Latin files too: the digits,
 // the spaces and the punctuation are theirs, and so are the licences and the language switch
 const first = lang === 'ru' ? ['cyrillic', 'latin'] : ['latin', 'latin-ext'];
-// (variable fonts: one file per script holds every weight of the font)
-const preload = first.flatMap((set) => [`/fonts/sofia-sans-extra-condensed-${set}-wght-normal.woff2`, `/fonts/golos-text-${set}-wght-normal.woff2`]);
+// (the display font is variable: one file per script holds every weight; the text font has one file per weight, each
+// with both scripts)
+const preload = [...first.map((set) => `/fonts/sofia-sans-extra-condensed-${set}-wght-normal.woff2`), '/fonts/pt-sans-regular.woff2', '/fonts/pt-sans-bold.woff2'];
 ---
 
 <!doctype html>
@@ -34,7 +35,7 @@ const preload = first.flatMap((set) => [`/fonts/sofia-sans-extra-condensed-${set
 		{!noindex && <link rel="canonical" href={canonical} />}
 		{!noindex && languages.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(pathOf(l), shared.url).href} />)}
 		{!noindex && <link rel="alternate" hreflang="x-default" href={new URL(pathOf(languages[0]), shared.url).href} />}
-		<meta name="theme-color" content="#0C1731" />
+		<meta name="theme-color" content="#141A26" />
 		<meta name="color-scheme" content="dark" />
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
