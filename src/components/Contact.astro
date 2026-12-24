@@ -10,6 +10,7 @@
 // To change the photo, replace src/assets/img/contact.jpg (same name) and rebuild.
 import { Picture } from 'astro:assets';
 import { shared, privacyOf } from '../content/site.js';
+import { sizes } from '../lib/screens.js';
 import Role from './Role.astro';
 import photo from '../assets/img/contact.jpg';
 import transfermarkt from '../assets/icons/transfermarkt.svg?raw';
@@ -21,7 +22,7 @@ const formOn = Boolean(shared.contactEndpoint);
 
 <section class:list={['page', 'contact', { 'has-form': formOn }]} id="contact">
 	<figure class="shot end-pic">
-		<Picture src={photo} alt={c.photos.alt[2]} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920, photo.width]} sizes="(max-width: 860px) 100vw, 80vw" loading="eager" decoding="auto" />
+		<Picture src={photo} alt={c.photos.alt[2]} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920, photo.width]} sizes={sizes('100vw', '80vw')} loading="eager" decoding="auto" />
 	</figure>
 	<div class="in end">
 		<div class="end-copy">

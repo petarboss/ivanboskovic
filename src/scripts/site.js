@@ -5,7 +5,7 @@
 // - paged: one page is shown at a time. Wheel, trackpad, keys, the menu and the dots move one step at a
 //   time; under a finger the pages follow it and settle on a page when it is lifted.
 //   On wide screens the next page slides up over the current one, which sinks back a little and dims. On phones
-//   the pages move as one strip, the next page directly under the current one; a page taller than the phone
+//   (and on tablets held upright, which share the layout of phones: `phone` below) the pages move as one strip, the next page directly under the current one; a page taller than the phone
 //   screen is first squeezed and then drawn smaller as a whole (--squeeze and --zoom in the styles), each page by
 //   what it needs; only a page that would have to be drawn too small is left as designed, and what does not fit of
 //   it is reached by moving the page itself up (--y) before the next page comes.
@@ -18,7 +18,9 @@ const pages = [...document.querySelectorAll('.page')];
 const marks = [...document.querySelectorAll('[data-to]')];
 const langLinks = [...document.querySelectorAll('[data-lang]')];
 const card = document.querySelector('.last');
-const phone = matchMedia('(max-width:860px)');
+// the layout of phones: a narrow screen, or a tall one up to 1100px wide (a tablet held upright); the same boundary as
+// in the styles (src/styles/site.css) and for the photos (src/lib/screens.js)
+const phone = matchMedia('(max-width:860px),(max-width:1100px) and (orientation:portrait)');
 const low = matchMedia('(max-height:540px)');
 let current = 0;
 let paged = false;

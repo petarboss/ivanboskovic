@@ -5,14 +5,15 @@
 // To change the photos, replace the files in src/assets/img (same names) and rebuild.
 import { Picture } from 'astro:assets';
 import { t } from '../lib/typo.js';
+import { sizes } from '../lib/screens.js';
 import first from '../assets/img/honours-1.jpg';
 import second from '../assets/img/honours-2.jpg';
 const { c, lang } = Astro.props;
 const h = c.honours;
 const shots = [
 	// sizes: how wide the photo is drawn (it is cropped by its box, so it is drawn wider than the box)
-	{ src: first, area: 'pa', alt: c.photos.alt[0], sizes: '(max-width: 860px) 100vw, 76vw' },
-	{ src: second, area: 'pb', alt: c.photos.alt[1], sizes: '(max-width: 860px) 100vw, 82vw' },
+	{ src: first, area: 'pa', alt: c.photos.alt[0], sizes: sizes('100vw', '76vw') },
+	{ src: second, area: 'pb', alt: c.photos.alt[1], sizes: sizes('100vw', '82vw') },
 ];
 ---
 
