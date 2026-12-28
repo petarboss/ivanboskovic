@@ -46,7 +46,6 @@ export const content = {
 			sections: 'Sections',
 			pages: 'Pages',
 			language: 'Language',
-			theme: 'Light theme',
 		},
 		hero: {
 			role: ['Head coach', 'FC~Bunyodkor'],
@@ -192,7 +191,6 @@ export const content = {
 			sections: 'Разделы',
 			pages: 'Страницы',
 			language: 'Язык',
-			theme: 'Светлая тема',
 		},
 		hero: {
 			role: ['Главный тренер', 'ФК~«Бунёдкор»'],
@@ -341,7 +339,6 @@ export const content = {
 			sections: 'Sekcije',
 			pages: 'Stranice',
 			language: 'Jezik',
-			theme: 'Svijetla tema',
 		},
 		hero: {
 			role: ['Glavni trener', 'FK~Bunyodkor'],

@@ -3,8 +3,6 @@
 // the site's script as a file of its own, marked render-blocking in <head> (below): the page is put on the screen only
 // once the script has laid it out (one page at a time), never first in the plain column
 import siteScript from '../scripts/site.js?url';
-// the script of the dark and the light site, a plain script in <head>: it runs before anything is drawn (theme.js)
-import themeScript from '../scripts/theme.js?url';
 import '../styles/site.css';
 import { getImage } from 'astro:assets';
 import { shared, languages } from '../content/site.js';
@@ -36,10 +34,8 @@ const preload = first.flatMap((set) => [`/fonts/sofia-sans-extra-condensed-${set
 		{!noindex && <link rel="canonical" href={canonical} />}
 		{!noindex && languages.map((l) => <link rel="alternate" hreflang={l.code} href={new URL(pathOf(l), shared.url).href} />)}
 		{!noindex && <link rel="alternate" hreflang="x-default" href={new URL(pathOf(languages[0]), shared.url).href} />}
-		{/* the page colour of the dark site, shown first, and of the light one (--page in src/styles/site.css) */}
-		<meta name="theme-color" content="#141A26" data-light="#FFFFFF" />
+		<meta name="theme-color" content="#141A26" />
 		<meta name="color-scheme" content="dark" />
-		<script src={themeScript} is:inline></script>
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -1,13 +1,12 @@
 ---
 // Shown for any address that does not exist (cloudflare/not-found.js).
 import Base from '../layouts/Base.astro';
-import ThemeSwitch from '../components/ThemeSwitch.astro';
 import { content } from '../content/site.js';
 const c = content.en;
 ---
 
 <Base lang="en" title={`${c.notFound.title} | ${c.footer.copyright}`} description={c.notFound.text} noindex>
-	<header class="top"><a class="back" href="/">{c.notFound.back}</a><ThemeSwitch label={c.nav.theme} /></header>
+	<header class="top"><a class="back" href="/">{c.notFound.back}</a></header>
 	<main id="pages" tabindex="-1">
 		<section class="page doc" id="top">
 			<div class="in">

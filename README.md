@@ -25,7 +25,6 @@ Stare adrese GoDaddy sajta (`/about`, `/contact`, `/privacy-policy`) preusmjerav
 | `src/layouts/Base.astro` | zajednički okvir stranice (`<head>`, jezici, fontovi) |
 | `src/styles/site.css` | sav izgled |
 | `src/scripts/site.js` | ponašanje (listanje stranica, meni na telefonu, poravnanje teksta, uklapanje stranica u ekran, slanje forme); izgradnja je umanjuje (`astro.config.mjs`) |
-| `src/scripts/theme.js` | tamni i svijetli sajt: prekidač pored jezika i pamćenje izbora (v. „Tamni i svijetli sajt“); izgradnja je umanjuje |
 | `src/lib/typo.js` | obrada teksta: nazivi koji se ne lome, dijeljenje riječi na kraju reda |
 | `public/fonts/` | fontovi sa Fontsource-a, služe se sa samog sajta, licenca OFL 1.1: Sofia Sans Extra Condensed za naslove (promjenljiva verzija, jedan fajl po pismu nosi sve debljine) i Manrope za tekst (promjenljiva verzija, isto jedan fajl po pismu) |
 | `deploy/` | izgradnja (Dockerfile), mali nginx koji gotove fajlove služi samo za provjeru prije objave, skripta za provjeru |
@@ -63,8 +62,6 @@ Fotografije se mijenjaju tako što se u `src/assets/img/` stavi novi fajl **pod 
 Fotografije sa terena nemaju okvir: osoba ostaje osvijetljena, a sve oko nje prelazi u boju stranice. To rade dva sloja u `src/styles/site.css` (odjeljak „Photos“), a svaka fotografija ima svojih nekoliko brojeva (klase `.pa` i `.pb` na ekranu Honours, `.end-pic` na posljednjem ekranu): `object-position` određuje koji dio fotografije ostaje u kadru, `--cx` i `--cy` gdje pada svjetlo (tu treba da je osoba), `--rx` i `--ry` dokle svjetlo seže, a `--l`, `--r`, `--t` i `--b` koliko se široko gubi svaka ivica. Za nove fotografije te vrijednosti najčešće treba podesiti. Portret (`.portrait`) zadržava svoju pozadinu; nema okvir, samo blago zaobljene uglove.
 
 **Prvi ekran i lice.** Fotografija prvog ekrana je postavljena tako da nijedan tekst ne pada preko lica. Na računaru stoji uz desnu ivicu i nikad nije šira od tri četvrtine ekrana, pa lice počinje desno od kolone teksta. Na telefonu lice stoji desno od funkcije i prvog reda imena, od zaglavlja do pred dno prvog reda imena. Račun u stilovima (`.hero-img`) polazi od toga gdje je lice u kadru: od 46% do 74% širine, kosa na 11%, brada na 75% visine. Nova fotografija sa drugačijim kadrom traži da se ti brojevi u stilovima promijene.
-
-**Prvi ekran na svijetlom sajtu.** Zid iza Ivana je taman, pa bi na bijeloj stranici stajao kao tamno polje, a na telefonu bi pod njim ostao i tekst. Zato se na svijetlom sajtu ista fotografija prikazuje bez zida: preko nje ide maska sa njegovim obrisom, `src/assets/img/hero-mask.webp` (1600 px široka, crna i providna; neprovidno je ono što ostaje). Obris je izvučen iz same `hero.jpg`, pa **nova fotografija prvog ekrana traži i novi obris**, istog odnosa stranica kao fotografija. Tamni sajt masku ne učitava. Na telefonu tamna jakna na tamnom sajtu ide pod drugi red imena; na svijetlom su i slova tamna, pa fotografija ostaje cijela do brade, a jakna ispod nje blijedi u svijetao obris preko kojeg se drugi red imena čita.
 
 **Kako su sadašnje fotografije obrađene** (izvornici nijesu u projektu): sve su uvećane dva puta i izoštrene. Na `hero.jpg` je zid sa logotipima iza Ivana potamnjen i približen boji sajta, a on sam nije diran. Na `portrait.jpg` je crveni dres prebojen u plavo, a bijela pozadina zamijenjena tamnom. `contact.jpg` i `honours-1.jpg` su produženi preko ivice izvornog kadra (trava dolje, tama gore), da kadar ne završava uz samu osobu. Na `contact.jpg` su popravljeni kontrast i boje. `honours-1.jpg` nosi oznaku championat.asia u donjem desnom uglu; oznaka nije uklanjana. Na računaru se vidi, a na telefonu je kadar uži pa ostaje van njega.
 
@@ -199,16 +196,6 @@ Do 22.12.2026 sajt je služio server, kroz sopstveni Cloudflare tunel; tunel i k
 - Ako se kasnije doda nešto što se učitava sa drugog hosta, taj host mora da se dozvoli u CSP-u, inače će ga pregledač blokirati. To važi i za Cloudflare opcije koje ubacuju skripte u stranicu (Rocket Loader, automatski ubačen Web Analytics). Preporuka je da ostanu isključene za ovaj host.
 - `dev.ivanboskovic.com` dobija zaglavlje `X-Robots-Tag: noindex, nofollow`, pa ga pretraživači ne indeksiraju.
 - `npm audit` prijavljuje pet nalaza (tri umjerena, dva visoka) u paketima `css-what`, `css-select` i `domutils`, koji dolaze preko `svgo`, zavisnosti Astra; ispravka kroz noviji Astro još ne postoji. Svi se tiču sporog rada nad zlonamjerno složenim dokumentom. Ti paketi rade samo tokom izgradnje, nad fajlovima ovog projekta; u objavljenom sajtu ih nema.
-
-## Tamni i svijetli sajt
-
-Sajt je taman, a lijevo od jezika stoji prekidač (sunce dok je sajt taman, mjesec dok je svijetao) kojim posjetilac bira svijetli. Izbor se pamti u pregledaču posjetioca i važi na svim stranicama i jezicima i pri sljedećoj posjeti; ko ništa nije birao, uvijek dobija tamni. Podešavanje uređaja (tamni ili svijetli režim telefona) se ne gleda.
-
-- **Boje** su na jednom mjestu, na vrhu `src/styles/site.css`, i nose ime po ulozi: stranica (`--page`), druga podloga (`--panel`), tekst (`--ink`), tiši tekst (`--muted`), linije (`--line`), okviri (`--edge`), istaknuta boja (`--accent`), popunjeno dugme (`--fill`) i slova na njemu (`--on-fill`). Tamni sajt ih postavlja u `:root`, a svijetli samo mijenja vrijednosti u bloku `:root[data-theme="light"]`; ostatak stilova ne zna koji je sajt na ekranu. Raspored, veličine i efekti su zato isti u oba.
-- **Žuta.** Na bijeloj podlozi žuta tamnog sajta (`#F0B443`) je preblijeda za slova, pa je istaknuta boja svijetlog sajta njena tamnija, ćilibarna nijansa (`#D98000`). Popunjeno dugme ostaje žuto sa tamnim slovima u oba.
-- **Fotografije sa terena** su noćne. Na tamnom sajtu ih u stranicu uvodi gust veo boje stranice; isti toliko gust bijeli veo bi ih samo isprao, pa je na svijetlom rjeđi i počinje dalje od osobe (`--veil`), a fotografija zadržava svoje boje do ivice koja se gubi. Prvi ekran: v. „Izmjena fotografija“.
-- **Skripta** `src/scripts/theme.js` se učitava u `<head>` kao običan fajl koji pregledač izvrši prije nego što išta nacrta, pa posjetilac svijetlog sajta nikad prvo ne vidi tamni. Ona postavlja `data-theme` na `<html>`, boju trake pregledača (`theme-color`) i izgled polja forme (`color-scheme`). Pri promjeni se sve boje mijenjaju odjednom, bez prelaza.
-- Boja trake pregledača za oba sajta je u `src/layouts/Base.astro` (`theme-color` i `data-light`) i treba da prati `--page`.
 
 ## Napomene o izgledu
 
