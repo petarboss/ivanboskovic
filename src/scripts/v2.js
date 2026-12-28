@@ -27,8 +27,19 @@ try {
 	const section = kept && document.getElementById(kept.id);
 	if (section) {
 		root.classList.add('swap', 'still');
-		const box = section.getBoundingClientRect();
-		scrollTo({ top: scrollY + box.top + kept.into * box.height, behavior: 'instant' });
+		const stand = () => {
+			const box = section.getBoundingClientRect();
+			scrollTo({ top: scrollY + box.top + kept.into * box.height, behavior: 'instant' });
+			for (const block of document.querySelectorAll('.rv:not(.on)')) {
+				const at = block.getBoundingClientRect();
+				if (at.top < innerHeight && at.bottom > 0) block.classList.add('on');
+			}
+		};
+		stand();
+		// the fonts, once in, change the heights a little: the place is taken once more, unless the visitor has moved the page
+		let own = true;
+		for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => (own = false), { once: true, passive: true });
+		document.fonts.ready.then(() => own && stand());
 		requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('still')));
 	}
 } catch {}
@@ -63,7 +74,7 @@ const reveal = new IntersectionObserver(
 			reveal.unobserve(entry.target);
 		}
 	},
-	{ rootMargin: '0px 0px -7% 0px', threshold: 0.08 },
+	{ rootMargin: '0px 0px -3% 0px', threshold: 0.01 },
 );
 document.querySelectorAll('.rv').forEach((block) => reveal.observe(block));
 
