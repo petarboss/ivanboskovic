@@ -39,6 +39,10 @@ check "Montenegrin page is marked as such"    "1" "$(body /mne/ | grep -c '<html
 for p in / /ru/ /mne/; do
 	check "last match is on the first page ($p)"  "1" "$(body $p | grep -c '<div class="last"')"
 done
+# the switch between the dark and the light site: beside the languages, and alone on the page of a wrong address
+for p in / /ru/ /mne/ /privacy/ /ru/privacy/ /mne/privacy/ /no-such-page; do
+	check "switch to the light site is on the page ($p)" "1" "$(body $p | grep -c 'class="theme-btn"')"
+done
 # a match may be shown without crests (match/sync.mjs); a crest the page names must load
 crest=$(body / | grep -o 'src="/crests/[0-9]*\.png"' | head -n 1 | cut -d'"' -f2)
 [ -n "$crest" ] && check "a club crest of the last match loads" "200 image/png" "$(req "$crest" "$NAME" -o /dev/null -w '%{http_code} %{content_type}')"
@@ -57,11 +61,16 @@ check "  ... with the site's own page"        "1" "$(body /no-such-page | grep -
 
 # a file the page does not name is requested under a name that cannot exist, so its checks fail
 css=$(body / | grep -o '/_astro/[^"]*\.css' | head -n 1);   css=${css:-/page-names-no-stylesheet}
-js=$(body / | grep -o '/_astro/[^"]*\.js' | head -n 1);     js=${js:-/page-names-no-script}
+js=$(body / | grep -o '/_astro/site\.[^"]*\.js' | head -n 1); js=${js:-/page-names-no-script}
+theme=$(body / | grep -o '/_astro/theme\.[^"]*\.js' | head -n 1); theme=${theme:-/page-names-no-theme-script}
+# the outline that shows the first photo without its wall on the light site is named by the stylesheet
+mask=$(body "$css" | grep -o '/_astro/hero-mask[^)"'"'"' ]*' | head -n 1); mask=${mask:-/stylesheet-names-no-outline}
 avif=$(body / | grep -o '/_astro/[^" ]*\.avif' | head -n 1); avif=${avif:-/page-names-no-avif-photo}
 font=/fonts/manrope-latin-wght-normal.woff2
 check "stylesheet is served"                  "200" "$(code "$css")"
 check "script is served"                      "200" "$(code "$js")"
+check "script of the light site is served"    "200" "$(code "$theme")"
+check "outline of the first photo is served"  "image/webp" "$(header "$mask" Content-Type)"
 check "font is served"                        "200" "$(code $font)"
 check "photo in AVIF is served as an image"   "image/avif" "$(header "$avif" Content-Type)"
 check "font type"                             "font/woff2" "$(header $font Content-Type)"

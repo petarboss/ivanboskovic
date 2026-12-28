@@ -9,8 +9,16 @@
 @font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;size-adjust:98%}
 @font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:98%}
 :root{
+  /* The colours, each named by what it is for: the page and the alternate page (--panel), the text (--ink) and the
+     quieter text (--muted), the dividing lines (--line) and the frames (--edge), the accent as it reads on the page
+     (--accent), the filled button (--fill) and the letters on it (--on-fill), a form field (--field), a failed sending
+     (--failed) and the shadow under what floats (--shadow). --page-rgb and --ink-rgb are the page and the text once
+     more as three numbers, for the see-through shades made of them. These are the colours of the dark site, the one
+     shown first; the light site, chosen with the switch beside the languages, sets its own right below. */
+  --page-rgb:20,26,38; --ink-rgb:241,243,246;
+  --page:#141A26; --panel:#1B2333; --ink:#F1F3F6; --muted:#9AA5BC; --line:rgba(var(--ink-rgb),.16); --edge:rgba(var(--ink-rgb),.4);
+  --accent:#F0B443; --fill:#F0B443; --on-fill:#141A26; --field:rgba(27,35,51,.82); --failed:#FF9B8A; --shadow:rgba(0,0,0,.45);
   /* layout: full-screen pages shown one at a time; every size derives from --u, the smaller of screen width and height */
-  --night:#141A26; --panel:#1B2333; --chalk:#F1F3F6; --dusk:#9AA5BC; --line:rgba(241,243,246,.16); --edge:rgba(241,243,246,.4); --accent:#F0B443;
   --display:'Sofia Sans Extra Condensed','HelveticaNeue-CondensedBold','Arial Narrow','Roboto Condensed',Impact,sans-serif;
   --body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
   --u:min(1vw,1.6vh);
@@ -39,15 +47,24 @@
   --spring:linear(0,.055,.175,.312,.445,.562,.660,.740,.803,.852,.890,.919,.940,.956,.968,.977,.983,.988,.991,.994,1);
   color-scheme:dark;
 }
-@media (min-resolution:2dppx){:root{--hair:.5px;--line:rgba(241,243,246,.26)}}
+/* The light site: the same pages in the colours of a white page (src/scripts/theme.js sets data-theme). The text takes
+   the colour the dark page has, and the page the white of its text; on white the yellow of the dark site is too pale
+   to be read as letters, so there the accent is its deeper amber, and the yellow stays where it is a filled button. */
+:root[data-theme="light"]{
+  --page-rgb:255,255,255; --ink-rgb:20,26,38;
+  --page:#FFFFFF; --panel:#F2F5FA; --ink:#141A26; --muted:#56617A;
+  --accent:#D98000; --field:rgba(242,245,250,.82); --failed:#C8321E; --shadow:rgba(20,26,38,.2);
+  color-scheme:light;
+}
+@media (min-resolution:2dppx){:root{--hair:.5px;--line:rgba(var(--ink-rgb),.26)}}
 *{box-sizing:border-box}
 /* marked text in the colours of the site */
-::selection{background:var(--accent);color:var(--night)}
+::selection{background:var(--fill);color:var(--on-fill)}
 html,body{height:100%;height:100dvh;margin:0;overscroll-behavior:none auto}
 /* no blue or grey box of the browser's own around a link or button under a finger; the controls show a tap themselves.
    A phone held sideways does not enlarge some of the text on its own (Safari): every size is the one set here */
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{background:var(--night);color:var(--chalk);font-family:var(--body);font-size:var(--fs);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--page);color:var(--ink);font-family:var(--body);font-size:var(--fs);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 picture{display:contents}
 source{display:none}
@@ -57,7 +74,7 @@ button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 a:focus-visible{border-radius:var(--r)}
 .d{font-family:var(--display);text-transform:uppercase;line-height:.9;font-weight:800}
-.m{color:var(--dusk)}
+.m{color:var(--muted)}
 /* text blocks (.tx): set justified by the script once they run to three lines or more; names (.nb) never split across lines.
    Words break only at the soft hyphens the build puts in (src/lib/typo.js), the same in every browser. */
 .tx{hyphens:manual;-webkit-hyphens:manual;text-wrap:pretty}
@@ -92,7 +109,7 @@ html{--dur:900ms;--ease:cubic-bezier(.22,.9,.24,1)}
 html.paged #pages{overflow:hidden;scroll-snap-type:none}
 html.paged .page{position:absolute;inset:0;height:auto;min-height:0;transform:translate3d(0,100%,0);
   transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease),translate 0s linear var(--dur)}
-html.paged .page:not(.panel){background:var(--night)}
+html.paged .page:not(.panel){background:var(--page)}
 html.paged .page.is-current{transform:none;translate:none;opacity:1;transition-delay:0s}
 html.paged .page.is-before{transform:translate3d(0,-18%,0);translate:0 -82%;opacity:.3}
 html.held .page{transition:none}
@@ -108,7 +125,7 @@ html.plain .page{height:auto;min-height:100%;min-height:100svh}
 /* Pull to reload (touch): a ring comes down from the top edge with the finger and turns as it comes; --pull
    goes from 0 to 1 and is set by the script. The ring is drawn in full once the finger has gone far enough to
    reload, and it spins while the page reloads. Let go earlier, it slides back up. */
-.pull{position:fixed;left:50%;top:0;z-index:40;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.45);pointer-events:none;
+.pull{position:fixed;left:50%;top:0;z-index:40;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--panel);box-shadow:0 2px 12px var(--shadow);pointer-events:none;
   opacity:calc(var(--pull,0)*3);transform:translate3d(0,calc(var(--pull,0)*(var(--hh) + 68px) - 60px),0);transition:transform .3s var(--ease),opacity .3s var(--ease)}
 html.held .pull{transition:none}
 .pull::before{content:"";position:absolute;inset:10px;border-radius:50%;border:2.5px solid var(--accent);border-top-color:transparent;opacity:.5;transform:rotate(calc(var(--pull,0)*270deg))}
@@ -120,11 +137,11 @@ html.held .pull{transition:none}
 .top{position:fixed;inset:0 0 auto 0;height:var(--hh);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:var(--gut)}
 /* where pages can pass under the header (the plain column, and phones, where a page taller than the screen is
    moved up), the header gets a shade of the page colour that thins out downwards */
-.top::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(20,26,38,.95) 0,rgba(20,26,38,.88) calc(100% - 24px),rgba(20,26,38,0) 100%)}
+.top::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(var(--page-rgb),.95) 0,rgba(var(--page-rgb),.88) calc(100% - 24px),rgba(var(--page-rgb),0) 100%)}
 html.plain .top::before{opacity:1}
 /* the section links in capitals, in the tall face of the headings; in the narrowest wide windows they shrink a little,
-   so that the longest row (Russian) still fits beside the languages */
-.links{display:flex;gap:clamp(16px,calc(var(--u)*2.3),40px);font-family:var(--display);font-size:clamp(min(19px,1.9vw),calc(var(--u)*1.6),25px);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+   so that the longest row (Russian) still fits beside the switch and the languages */
+.links{display:flex;gap:clamp(16px,calc(var(--u)*2.3),40px);font-family:var(--display);font-size:clamp(min(19px,calc(2.65vw - 8.2px)),calc(var(--u)*1.6),25px);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .links a{padding-block:10px;white-space:nowrap;transition:color .16s}
 .links a[aria-current]{color:var(--accent)}
 /* yellow under a mouse only: on a tablet a tapped link would stay yellow beside the link of the page on screen */
@@ -135,9 +152,20 @@ html.plain .top::before{opacity:1}
 .lang a{display:flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;border-radius:calc(var(--r) - 2px);transition:color .16s}
 /* yellow under a mouse only: a finger on a phone would leave the tapped language yellow while the page changes */
 @media (hover:hover){.lang a:not([aria-current]):hover{color:var(--accent)}}
-/* a finger on Menu, on a section or on a language: only the letters turn yellow, at once */
-.menu-btn:active,.links a:active,.lang a:not([aria-current]):active{color:var(--accent);transition-duration:0s}
-.lang a[aria-current]{background:var(--chalk);color:var(--night)}
+/* Left of the languages, the switch between the dark and the light site: a framed button as high as the language
+   switch, showing the sun while the site is dark and the moon while it is light (src/scripts/theme.js). It answers the
+   pointer as the Menu button does. Without scripts it could do nothing, and is left out. */
+.tools{display:flex;align-items:center;gap:10px}
+.theme-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:1px solid var(--edge);border-radius:var(--r);cursor:pointer;transition:color .16s,border-color .16s}
+.theme-btn svg{width:19px;height:19px}
+.theme-btn .moon,:root[data-theme="light"] .theme-btn .sun{display:none}
+:root[data-theme="light"] .theme-btn .moon{display:block}
+@media (scripting:none){.theme-btn{display:none}}
+/* while the site changes from dark to light or back, every colour changes at once: none comes later on a movement of its own */
+html.switching *,html.switching *::before,html.switching *::after{transition:none!important}
+/* a finger on Menu, on a section, on a language or on the switch: only the letters turn yellow, at once */
+.menu-btn:active,.links a:active,.lang a:not([aria-current]):active,.theme-btn:active{color:var(--accent);transition-duration:0s}
+.lang a[aria-current]{background:var(--ink);color:var(--page)}
 .menu-btn{display:none;align-items:center;background:transparent;border:1px solid var(--edge);border-radius:var(--r);font-weight:500;cursor:pointer;transition:color .16s,border-color .16s}
 .menu{display:none}
 .dots{position:fixed;right:clamp(8px,1.4vw,22px);top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:2px}
@@ -145,15 +173,15 @@ html.plain .top::before{opacity:1}
 .dots a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--edge);transition:width .3s var(--ease),height .3s var(--ease),background-color .3s}
 .dots a[aria-current]::before{background:var(--accent);width:9px;height:9px}
 /* back to the first page: a quiet round button at the foot of the screen, shown on every page but the first */
-.home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:rgba(20,26,38,.55);color:var(--chalk);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
+.home-btn{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;width:42px;height:42px;margin-left:-21px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:rgba(var(--page-rgb),.55);color:var(--ink);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,border-color .16s,color .16s}
 .away .home-btn{opacity:.75;visibility:visible}
-@media (hover:hover){.home-btn:hover{opacity:1;border-color:var(--accent);color:var(--accent)}.menu-btn:hover{border-color:var(--accent);color:var(--accent)}}
+@media (hover:hover){.home-btn:hover{opacity:1;border-color:var(--accent);color:var(--accent)}.menu-btn:hover,.theme-btn:hover{border-color:var(--accent);color:var(--accent)}}
 /* a finger on the button turns it yellow at once */
 .away .home-btn:active{opacity:1;border-color:var(--accent);color:var(--accent)}
 .home-btn:focus-visible{border-radius:50%}
 
 /* buttons, fields */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:var(--r);border:0;background:var(--accent);color:var(--night);font-weight:600;cursor:pointer;transition:filter .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(var(--u)*3.6),58px);padding:0 clamp(20px,calc(var(--u)*2),34px);border-radius:var(--r);border:0;background:var(--fill);color:var(--on-fill);font-weight:600;cursor:pointer;transition:filter .2s}
 .btn:hover{filter:brightness(1.08)}
 
 /* 1 intro */
@@ -162,12 +190,17 @@ html.plain .top::before{opacity:1}
    screen, so the face always begins right of the text column (which ends at 55% of the width). Its left
    and top edges fade into the background. */
 .hero-pic{position:absolute;inset:0;overflow:hidden}
-.hero-img{position:absolute;right:0;bottom:0;height:min(97%,50vw);width:auto;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) 17%,#000 37%),linear-gradient(180deg,transparent 0,#000 13%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) 17%,#000 37%),linear-gradient(180deg,transparent 0,#000 13%);-webkit-mask-composite:source-in;mask-composite:intersect}
-.hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(20,26,38,.75) 0%,rgba(20,26,38,0) 24%)}
+.hero-img{position:absolute;right:0;bottom:0;height:min(97%,50vw);width:auto;max-width:none;--mx:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) 17%,#000 37%);--my:linear-gradient(180deg,transparent 0,#000 13%);
+  -webkit-mask-image:var(--mx),var(--my);mask-image:var(--mx),var(--my);-webkit-mask-composite:source-in;mask-composite:intersect}
+/* The light site. The wall behind him is dark, and on a white page it would stand as a dark field with the text of a
+   phone over it; there he is shown without the wall: his outline (src/assets/img/hero-mask.webp, drawn from this very
+   photo, so a new photo needs a new outline) is one more mask over the two fades. */
+:root[data-theme="light"] .hero-img{-webkit-mask-image:url('../assets/img/hero-mask.webp'),var(--mx),var(--my);mask-image:url('../assets/img/hero-mask.webp'),var(--mx),var(--my);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(var(--page-rgb),.75) 0%,rgba(var(--page-rgb),0) 24%)}
 .hero-copy{max-width:min(50vw,860px)}
 /* the role line: the post and the club in one row, an upright line between them */
 .role{display:flex;align-items:center;gap:.6em;font-weight:500;font-size:clamp(16px,calc(var(--u)*1.4),23px);white-space:nowrap}
-.role span+span{padding-left:.6em;border-left:1px solid rgba(241,243,246,.45)}
+.role span+span{padding-left:.6em;border-left:1px solid rgba(var(--ink-rgb),.45)}
 @media (min-width:860.01px) and (orientation:landscape),(min-width:1100.01px){.role{font-size:clamp(calc(16px + var(--low)),calc(var(--u)*1.46),24px)}}
 h1{font-size:var(--h1);line-height:.86;margin-top:calc(var(--u)*1.2)}
 h1 span{display:block}
@@ -197,7 +230,7 @@ h1 span{display:block}
 /* the goals in digits of equal width, so that the two stand exactly one above the other */
 .last b{font-family:var(--display);font-weight:800;font-size:1.25em;line-height:1;font-variant-numeric:tabular-nums}
 .last .us .t{color:var(--accent)}
-.last .lost b{color:var(--dusk)}
+.last .lost b{color:var(--muted)}
 /* desktop, where a short window leaves too little room over the text (src/scripts/site.js): the card at the right
    edge of the text column, beside the role line (a phone makes room for the card or leaves it out) */
 .card-aside .last{left:auto;right:calc(100% - var(--gut) - min(50vw,860px))}
@@ -227,9 +260,9 @@ h1 span{display:block}
    and wider where the longest year needs more: on a low screen (a phone held sideways) the letters stop
    shrinking before the column does, and the year would run over the club beside it. --yp is the space between
    the line of the list and the years. Browsers without subgrid give every row its own column, --yc wide. */
-.tl{--yc:calc(var(--u)*11.5);--yp:calc(var(--u)*2.8);list-style:none;padding:0;border-left:2px solid rgba(241,243,246,.22);display:grid;grid-template-columns:minmax(max-content,calc(var(--yc) + var(--yp))) minmax(0,1fr);column-gap:calc(var(--u)*1.4)}
+.tl{--yc:calc(var(--u)*11.5);--yp:calc(var(--u)*2.8);list-style:none;padding:0;border-left:2px solid rgba(var(--ink-rgb),.22);display:grid;grid-template-columns:minmax(max-content,calc(var(--yc) + var(--yp))) minmax(0,1fr);column-gap:calc(var(--u)*1.4)}
 .tl>li{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:var(--yc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:calc(var(--u)*.78) 0 calc(var(--u)*.78) var(--yp)}
-.tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
+.tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--page);border:2px solid var(--ink)}
 .tl>li.now::before{background:var(--accent);border-color:var(--accent)}
 /* the years as written in src/content/site.js: the styles do not turn them into capitals ("Now"). --squeeze (0 to 1)
    is raised by the script, step by step, only on a page that would not fit the screen */
@@ -254,14 +287,19 @@ h1 span{display:block}
    - The mask cuts the rim of the box away in eased steps, --l --r --t --b wide on each side (0 where the photo
      runs off the screen), so the page shows through and the photo has no edge.
    - The shade (::after) is the page colour laid over a photo taken on the pitch. It is clear around the point
-     --cx --cy, as far as --rx and --ry reach, and grows denser away from it.
+     --cx --cy, as far as --rx and --ry reach, and grows denser away from it (--veil: how dense, how far out). The
+     photos were taken at night: the dark page takes them in under a dense shade, while white laid as densely over
+     them would only wash them out, so on the light site the shade begins further out and stays thinner, and the
+     photo keeps its own colours up to its fading rim.
    Text always stands on the plain page colour, never on a photo. */
-.shot{position:relative;overflow:hidden;pointer-events:none;--l:0%;--r:0%;--t:0%;--b:0%;--shade:20,26,38;--cx:50%;--cy:50%;--rx:60%;--ry:60%;
+.shot{position:relative;overflow:hidden;pointer-events:none;--l:0%;--r:0%;--t:0%;--b:0%;--shade:var(--page-rgb);--cx:50%;--cy:50%;--rx:60%;--ry:60%;
+  --veil:rgba(var(--shade),0) 30%,rgba(var(--shade),.2) 46%,rgba(var(--shade),.5) 64%,rgba(var(--shade),.76) 82%,rgba(var(--shade),.9) 100%;
   --mx:linear-gradient(90deg,transparent 0,rgba(0,0,0,.1) calc(var(--l)*.22),rgba(0,0,0,.45) calc(var(--l)*.52),rgba(0,0,0,.86) calc(var(--l)*.82),#000 var(--l),#000 calc(100% - var(--r)),rgba(0,0,0,.86) calc(100% - var(--r)*.82),rgba(0,0,0,.45) calc(100% - var(--r)*.52),rgba(0,0,0,.1) calc(100% - var(--r)*.22),transparent 100%);
   --my:linear-gradient(180deg,transparent 0,rgba(0,0,0,.1) calc(var(--t)*.22),rgba(0,0,0,.45) calc(var(--t)*.52),rgba(0,0,0,.86) calc(var(--t)*.82),#000 var(--t),#000 calc(100% - var(--b)),rgba(0,0,0,.86) calc(100% - var(--b)*.82),rgba(0,0,0,.45) calc(100% - var(--b)*.52),rgba(0,0,0,.1) calc(100% - var(--b)*.22),transparent 100%);
   -webkit-mask-image:var(--mx),var(--my);mask-image:var(--mx),var(--my);-webkit-mask-composite:source-in;mask-composite:intersect}
 .shot img,.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),rgba(var(--shade),0) 30%,rgba(var(--shade),.2) 46%,rgba(var(--shade),.5) 64%,rgba(var(--shade),.76) 82%,rgba(var(--shade),.9) 100%)}
+.shot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),var(--veil))}
+:root[data-theme="light"] .shot{--veil:rgba(var(--shade),0) 44%,rgba(var(--shade),.1) 58%,rgba(var(--shade),.3) 74%,rgba(var(--shade),.55) 90%,rgba(var(--shade),.7) 100%}
 /* The portrait keeps its studio backdrop: no frame, only slightly rounded corners. */
 .portrait{position:relative;overflow:hidden;border-radius:var(--r)}
 .portrait img{object-position:50% 22%}
@@ -269,7 +307,7 @@ h1 span{display:block}
 /* 3 honours, with two photos; the lines of a penalty area lie behind everything.
    Wide screens: a triptych. One photo runs off the left side of the screen and one off the right; the text
    stands between them. */
-.box{position:absolute;left:0;top:var(--hh);width:100%;height:calc(100% - var(--hh));pointer-events:none;color:rgba(241,243,246,.26)}
+.box{position:absolute;left:0;top:var(--hh);width:100%;height:calc(100% - var(--hh));pointer-events:none;color:rgba(var(--ink-rgb),.26)}
 .box svg{display:block;width:100%;height:100%;overflow:visible}
 .box svg *{vector-effect:non-scaling-stroke;stroke:currentColor;stroke-width:1.5px}
 .hon{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center}
@@ -304,7 +342,7 @@ h1 span{display:block}
 .stats .l{font-weight:600;font-size:var(--club);margin-top:calc(var(--u)*1.4)}
 .clubs{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.8) calc(var(--u)*4.2);margin-top:calc(var(--u)*3.2)}
 .clubs>div{max-width:100%}
-.clubs dt{color:var(--dusk);font-size:var(--fs-xs)}
+.clubs dt{color:var(--muted);font-size:var(--fs-xs)}
 /* the countries over the clubs are labels too, on wide screens; on a phone the column of a long name (North
    Macedonia) is too narrow for capitals */
 @media (min-width:860.01px) and (orientation:landscape),(min-width:1100.01px){.clubs dt{font-size:var(--lb);font-weight:500;text-transform:uppercase;letter-spacing:.12em}html[lang="ru"] .clubs dt{letter-spacing:.09em}}
@@ -360,25 +398,25 @@ h1 span{display:block}
 .social a:hover{color:var(--accent)}
 .social svg{display:block;width:auto;height:var(--mark);fill:currentColor}
 .social .wide svg{height:calc(var(--mark)*1.3)}
-.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:var(--r);color:var(--dusk);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
+.plate{display:inline-flex;align-items:center;min-height:clamp(36px,calc(var(--u)*2.8),44px);padding:0 clamp(12px,calc(var(--u)*1.2),18px);border:1px solid var(--edge);border-radius:var(--r);color:var(--muted);font-size:var(--fs-xs);white-space:nowrap;transition:color .16s,border-color .16s}
 .plate:hover{color:var(--accent);border-color:var(--accent)}
 /* the form (shown only with a mail service connected): name and e-mail share a row and the button is the one filled
    element; a note under it reports the sending */
 form{display:flex;flex-direction:column;gap:calc(var(--u)*1.1);margin-top:calc(var(--u)*1.8)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
-label{display:flex;flex-direction:column;gap:7px;color:var(--dusk)}
-input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:var(--r);background:rgba(27,35,51,.82);border:1px solid var(--edge);font-size:var(--fs);font-weight:400;text-transform:none;letter-spacing:normal;color:var(--chalk)}
+label{display:flex;flex-direction:column;gap:7px;color:var(--muted)}
+input,textarea{width:100%;padding:0 14px;min-height:clamp(42px,calc(var(--u)*3.4),54px);border-radius:var(--r);background:var(--field);border:1px solid var(--edge);font-size:var(--fs);font-weight:400;text-transform:none;letter-spacing:normal;color:var(--ink)}
 input:focus-visible,textarea:focus-visible{outline-offset:0;border-color:var(--accent)}
 input,textarea{caret-color:var(--accent)}
 textarea{padding-block:10px;height:clamp(76px,calc(var(--u)*8),170px);resize:none}
 form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
 #form-note{color:var(--accent)}
 #form-note:empty{display:none}
-#form-note[data-state="failed"]{color:#FF9B8A}
+#form-note[data-state="failed"]{color:var(--failed)}
 /* a field for automated submissions only: people never see it */
 .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 /* foot of the last page: copyright left, credit right */
-.foot{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--u)*1.5);display:flex;align-items:baseline;justify-content:space-between;gap:16px;color:var(--dusk);font-size:var(--fs-xs)}
+.foot{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--u)*1.5);display:flex;align-items:baseline;justify-content:space-between;gap:16px;color:var(--muted);font-size:var(--fs-xs)}
 /* the name in the credit opens a letter to its maker; the padding only makes it easier to hit with a finger */
 .powered a{padding-block:12px;color:var(--accent);font-weight:600}
 
@@ -431,7 +469,7 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
      blurred as much as their letters are large; closing, they soften away upwards. The background is quicker than the
      names coming and slower than the names going, so that they never stand over the text of the page. A closing menu
      lets taps through to the page. Browsers without these transitions open and close the menu at once. */
-  .menu{position:fixed;inset:0;z-index:28;background:var(--night);flex-direction:column;justify-content:center;gap:calc(4*var(--k));padding:var(--hh) var(--gut) calc(32*var(--k));
+  .menu{position:fixed;inset:0;z-index:28;background:var(--page);flex-direction:column;justify-content:center;gap:calc(4*var(--k));padding:var(--hh) var(--gut) calc(32*var(--k));
     opacity:0;pointer-events:none;transition:opacity .45s var(--spring),display .45s allow-discrete}
   body.menu-open .menu{display:flex;opacity:1;pointer-events:auto;transition-duration:.25s}
   .menu a{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(40px,calc(var(--m)*13),64px);line-height:1.12;padding-block:4px;
@@ -461,7 +499,11 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .hero-copy .role{max-width:calc(56vw - var(--gut));height:calc(var(--rf)*1.5);font-size:calc(var(--rf)*var(--fit,1))}
   .hero-img{--O:calc(var(--rf)*1.5 + var(--u)*1.2 + var(--h1)*.86);--H:min(calc((100% + var(--O) - 84*var(--k))*1.5625),calc(104vw - 19px));
     right:auto;left:56%;height:var(--H);bottom:calc(24*var(--k) - var(--O) - var(--H)*.25);transform:translateX(-46%);
-    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%);-webkit-mask-composite:source-in;mask-composite:intersect}
+    --mx:linear-gradient(90deg,transparent 0,#000 34%,#000 82%,transparent 100%);--my:linear-gradient(180deg,transparent 0,#000 10%,#000 78%,transparent 97%)}
+  /* On the dark site his dark jacket runs on under the second row of the name. On the light one the letters are dark
+     too, so there the photo stays whole down to the chin (75% of its height), and by the foot of the first row of the
+     name, 24 points lower, the jacket has paled to a light shape that the second row is read over. */
+  :root[data-theme="light"] .hero-img{--my:linear-gradient(180deg,transparent 0,#000 10%,#000 73%,rgba(0,0,0,.2) calc(75% + 24*var(--k)),transparent 97%)}
   .hero-shade{display:none}
   .hero-copy{max-width:none;width:100%}
   .hero-copy .btn{width:100%;margin-top:calc((16 - 6*var(--squeeze,0))*var(--k))}
@@ -473,6 +515,10 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .menu-btn svg,.home-btn svg{width:calc(20*var(--z));height:calc(20*var(--z))}
   .lang{padding:calc(3*var(--z));font-size:min(clamp(14px,calc(var(--u)*1.05),16px),3.59vw)}
   .lang a{padding:calc(6*var(--z)) calc(12*var(--z));min-height:calc(36*var(--z))}
+  .top{gap:calc(8*var(--z))}
+  .tools{gap:calc(6*var(--z))}
+  .theme-btn{width:calc(42*var(--z) + 2px);height:calc(42*var(--z) + 2px)}
+  .theme-btn svg{width:calc(19*var(--z));height:calc(19*var(--z))}
   .btn{min-height:calc(44*var(--z));padding-inline:calc(20*var(--z));font-size:var(--fc)}
   .home-btn{bottom:calc(14*var(--z) + env(safe-area-inset-bottom,0px));width:calc(42*var(--z));height:calc(42*var(--z));margin-left:calc(-21*var(--z))}
   /* the match card under the Menu button and as wide as it, below the header's shade so that its frame is the same

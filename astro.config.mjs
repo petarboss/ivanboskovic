@@ -1,15 +1,18 @@
 import { defineConfig } from 'astro/config';
 import { minify } from 'vite';
 
-// The site's script is asked for by its address (`?url` in src/layouts/Base.astro), so the build would copy it as it
-// is written, comments and all. Here it is made small like any other script of a build.
+// The site's two scripts are asked for by their addresses (`?url` in src/layouts/Base.astro), so the build would copy
+// them as they are written, comments and all. Here they are made small like any other script of a build: site.js is a
+// module, theme.js a plain script.
+const scripts = { site: true, theme: false };
 const smallScript = {
 	name: 'small-site-script',
 	apply: 'build',
 	async generateBundle(_, bundle) {
 		for (const file of Object.values(bundle)) {
-			if (file.type !== 'asset' || !/(^|\/)site\.[\w-]+\.js$/.test(file.fileName)) continue;
-			const { code, errors } = await minify(file.fileName, String(file.source), { module: true });
+			const name = /(?:^|\/)(\w+)\.[\w-]+\.js$/.exec(file.fileName)?.[1];
+			if (file.type !== 'asset' || !Object.hasOwn(scripts, name ?? '')) continue;
+			const { code, errors } = await minify(file.fileName, String(file.source), { module: scripts[name] });
 			if (errors.length) throw new Error(`${file.fileName}: ${errors[0].message}`);
 			file.source = code;
 		}

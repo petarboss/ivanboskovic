@@ -1,7 +1,9 @@
 ---
-// Fixed header: sections on the left, languages on the right; on phones a Menu button and a full-screen menu.
+// Fixed header: sections on the left, the switch to the light site and the languages on the right; on phones a Menu
+// button and a full-screen menu.
 // Also the page dots on the right edge (desktop), and the button back to the first page at the foot of the screen.
 import LangSwitch from './LangSwitch.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
 const { c, lang } = Astro.props;
 const n = c.nav;
 const links = [
@@ -21,7 +23,10 @@ const links = [
 	<nav class="links" aria-label={n.sections}>
 		{links.map(([id, text]) => <a href={`#${id}`} data-to={id}>{text}</a>)}
 	</nav>
-	<LangSwitch lang={lang} label={n.language} />
+	<div class="tools">
+		<ThemeSwitch label={n.theme} />
+		<LangSwitch lang={lang} label={n.language} />
+	</div>
 </header>
 
 <nav class="menu" id="menu" aria-label={n.sections}>
