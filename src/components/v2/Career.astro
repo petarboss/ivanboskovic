@@ -1,0 +1,32 @@
+---
+// Coaching career, newest first. The post held now stands as a card in the accent colour; the earlier ones follow
+// as rows, the years drawn in outline.
+import { t } from '../../lib/typo.js';
+import { shared } from '../../content/site.js';
+const { c, lang } = Astro.props;
+const k = c.career;
+---
+
+<section class="sec" id="career">
+	<div class="wrap two">
+		<div class="lead rv">
+			<h2 class="d">{k.heading}</h2>
+			<p class="m intro tx" set:html={t(k.intro, lang)} />
+			<a class="more" href={shared.transfermarkt} target="_blank" rel="noopener">{k.more}</a>
+		</div>
+		<ol class="jobs">
+			{
+				k.rows.map((row) => (
+					<li class:list={['rv', { now: row.now }]}>
+						<p class="d yr">{row.years}</p>
+						<div>
+							<p class="club" set:html={t(row.club, lang)} />
+							{row.role && <p class="m s" set:html={t(row.role, lang)} />}
+							{row.roles && <ul class="m s roles">{row.roles.map((role) => <li set:html={t(role, lang)} />)}</ul>}
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>

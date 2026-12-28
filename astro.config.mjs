@@ -8,7 +8,7 @@ const smallScript = {
 	apply: 'build',
 	async generateBundle(_, bundle) {
 		for (const file of Object.values(bundle)) {
-			if (file.type !== 'asset' || !/(^|\/)site\.[\w-]+\.js$/.test(file.fileName)) continue;
+			if (file.type !== 'asset' || !/(^|\/)(site|v2)\.[\w-]+\.js$/.test(file.fileName)) continue;
 			const { code, errors } = await minify(file.fileName, String(file.source), { module: true });
 			if (errors.length) throw new Error(`${file.fileName}: ${errors[0].message}`);
 			file.source = code;
