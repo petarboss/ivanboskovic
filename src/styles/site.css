@@ -237,9 +237,10 @@ h1 span{display:block}
 .tl .yr{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:calc(var(--yr)*(1 - .12*var(--squeeze,0)));line-height:1;white-space:nowrap;color:var(--night);-webkit-text-stroke:clamp(1.5px,.066em,2.2px) var(--chalk);paint-order:stroke fill}
 /* The present post is a card in the accent colour with dark letters. It stands a step to the right of the line of
    the list (--gap), which runs on beside it. Its dot on the line is in the accent colour too, and the card is cut
-   in a half circle around the dot (--cut is the radius). The year in the card is aligned with the years below. */
-.tl>li.now{--gap:4px;--cut:12px;margin:0 0 calc(var(--rp)*.8) var(--gap);padding:calc(var(--rp)*1.9) calc(var(--yp)*.6) calc(var(--rp)*1.9) calc(var(--yp) - var(--gap));border-radius:var(--r);background:radial-gradient(circle at calc(-1px - var(--gap)) 50%,transparent var(--cut),var(--accent) calc(var(--cut) + .6px));color:var(--night)}
-.tl>li.now::before{left:calc(-7px - var(--gap));background:var(--accent);border-color:var(--accent)}
+   in a half circle around the dot (--cut is the radius, never closer than 5px to the year). The year in the card
+   is aligned with the years below. */
+.tl>li.now{--gap:4px;--cut0:12px;--cut:min(var(--cut0),calc(var(--yp) - 5px));--dot:12px;margin:0 0 calc(var(--rp)*.8) var(--gap);padding:calc(var(--rp)*1.9) calc(var(--yp)*.6) calc(var(--rp)*1.9) calc(var(--yp) - var(--gap));border-radius:var(--r);background:radial-gradient(circle at calc(-1px - var(--gap)) 50%,transparent var(--cut),var(--accent) calc(var(--cut) + .6px));color:var(--night)}
+.tl>li.now::before{left:calc(-1px - var(--gap) - var(--dot)/2);margin-top:calc(var(--dot)/-2);width:var(--dot);height:var(--dot);border:0;background:var(--accent)}
 .tl .now .yr{-webkit-text-stroke:0}
 .tl .now .m{color:var(--ink-soft)}
 .tl .now ::selection{background:var(--night);color:var(--accent)}
@@ -247,6 +248,8 @@ h1 span{display:block}
 /* wide screens: the timeline is the centre of the site and is set large */
 @media (min-width:860.01px) and (orientation:landscape),(min-width:1100.01px){
   .tl{--yr:clamp(28px,calc(var(--u)*3.5),68px);--club:clamp(19px,calc(var(--u)*1.95),34px);--yc:calc(var(--u)*15.6);--rp:calc(var(--u)*.6*(1 - .7*var(--squeeze,0)))}
+  /* the dot and the cut of the present post grow with the space before the years */
+  .tl>li.now{--gap:clamp(4px,calc(var(--yp)*.15),6px);--cut0:clamp(12px,calc(var(--yp)*.425),17px);--dot:clamp(12px,calc(var(--yp)*.35),14px)}
   .tl .m{font-size:calc(clamp(calc(15px + var(--low)),calc(var(--u)*1.32),21.5px)*(1 - .08*var(--squeeze,0)))}
 }
 .roles{list-style:none;padding:0}
