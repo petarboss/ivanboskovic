@@ -3,12 +3,12 @@
 // the site's script as a file of its own, marked render-blocking in <head> (below): the page is put on the screen only
 // once the script has laid it out (one page at a time), never first in the plain column
 import siteScript from '../scripts/site.js?url';
+import '../styles/site.css';
 import { getImage } from 'astro:assets';
 import { shared, languages } from '../content/site.js';
 import heroPhoto from '../assets/img/hero.jpg';
 
-// script: the page's script; the home page names its own (src/components/v2/Site.astro)
-const { lang, title, description, route = '', noindex = false, script = siteScript } = Astro.props;
+const { lang, title, description, route = '', noindex = false } = Astro.props;
 // route: the part of the address after the language prefix — '' for the home page, 'privacy/' for the privacy page
 const pathOf = (l) => `${l.prefix}/${route}`;
 const current = languages.find((l) => l.code === lang);
@@ -48,7 +48,7 @@ const preload = first.flatMap((set) => [`/fonts/sofia-sans-extra-condensed-${set
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta name="twitter:card" content="summary_large_image" />
-		<script type="module" src={script} blocking="render" is:inline></script>
+		<script type="module" src={siteScript} blocking="render" is:inline></script>
 	</head>
 	<body>
 		<slot />
