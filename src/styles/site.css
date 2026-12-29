@@ -230,8 +230,8 @@ h1 span{display:block}
 .tl{--yc:calc(var(--u)*11.5);--yp:calc(var(--u)*2.8);--rp:calc(var(--u)*.78);--gap:4px;--box:16px;list-style:none;padding:0 0 0 2px;display:grid;grid-template-columns:minmax(max-content,calc(var(--yc) + var(--yp))) minmax(0,1fr);column-gap:calc(var(--u)*1.4)}
 .tl>li{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:var(--yc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:var(--rp) 0 var(--rp) var(--yp)}
 /* The line of the list runs from circle to circle and touches none of them: it stops short of every circle and
-   ends in an arc around it, a quarter of a circle above and a quarter below, at the distance (--gap) the card of
-   the present post keeps from its own circle. The circle and its two arcs are rings painted from the centre of
+   ends in an arc around it, a fifth of a circle above and a fifth below (36 degrees to each side), at the distance
+   (--gap) the card of the present post keeps from its own circle. The circle and its two arcs are rings painted from the centre of
    one box (::before; --box is half its side), so they share a centre to the pixel; a clip keeps of the outer ring
    only the two arcs. The radii are shares of the box (the circle 4/16 to 6/16, the arcs 10/16 to 12/16, the
    difference is --gap), never lengths of their own, so a page drawn smaller as a whole keeps them in step in
@@ -239,11 +239,11 @@ h1 span{display:block}
    usual scale of the display. The straight parts are ::after, one above the circle and one below, each reaching
    into its arc and a pixel into the next row; --rail is the line of the list as an opaque colour, so the
    overlaps do not show. The first circle has nothing above it and the last nothing below. */
-.tl>li::before{content:"";position:absolute;left:calc(-1px - var(--box));top:50%;width:calc(var(--box)*2);height:calc(var(--box)*2);margin-top:calc(var(--box)*-1);background:radial-gradient(closest-side,transparent 23.1%,var(--chalk) 26.9% 35.6%,transparent 39.4% 60.6%,var(--rail) 64.4% 73.1%,transparent 76.9%);clip-path:polygon(0 0,100% 0,71% 29%,71% 71%,100% 100%,0 100%,29% 71%,29% 29%)}
+.tl>li::before{content:"";position:absolute;left:calc(-1px - var(--box));top:50%;width:calc(var(--box)*2);height:calc(var(--box)*2);margin-top:calc(var(--box)*-1);background:radial-gradient(closest-side,transparent 23.1%,var(--chalk) 26.9% 35.6%,transparent 39.4% 60.6%,var(--rail) 64.4% 73.1%,transparent 76.9%);clip-path:polygon(13.67% 0,86.33% 0,65.26% 29%,71% 29%,71% 71%,65.26% 71%,86.33% 100%,13.67% 100%,34.74% 71%,29% 71%,29% 29%,34.74% 29%)}
 .tl>li::after{content:"";position:absolute;left:-2px;top:-1px;bottom:-1px;width:2px;background:linear-gradient(var(--rail),var(--rail)) 0 0/100% calc(50% - var(--box)*.6875) no-repeat,linear-gradient(var(--rail),var(--rail)) 0 100%/100% calc(50% - var(--box)*.6875) no-repeat}
-.tl>li:first-child::before{clip-path:polygon(29% 29%,71% 29%,71% 71%,100% 100%,0 100%,29% 71%)}
+.tl>li:first-child::before{clip-path:polygon(29% 29%,71% 29%,71% 71%,65.26% 71%,86.33% 100%,13.67% 100%,34.74% 71%,29% 71%)}
 .tl>li:first-child::after{background-size:0 0,100% calc(50% - var(--box)*.6875)}
-.tl>li:last-child::before{clip-path:polygon(0 0,100% 0,71% 29%,71% 71%,29% 71%,29% 29%)}
+.tl>li:last-child::before{clip-path:polygon(13.67% 0,86.33% 0,65.26% 29%,71% 29%,71% 71%,29% 71%,29% 29%,34.74% 29%)}
 .tl>li:last-child::after{background-size:100% calc(50% - var(--box)*.6875),0 0}
 /* The years are drawn in a light outline, in capitals: the letters are filled with the colour of the page and the
    stroke is painted under the fill, so only its outer half shows and the joints inside a letter stay clean. The
@@ -254,10 +254,11 @@ h1 span{display:block}
    list, and its circle on the line is filled with the accent colour. The card keeps one distance (--gap) from
    both: its straight edge from the line, and the half circle cut into it from the circle. The cut is a disc in
    the colour of the page painted under the circle in the same box, at 10/16 of it. The line below stops at that
-   same distance from the circle, without an arc, which would run into the card. The year in the card is aligned
-   with the years below. */
+   same distance from the circle and ends in the left half of the arc only: the right half would run into the
+   card. That half is a ring painted in the lower left quarter of the box, covered past 36 degrees by a wedge in
+   the colour of the page. The year in the card is aligned with the years below. */
 .tl>li.now{margin:0 0 calc(var(--rp)*.8) var(--gap);padding:calc(var(--rp)*1.9) calc(var(--yp)*.6) calc(var(--rp)*1.9) calc(var(--yp) - var(--gap));border-radius:var(--r);background:var(--accent);color:var(--night)}
-.tl>li.now::before{left:calc(-1px - var(--gap) - var(--box));background:radial-gradient(closest-side,var(--accent) 35.6%,var(--night) 39.4% 60.6%,transparent 64.4%);clip-path:none}
+.tl>li.now::before{left:calc(-1px - var(--gap) - var(--box));background:radial-gradient(closest-side,var(--accent) 35.6%,var(--night) 39.4% 60.6%,transparent 64.4%),conic-gradient(from 216deg,var(--night) 54deg,transparent 0),radial-gradient(circle farthest-side at 100% 0,transparent 60.6%,var(--rail) 64.4% 73.1%,transparent 76.9%) 0 100%/50% 50% no-repeat;clip-path:none}
 .tl>li.now::after{left:calc(-2px - var(--gap));top:calc(50% + var(--box)*.625);bottom:calc(var(--rp)*-.8);background:var(--rail)}
 .tl .now .yr{-webkit-text-stroke:0}
 .tl .now .m{color:var(--ink-soft)}
