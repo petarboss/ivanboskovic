@@ -239,13 +239,14 @@ h1 span{display:block}
    list, which runs on beside it, and its dot on the line is in the accent colour too. The card keeps one distance
    (--gap) from both: its straight edge from the line, and the half circle cut into it from the dot. The cut and
    the dot are two discs painted from the centre of one and the same box (--box is half its side), so they share
-   a centre to the pixel and their radii do not depend on how the browser rounds the box: ::before is a disc in
-   the colour of the page, shown only where it lies on the card; ::after is the dot. --gap and --box are whole
-   multiples of 4px, which fall on whole pixels of the screen at every usual scale of the display, so the
-   browser draws the straight edge where the styles put it. The year in the card is aligned with the years below. */
-.tl>li.now{--gap:4px;--dot:12px;--cut:calc(var(--dot)/2 + var(--gap));--box:16px;margin:0 0 calc(var(--rp)*.8) var(--gap);padding:calc(var(--rp)*1.9) calc(var(--yp)*.6) calc(var(--rp)*1.9) calc(var(--yp) - var(--gap));border-radius:var(--r);background:var(--accent);color:var(--night)}
-.tl>li.now::before,.tl>li.now::after{content:"";position:absolute;left:calc(-1px - var(--gap) - var(--box));top:50%;width:calc(var(--box)*2);height:calc(var(--box)*2);margin-top:calc(var(--box)*-1);border:0;border-radius:0;background:radial-gradient(circle,var(--accent) calc(var(--dot)/2 - .3px),transparent calc(var(--dot)/2 + .3px))}
-.tl>li.now::before{background:radial-gradient(circle,var(--night) calc(var(--cut) - .3px),transparent calc(var(--cut) + .3px));clip-path:inset(0 0 0 calc(var(--box) + var(--gap)))}
+   a centre to the pixel: ::before is a disc in the colour of the page, shown only where it lies on the card;
+   ::after is the dot. Their radii are shares of the box (the dot 6/16, the cut 10/16, the difference is --gap),
+   never lengths of their own, so a page drawn smaller as a whole keeps them in step in every browser. --gap and
+   --box are whole multiples of 4px, which fall on whole pixels of the screen at every usual scale of the
+   display. The year in the card is aligned with the years below. */
+.tl>li.now{--gap:4px;--box:16px;margin:0 0 calc(var(--rp)*.8) var(--gap);padding:calc(var(--rp)*1.9) calc(var(--yp)*.6) calc(var(--rp)*1.9) calc(var(--yp) - var(--gap));border-radius:var(--r);background:var(--accent);color:var(--night)}
+.tl>li.now::before,.tl>li.now::after{content:"";position:absolute;left:calc(-1px - var(--gap) - var(--box));top:50%;width:calc(var(--box)*2);height:calc(var(--box)*2);margin-top:calc(var(--box)*-1);border:0;border-radius:0;background:radial-gradient(closest-side,var(--accent) 35.6%,transparent 39.4%)}
+.tl>li.now::before{background:radial-gradient(closest-side,var(--night) 60.6%,transparent 64.4%);clip-path:inset(0 0 0 62.5%)}
 .tl .now .yr{-webkit-text-stroke:0}
 .tl .now .m{color:var(--ink-soft)}
 .tl .now ::selection{background:var(--night);color:var(--accent)}
@@ -253,8 +254,6 @@ h1 span{display:block}
 /* wide screens: the timeline is the centre of the site and is set large */
 @media (min-width:860.01px) and (orientation:landscape),(min-width:1100.01px){
   .tl{--yr:clamp(28px,calc(var(--u)*3.5),68px);--club:clamp(19px,calc(var(--u)*1.95),34px);--yc:calc(var(--u)*15.6);--rp:calc(var(--u)*.6*(1 - .7*var(--squeeze,0)))}
-  /* the dot of the present post grows with the space before the years */
-  .tl>li.now{--dot:clamp(12px,calc(var(--yp)*.35),14px)}
   .tl .m{font-size:calc(clamp(calc(15px + var(--low)),calc(var(--u)*1.32),21.5px)*(1 - .08*var(--squeeze,0)))}
 }
 .roles{list-style:none;padding:0}
