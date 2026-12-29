@@ -7,6 +7,7 @@
 // the text column; on phones the face stands right of the role line and of the first line of the name.
 import { Picture } from 'astro:assets';
 import { t } from '../lib/typo.js';
+import { sizes } from '../lib/screens.js';
 import photo from '../assets/img/hero.jpg';
 import Role from './Role.astro';
 import match from '../content/match.json';
@@ -26,7 +27,7 @@ const named = (name) => h.clubs?.[bare(name).toLowerCase().match(/[a-z']+/)?.[0]
 <section class="page" id="top">
 	<div class="hero-main">
 		<div class="hero-pic">
-			<Picture src={photo} alt={h.alt} class="hero-img" formats={['avif', 'webp']} widths={[640, 960, 1280, 1920, photo.width]} sizes="(max-width: 860px) 130vw, 75vw" loading="eager" fetchpriority="high" decoding="sync" />
+			<Picture src={photo} alt={h.alt} class="hero-img" formats={['avif', 'webp']} widths={[640, 960, 1280, 1920, photo.width]} sizes={sizes('130vw', '75vw')} loading="eager" fetchpriority="high" decoding="sync" />
 		</div>
 		<div class="hero-shade" aria-hidden="true"></div>
 		<div class="hero-copy">
