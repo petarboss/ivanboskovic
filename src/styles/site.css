@@ -231,9 +231,9 @@ h1 span{display:block}
 .tl>li{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:var(--yc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:var(--rp) 0 var(--rp) var(--yp)}
 .tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
 /* The years are capitals with a greyish fill and a light outline. The stroke is painted under the fill, so only
-   its outer half shows and the joints inside a letter stay clean. --squeeze (0 to 1) is raised by the script,
+   its outer half shows and the joints inside a letter stay clean; it thins with the letters on small screens. --squeeze (0 to 1) is raised by the script,
    step by step, only on a page that would not fit the screen. */
-.tl .yr{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:calc(var(--yr)*(1 - .12*var(--squeeze,0)));line-height:1;white-space:nowrap;color:var(--slate);-webkit-text-stroke:2.2px var(--chalk);paint-order:stroke fill}
+.tl .yr{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:calc(var(--yr)*(1 - .12*var(--squeeze,0)));line-height:1;white-space:nowrap;color:var(--slate);-webkit-text-stroke:clamp(1.5px,.066em,2.2px) var(--chalk);paint-order:stroke fill}
 /* The present post is a card in the accent colour with dark letters. It stands on the line of the list, in place
    of its dot, and its year is aligned with the years below. */
 .tl>li.now{margin:0 0 calc(var(--rp)*.8) -2px;padding:calc(var(--rp)*1.9) calc(var(--yp)*.6) calc(var(--rp)*1.9) calc(var(--yp) + 2px);border-radius:var(--r);background:var(--accent);color:var(--night)}
