@@ -10,7 +10,7 @@
 @font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:98%}
 :root{
   /* layout: full-screen pages shown one at a time; every size derives from --u, the smaller of screen width and height */
-  --night:#141A26; --panel:#1B2333; --chalk:#F1F3F6; --dusk:#9AA5BC; --line:rgba(241,243,246,.16); --edge:rgba(241,243,246,.4); --accent:#F0B443; --ink-soft:rgba(20,26,38,.76);
+  --night:#141A26; --panel:#1B2333; --chalk:#F1F3F6; --dusk:#9AA5BC; --line:rgba(241,243,246,.16); --edge:rgba(241,243,246,.4); --rail:#454A54; --accent:#F0B443; --ink-soft:rgba(20,26,38,.76);
   --display:'Sofia Sans Extra Condensed','HelveticaNeue-CondensedBold','Arial Narrow','Roboto Condensed',Impact,sans-serif;
   --body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
   --u:min(1vw,1.6vh);
@@ -227,26 +227,39 @@ h1 span{display:block}
    and wider where the longest year needs more: on a low screen (a phone held sideways) the letters stop
    shrinking before the column does, and the year would run over the club beside it. --yp is the space between
    the line of the list and the years. Browsers without subgrid give every row its own column, --yc wide. */
-.tl{--yc:calc(var(--u)*11.5);--yp:calc(var(--u)*2.8);--rp:calc(var(--u)*.78);list-style:none;padding:0;border-left:2px solid rgba(241,243,246,.22);display:grid;grid-template-columns:minmax(max-content,calc(var(--yc) + var(--yp))) minmax(0,1fr);column-gap:calc(var(--u)*1.4)}
+.tl{--yc:calc(var(--u)*11.5);--yp:calc(var(--u)*2.8);--rp:calc(var(--u)*.78);--gap:4px;--box:16px;list-style:none;padding:0 0 0 2px;display:grid;grid-template-columns:minmax(max-content,calc(var(--yc) + var(--yp))) minmax(0,1fr);column-gap:calc(var(--u)*1.4)}
 .tl>li{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:var(--yc) minmax(0,1fr);grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:var(--rp) 0 var(--rp) var(--yp)}
-.tl>li::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid var(--chalk)}
+/* The line of the list runs from circle to circle and touches none of them: it stops short of every circle and
+   ends in a short arc around it (24 degrees to each side, above and below: the arc is there, the accent is not on
+   it), at the distance (--gap) the card of the present post keeps from its own circle. The circle and its two arcs are rings painted from the centre of
+   one box (::before; --box is half its side), so they share a centre to the pixel; a clip keeps of the outer ring
+   only the two arcs. The radii are shares of the box (the circle 4/16 to 6/16, the arcs 10/16 to 12/16, the
+   difference is --gap), never lengths of their own, so a page drawn smaller as a whole keeps them in step in
+   every browser. --gap and --box are whole multiples of 4px, which fall on whole pixels of the screen at every
+   usual scale of the display. The straight parts are ::after, one above the circle and one below, each reaching
+   into its arc and a pixel into the next row; --rail is the line of the list as an opaque colour, so the
+   overlaps do not show. The first circle has nothing above it and the last nothing below. */
+.tl>li::before{content:"";position:absolute;left:calc(-1px - var(--box));top:50%;width:calc(var(--box)*2);height:calc(var(--box)*2);margin-top:calc(var(--box)*-1);background:radial-gradient(closest-side,transparent 23.1%,var(--chalk) 26.9% 35.6%,transparent 39.4% 60.6%,var(--rail) 64.4% 73.1%,transparent 76.9%);clip-path:polygon(27.74% 0,72.26% 0,59.35% 29%,71% 29%,71% 71%,59.35% 71%,72.26% 100%,27.74% 100%,40.65% 71%,29% 71%,29% 29%,40.65% 29%)}
+.tl>li::after{content:"";position:absolute;left:-2px;top:-1px;bottom:-1px;width:2px;background:linear-gradient(var(--rail),var(--rail)) 0 0/100% calc(50% - var(--box)*.6875) no-repeat,linear-gradient(var(--rail),var(--rail)) 0 100%/100% calc(50% - var(--box)*.6875) no-repeat}
+.tl>li:first-child::before{clip-path:polygon(29% 29%,71% 29%,71% 71%,59.35% 71%,72.26% 100%,27.74% 100%,40.65% 71%,29% 71%)}
+.tl>li:first-child::after{background-size:0 0,100% calc(50% - var(--box)*.6875)}
+.tl>li:last-child::before{clip-path:polygon(27.74% 0,72.26% 0,59.35% 29%,71% 29%,71% 71%,29% 71%,29% 29%,40.65% 29%)}
+.tl>li:last-child::after{background-size:100% calc(50% - var(--box)*.6875),0 0}
 /* The years are drawn in a light outline, in capitals: the letters are filled with the colour of the page and the
    stroke is painted under the fill, so only its outer half shows and the joints inside a letter stay clean. The
    stroke thins with the letters on small screens. --squeeze (0 to 1) is raised by the script, step by step, only
    on a page that would not fit the screen. */
 .tl .yr{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:calc(var(--yr)*(1 - .12*var(--squeeze,0)));line-height:1;white-space:nowrap;color:var(--night);-webkit-text-stroke:clamp(1.5px,.066em,2.2px) var(--chalk);paint-order:stroke fill}
 /* The present post is a card in the accent colour with dark letters. It stands to the right of the line of the
-   list, which runs on beside it, and its dot on the line is in the accent colour too. The card keeps one distance
-   (--gap) from both: its straight edge from the line, and the half circle cut into it from the dot. The cut and
-   the dot are two discs painted from the centre of one and the same box (--box is half its side), so they share
-   a centre to the pixel: ::before is a disc in the colour of the page, shown only where it lies on the card;
-   ::after is the dot. Their radii are shares of the box (the dot 6/16, the cut 10/16, the difference is --gap),
-   never lengths of their own, so a page drawn smaller as a whole keeps them in step in every browser. --gap and
-   --box are whole multiples of 4px, which fall on whole pixels of the screen at every usual scale of the
-   display. The year in the card is aligned with the years below. */
-.tl>li.now{--gap:4px;--box:16px;margin:0 0 calc(var(--rp)*.8) var(--gap);padding:calc(var(--rp)*1.9) calc(var(--yp)*.6) calc(var(--rp)*1.9) calc(var(--yp) - var(--gap));border-radius:var(--r);background:var(--accent);color:var(--night)}
-.tl>li.now::before,.tl>li.now::after{content:"";position:absolute;left:calc(-1px - var(--gap) - var(--box));top:50%;width:calc(var(--box)*2);height:calc(var(--box)*2);margin-top:calc(var(--box)*-1);border:0;border-radius:0;background:radial-gradient(closest-side,var(--accent) 35.6%,transparent 39.4%)}
-.tl>li.now::before{background:radial-gradient(closest-side,var(--night) 60.6%,transparent 64.4%);clip-path:inset(0 0 0 62.5%)}
+   list, and its circle on the line is filled with the accent colour. The card keeps one distance (--gap) from
+   both: its straight edge from the line, and the half circle cut into it from the circle. The cut is a disc in
+   the colour of the page painted under the circle in the same box, at 10/16 of it. The line below stops at that
+   same distance from the circle and ends in the left half of the arc only: the right half would run into the
+   card. That half is a ring painted in the lower left quarter of the box, covered past 24 degrees by a wedge in
+   the colour of the page. The year in the card is aligned with the years below. */
+.tl>li.now{margin:0 0 calc(var(--rp)*.8) var(--gap);padding:calc(var(--rp)*1.9) calc(var(--yp)*.6) calc(var(--rp)*1.9) calc(var(--yp) - var(--gap));border-radius:var(--r);background:var(--accent);color:var(--night)}
+.tl>li.now::before{left:calc(-1px - var(--gap) - var(--box));background:radial-gradient(closest-side,var(--accent) 35.6%,var(--night) 39.4% 60.6%,transparent 64.4%),conic-gradient(from 204deg,var(--night) 66deg,transparent 0),radial-gradient(circle farthest-side at 100% 0,transparent 60.6%,var(--rail) 64.4% 73.1%,transparent 76.9%) 0 100%/50% 50% no-repeat;clip-path:none}
+.tl>li.now::after{left:calc(-2px - var(--gap));top:calc(50% + var(--box)*.625);bottom:calc(var(--rp)*-.8);background:var(--rail)}
 .tl .now .yr{-webkit-text-stroke:0}
 .tl .now .m{color:var(--ink-soft)}
 .tl .now ::selection{background:var(--night);color:var(--accent)}
@@ -296,16 +309,27 @@ h1 span{display:block}
   .hon .pa img{object-position:60% 50%}
   .hon .pb{right:0;--l:46%;--cx:58%;--cy:46%;--rx:66%;--ry:66%}
   .hon .pb img{object-position:47% 50%}
-  /* the heading, the year and the title are sized to the column between the photos */
+  /* the heading, the year and the title are sized to the column between the photos; the frame of the year is as
+     wide as the column (the figures are 1.55em wide and the frame stands .1em from them on each side) */
   .hon h2{font-size:min(var(--h2),21cqi)}
-  .hon .award .y{font-size:min(var(--award),64cqi)}
+  .hon .award .y{font-size:min(calc(var(--award)*.892),calc((100cqi - 2px)/1.75))}
   .hon .award .t{font-size:min(calc(var(--award-t)*.8),13.6cqi)}
   /* Russian sentences run longer: the line under the title a little smaller */
   html[lang="ru"] .award .m{font-size:max(14.5px,min(calc(var(--fs)*1.04),4.1cqi))}
 }
-.award{margin-top:calc(var(--u)*2.6)}
-.award .y{font-size:var(--award);line-height:.78;color:var(--accent)}
-.award .t{font-size:calc(var(--award-t)*.8);margin-top:calc(var(--u)*1.6)}
+.award{margin-top:calc(var(--u)*2.7)}
+/* The year stands in a thin frame in the accent colour, cornered like the menu button. The figures keep one
+   distance from the frame on all four sides, a tenth of their size. Above and below, the frame is measured from
+   the line the figures stand on, not from their box, which a browser places on whole pixels: the box has no
+   height of its own (line-height:0) and an empty block on that line (::before) gives it one, .866em high (the
+   figures are .666em) and reaching .105em below the line: a tenth and the overshoot of the round figures. On
+   the sides the paddings take off the little room the figures keep around themselves. The frame in turn keeps
+   one distance from the letters above it and below it: the margins take off the empty part of the line of the
+   heading (.157em under its letters), of the title (.09em over them) and, on phones, of the caption (.3875em). */
+.hon h2{margin-bottom:-.157em}
+.award .y{display:inline-block;padding:0 .082em 0 .078em;border:1px solid var(--accent);border-radius:var(--r);font-size:var(--award);line-height:0;white-space:nowrap;color:var(--accent)}
+.award .y::before{content:"";display:inline-block;height:.866em;vertical-align:-.105em}
+.award .t{font-size:calc(var(--award-t)*.8);margin-top:calc(var(--u)*2.7 - .09em)}
 .award .m{margin-top:calc(var(--u)*1.2);font-size:calc(var(--fs)*1.04);font-size:max(14.5px,min(calc(var(--fs)*1.04),4.3cqi))}
 
 /* 4 playing career */
@@ -526,10 +550,10 @@ form .btn{align-self:flex-start;margin-top:calc(var(--u)*.3)}
   .hon .pa img{object-position:50% 0}
   .hon .pb{grid-area:pb;--t:34%;--b:22%;--cx:50%;--cy:52%}
   .hon .pb img{object-position:50% 12%}
-  .award{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:calc(14*var(--k));align-items:center;margin-top:calc(10*var(--k))}
-  .award .y{font-size:calc(var(--award)*.76)}
+  .award{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:calc(14*var(--k));align-items:center;margin-top:calc(17*var(--k))}
+  .award .y{font-size:calc(var(--award)*.69 - 1px)}
   .award .t{margin-top:0;font-size:calc(var(--award-t)*.74)}
-  .award .m{grid-column:1 / -1;margin-top:calc(10*var(--k));font-size:var(--fs-s)}
+  .award .m{grid-column:1 / -1;margin-top:calc(17*var(--k) - .3875em);font-size:var(--fs-s)}
   /* the three numbers stand in one column, which every row borrows (subgrid, as in the timeline): it is --nc
      wide, and wider where the longest number needs more (a phone held sideways), so that a number never runs
      into the words beside it */
